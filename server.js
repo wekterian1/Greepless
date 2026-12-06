@@ -322,8 +322,9 @@ function createStudioServer(opts) {
     if (rawUrl === "/api/runners/ping" && req.method === "POST") {
       return readBody(req, function (err, body) {
         if (err || !body) return sendJson(res, 400, { ok: false, error: "Invalid request." });
-        const cfg = body.api || apiStore.loadApis().find(function (x) { return x.id === body.apiId; });
+        let cfg = body.api || apiStore.loadApis().find(function (x) { return x.id === body.apiId; });
         if (!cfg) return sendJson(res, 404, { ok: false, error: "API not found." });
+        if (body.api && !isLoopbackRequest(req)) cfg = Object.assign({}, cfg, { allowRemote: false });
         apiStore.pingApi(cfg)
           .then(function (r) { sendJson(res, 200, Object.assign({ ok: r.ok }, r)); })
           .catch(function (e) { sendJson(res, 502, { ok: false, error: e.message || String(e) }); });
@@ -332,8 +333,9 @@ function createStudioServer(opts) {
     if (rawUrl === "/api/runners/run" && req.method === "POST") {
       return readBody(req, function (err, body) {
         if (err || !body) return sendJson(res, 400, { ok: false, error: "Invalid request." });
-        const cfg = body.api || apiStore.loadApis().find(function (x) { return x.id === body.apiId; });
+        let cfg = body.api || apiStore.loadApis().find(function (x) { return x.id === body.apiId; });
         if (!cfg) return sendJson(res, 404, { ok: false, error: "API not found." });
+        if (body.api && !isLoopbackRequest(req)) cfg = Object.assign({}, cfg, { allowRemote: false });
         apiStore.runApi(cfg, body.input || body)
           .then(function (r) { sendJson(res, 200, Object.assign({ ok: r.ok }, r)); })
           .catch(function (e) { sendJson(res, 502, { ok: false, error: e.message || String(e) }); });

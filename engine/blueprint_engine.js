@@ -1806,7 +1806,7 @@
         if (bar) bar.hidden = true;
         var st = d.stats || {};
         if (st.truncated) {
-          var totalFound = st.totalFiles || st.totalDiscovered || st.filesFound || st.filesScanned || 0;
+          var totalFound = st.totalFilesFound || st.totalFiles || st.totalDiscovered || st.filesFound || st.filesScanned || 0;
           var capLimit = st.maxFiles || st.filesScanned || 150;
           showToast("Warning: Scanned " + (st.filesScanned || 0) + " of " + totalFound + " files (capped at " + capLimit + ") — opened " + d.projectName + " (" + (st.edgesCount || 0) + " real dependencies)");
         } else {
@@ -1865,7 +1865,7 @@
         updateDriftBadgeUI({ synced: true, driftCount: 0, freshnessScore: 100 });
         var st = d.stats || {};
         if (st.truncated) {
-          var totalFound = st.totalFiles || st.totalDiscovered || st.filesFound || st.filesScanned || 0;
+          var totalFound = st.totalFilesFound || st.totalFiles || st.totalDiscovered || st.filesFound || st.filesScanned || 0;
           var capLimit = st.maxFiles || st.filesScanned || 150;
           showToast("Warning: Scanned " + (st.filesScanned || 0) + " of " + totalFound + " files (capped at " + capLimit + ") — " + (st.nodesCount || 0) + " nodes, " + (st.edgesCount || 0) + " real dependencies");
         } else {

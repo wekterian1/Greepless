@@ -285,7 +285,7 @@
           '  <input type="text" class="obs-input ucd-edit-title" value="' + esc(item.rawTitle != null ? item.rawTitle : item.title) + '">' +
           (isBpNode
             ? '<select class="obs-select ucd-edit-status">' +
-              '<option value="working"' + (item.status === 'working' ? ' selected' : '') + '>🟢 Working</option>' +
+              '<option value="done"' + ((item.status === 'done' || item.status === 'working') ? ' selected' : '') + '>🟢 Working (Shield)</option>' +
               '<option value="partial"' + (item.status === 'partial' ? ' selected' : '') + '>🟡 Partial</option>' +
               '<option value="broken"' + (item.status === 'broken' ? ' selected' : '') + '>🔴 Broken</option>' +
               '<option value="planned"' + (item.status === 'planned' ? ' selected' : '') + '>⚪ Planned</option>' +
