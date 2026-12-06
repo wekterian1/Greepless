@@ -13,9 +13,11 @@ function defaultIsLoopbackRequest(req) {
   return addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1';
 }
 
-function createObsidianApiHandler(vaultStore, sendJson, readBody, isLoopbackRequest) {
+function createObsidianApiHandler(vaultStore, sendJson, readBody, isLoopbackRequest, saveDir) {
   const checkLoopback = typeof isLoopbackRequest === 'function' ? isLoopbackRequest : defaultIsLoopbackRequest;
-  const visionCachePath = path.join(__dirname, '..', 'saves', 'blueprint', 'obsidian_vision_cache.json');
+  const visionCachePath = saveDir
+    ? path.join(saveDir, 'obsidian_vision_cache.json')
+    : path.join(__dirname, '..', 'saves', 'blueprint', 'obsidian_vision_cache.json');
   const visionCache = createObsidianVisionCache(visionCachePath);
   function handleError(res, err) {
     if (err && err.code === 'PATH_TRAVERSAL') {
@@ -42,7 +44,7 @@ function createObsidianApiHandler(vaultStore, sendJson, readBody, isLoopbackRequ
             sendJson(res, 200, { vaultRoot: cfg.vaultRoot, exists: fs.existsSync(cfg.vaultRoot) });
           } else if (req.method === 'POST') {
             if (!checkLoopback(req)) {
-              sendJson(res, 403, { ok: false, error: 'Forbidden: Changing Obsidian vault root is restricted to localhost clients.' });
+              sendJson(res, 403, { ok: false, error: 'Forbidden: Asset upload is restricted to localhost clients.' });
               break;
             }
             readBody(req, (err, body) => {
@@ -159,7 +161,7 @@ function createObsidianApiHandler(vaultStore, sendJson, readBody, isLoopbackRequ
             }
           } else if (req.method === 'POST') {
             if (!checkLoopback(req)) {
-              sendJson(res, 403, { ok: false, error: 'Forbidden: Changing Obsidian vault root is restricted to localhost clients.' });
+              sendJson(res, 403, { ok: false, error: 'Forbidden: Asset upload is restricted to localhost clients.' });
               break;
             }
             readBody(req, (err, body) => {

@@ -1,5 +1,19 @@
 'use strict';
 
+// Provide clean in-memory localStorage before loading browser-compatible history module (avoids Node 22+ ExperimentalWarning)
+(function installMemoryStorage() {
+  const mem = new Map();
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (k) => (mem.has(String(k)) ? mem.get(String(k)) : null),
+      setItem: (k, v) => { mem.set(String(k), String(v)); },
+      removeItem: (k) => { mem.delete(String(k)); },
+      clear: () => { mem.clear(); }
+    }
+  });
+})();
+
 const assert = require('assert');
 const fs = require('fs');
 const http = require('http');

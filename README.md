@@ -40,7 +40,7 @@ When a project grows, it gets hard to remember which file talks to which service
 - Switch cleanly between the **Grid Hub** (a 12-card overview of all tools) and the **Main Canvas**.
 - Collapse any side of the workspace with a 4-panel dockbar (`Top [U]`, `Left [L]`, `Right [R]`, `Bottom [B]`) or enter **Zen Mode (`[F]`)**.
 - Double-click any module card or press `[O]` to open it in a draggable, resizable floating window so you can work side by side.
-- Includes a subtle animated `Gr` splash and quick view-switch transitions (click the top-left logo anytime to replay, or press `Esc` to skip).
+- Includes an opt-in animated `Gr` splash and quick view-switch transitions (disabled by default for `0ms` startup; click the top-left logo or pass `?splash=1` to play, or press `Esc` to skip).
 
 ### 2. Main Architecture Canvas & Bidirectional Mermaid
 - Drag and drop nodes, connect wires, zoom around your cursor, and right-click any node or blank space for quick actions.

@@ -30,13 +30,30 @@ function createObsidianVaultStore(configFilePath, defaultVaultRoot) {
       err.code = 'PATH_TRAVERSAL';
       throw err;
     }
-    if (fs.existsSync(absPath) && fs.existsSync(root)) {
+    if (fs.existsSync(root)) {
       const realRoot = fs.realpathSync(root);
-      const realTarget = fs.realpathSync(absPath);
-      if (realTarget !== realRoot && !realTarget.startsWith(realRoot + path.sep)) {
-        const err = new Error('Invalid symlink escape attempt');
-        err.code = 'PATH_TRAVERSAL';
-        throw err;
+      if (fs.existsSync(absPath)) {
+        const realTarget = fs.realpathSync(absPath);
+        if (realTarget !== realRoot && !realTarget.startsWith(realRoot + path.sep)) {
+          const err = new Error('Invalid symlink escape attempt');
+          err.code = 'PATH_TRAVERSAL';
+          throw err;
+        }
+      } else {
+        let ancestor = path.dirname(absPath);
+        while (ancestor && !fs.existsSync(ancestor)) {
+          const parent = path.dirname(ancestor);
+          if (parent === ancestor) break;
+          ancestor = parent;
+        }
+        if (ancestor && fs.existsSync(ancestor)) {
+          const ancestorReal = fs.realpathSync(ancestor);
+          if (ancestorReal !== realRoot && !ancestorReal.startsWith(realRoot + path.sep)) {
+            const err = new Error('Invalid symlink escape attempt');
+            err.code = 'PATH_TRAVERSAL';
+            throw err;
+          }
+        }
       }
     }
     return absPath;
@@ -90,6 +107,7 @@ function createObsidianVaultStore(configFilePath, defaultVaultRoot) {
         };
       }
     }
+    fs.mkdirSync(path.dirname(absPath), { recursive: true });
     const tmpPath = absPath + '.tmp';
     try {
       fs.writeFileSync(tmpPath, content, 'utf8');
@@ -113,6 +131,7 @@ function createObsidianVaultStore(configFilePath, defaultVaultRoot) {
 
   const writeBinaryAsset = (relPath, buffer) => {
     const absPath = resolveSafePath(relPath);
+    fs.mkdirSync(path.dirname(absPath), { recursive: true });
     const tmpPath = absPath + '.tmp';
     try {
       fs.writeFileSync(tmpPath, buffer);

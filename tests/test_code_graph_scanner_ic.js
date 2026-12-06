@@ -232,8 +232,12 @@ async function run() {
       fs.rmSync(tmpDir2, { recursive: true, force: true });
     }
 
-    // 2. Integration test: live HTTP /api/scan-codebase and /api/drift on BlueprintUMLDiagram itself
-    const inst = createStudioServer({ studioRoot: ROOT, projectRoot: ROOT, projectName: "Greepless" });
+    // 2. Integration test: live HTTP /api/scan-codebase and /api/drift on BlueprintUMLDiagram itself (isolated studioRoot)
+    const tmpStudio = fs.mkdtempSync(path.join(os.tmpdir(), "greepless-scan-studio-"));
+    fs.mkdirSync(path.join(tmpStudio, "saves", "blueprint"), { recursive: true });
+    const realLastProj = path.join(ROOT, "saves", "blueprint", "last_project.json");
+    const lastProjBefore = fs.existsSync(realLastProj) ? fs.readFileSync(realLastProj, "utf8") : null;
+    const inst = createStudioServer({ studioRoot: tmpStudio, projectRoot: ROOT, projectName: "Greepless" });
     await new Promise((resolve) => inst.server.listen(0, "127.0.0.1", resolve));
     const port = inst.server.address().port;
     try {
@@ -299,6 +303,9 @@ async function run() {
       });
     } finally {
       inst.server.close();
+      fs.rmSync(tmpStudio, { recursive: true, force: true });
+      const lastProjAfter = fs.existsSync(realLastProj) ? fs.readFileSync(realLastProj, "utf8") : null;
+      assert.strictEqual(lastProjAfter, lastProjBefore, "Isolated scan test must NOT modify ROOT/saves/blueprint/last_project.json");
     }
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });

@@ -3,6 +3,7 @@
 
 const http = require("http");
 const https = require("https");
+const dns = require("dns");
 const fs = require("fs");
 const path = require("path");
 const mermaidParser = require("./mermaid_parser");
@@ -25,8 +26,18 @@ function makeDefaultPolicy() {
 }
 
 function isPrivateOrLocalHost(hostname) {
-  const h = String(hostname || "").replace(/^\[|\]$/g, "").toLowerCase().trim();
+  let h = String(hostname || "").replace(/^\[|\]$/g, "").toLowerCase().trim();
   if (!h) return true;
+  if (h.startsWith("::ffff:")) {
+    h = h.slice(7);
+    if (!h) return true;
+    const hexMapped = h.match(/^([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+    if (hexMapped) {
+      const hi = parseInt(hexMapped[1], 16);
+      const lo = parseInt(hexMapped[2], 16);
+      h = ((hi >> 8) & 255) + "." + (hi & 255) + "." + ((lo >> 8) & 255) + "." + (lo & 255);
+    }
+  }
   return (
     h === "localhost" ||
     h === "127.0.0.1" ||
@@ -62,38 +73,53 @@ function fetchUrlGuarded(rawUrl, policy) {
       return reject(new Error("Security Policy: '" + host + "' is not in the allowed domains list (allowedDomains)!"));
     }
     // Block SSRF to private IPs unless explicitly whitelisted by exact hostname
-    if (isPrivateOrLocalHost(host) && !allowed.includes(host)) {
+    const explicitlyAllowedHost = allowed.includes(host);
+    if (isPrivateOrLocalHost(host) && !explicitlyAllowedHost) {
       return reject(new Error("Security Policy: Access to local/private IP blocked (" + host + ")."));
     }
 
-    const lib = parsed.protocol === "https:" ? https : http;
-    const maxBytes = Math.max(8, Number(policy.maxResponseKb || 256)) * 1024;
-    const req = lib.get(parsed, { timeout: Number(policy.timeoutMs || 15000), headers: { "User-Agent": "BlueprintUMLDiagram/1.0" } }, function (res) {
-      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-        return reject(new Error("Redirect (HTTP " + res.statusCode + ") — use the target URL directly: " + res.headers.location));
-      }
-      let size = 0;
-      let raw = "";
-      let truncated = false;
-      res.on("data", function (chunk) {
-        if (size + chunk.length > maxBytes) {
-          raw += chunk.slice(0, Math.max(0, maxBytes - size)).toString("utf8");
-          truncated = true;
-          res.destroy();
-          return;
+    const lookupHost = parsed.hostname.replace(/^\[|\]$/g, "");
+    const dnsCheck = explicitlyAllowedHost
+      ? Promise.resolve()
+      : dns.promises.lookup(lookupHost, { all: true }).then(function (addrs) {
+          const list = Array.isArray(addrs) ? addrs : [];
+          for (let i = 0; i < list.length; i++) {
+            if (isPrivateOrLocalHost(list[i].address)) {
+              throw new Error("Security Policy: DNS resolved to local/private IP blocked (" + host + " -> " + list[i].address + ").");
+            }
+          }
+        });
+
+    dnsCheck.then(function () {
+      const lib = parsed.protocol === "https:" ? https : http;
+      const maxBytes = Math.max(8, Number(policy.maxResponseKb || 256)) * 1024;
+      const req = lib.get(parsed, { timeout: Number(policy.timeoutMs || 15000), headers: { "User-Agent": "BlueprintUMLDiagram/1.0" } }, function (res) {
+        if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+          return reject(new Error("Redirect (HTTP " + res.statusCode + ") — use the target URL directly: " + res.headers.location));
         }
-        size += chunk.length;
-        raw += chunk.toString("utf8");
+        let size = 0;
+        let raw = "";
+        let truncated = false;
+        res.on("data", function (chunk) {
+          if (size + chunk.length > maxBytes) {
+            raw += chunk.slice(0, Math.max(0, maxBytes - size)).toString("utf8");
+            truncated = true;
+            res.destroy();
+            return;
+          }
+          size += chunk.length;
+          raw += chunk.toString("utf8");
+        });
+        res.on("end", function () {
+          resolve({ ok: res.statusCode >= 200 && res.statusCode < 300, status: res.statusCode, content: raw, bytes: size, truncated: truncated, url: rawUrl });
+        });
+        res.on("close", function () {
+          if (truncated) resolve({ ok: true, status: res.statusCode || 200, content: raw, bytes: size, truncated: true, url: rawUrl });
+        });
       });
-      res.on("end", function () {
-        resolve({ ok: res.statusCode >= 200 && res.statusCode < 300, status: res.statusCode, content: raw, bytes: size, truncated: truncated, url: rawUrl });
-      });
-      res.on("close", function () {
-        if (truncated) resolve({ ok: true, status: res.statusCode || 200, content: raw, bytes: size, truncated: true, url: rawUrl });
-      });
-    });
-    req.on("timeout", function () { req.destroy(new Error("Request timed out.")); });
-    req.on("error", function (err) { reject(err); });
+      req.on("timeout", function () { req.destroy(new Error("Request timed out.")); });
+      req.on("error", function (err) { reject(err); });
+    }).catch(reject);
   });
 }
 

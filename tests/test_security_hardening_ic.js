@@ -227,12 +227,13 @@ async function run() {
       assert.strictEqual(driftRes.json.ok, true);
       assert.ok(driftRes.json.drift && typeof driftRes.json.drift.freshnessScore === "number");
 
-      // 5. LAN Root-Switch & Config Protection (non-loopback remoteAddress -> 403)
+      // 5. LAN Root-Switch, Config & Asset Upload Protection (non-loopback remoteAddress -> 403)
       const lanChecks = [
         { method: "POST", url: "/api/project-root" },
         { method: "POST", url: "/api/pick-folder" },
         { method: "PUT", url: "/api/security" },
-        { method: "POST", url: "/api/obsidian/config" }
+        { method: "POST", url: "/api/obsidian/config" },
+        { method: "POST", url: "/api/obsidian/asset", expectErrorMatch: /asset/i }
       ];
       for (const ep of lanChecks) {
         const fakeRes = {
@@ -250,6 +251,9 @@ async function run() {
         };
         inst1.server.emit("request", fakeReq, fakeRes);
         assert.strictEqual(fakeRes.statusCode, 403, "Non-loopback LAN client must get 403 on " + ep.method + " " + ep.url);
+        if (ep.expectErrorMatch) {
+          assert.ok(ep.expectErrorMatch.test(fakeRes.body), "403 error body for " + ep.url + " must match " + ep.expectErrorMatch + ", got: " + fakeRes.body);
+        }
       }
     } finally {
       await new Promise((r) => inst1.server.close(r));
@@ -283,7 +287,18 @@ async function run() {
     assert.strictEqual(isPrivateOrLocalHost("[fe80::1]"), true);
     assert.strictEqual(isPrivateOrLocalHost("fc00::1"), true);
     assert.strictEqual(isPrivateOrLocalHost("fd00::1"), true);
+    assert.strictEqual(isPrivateOrLocalHost("::ffff:127.0.0.1"), true);
+    assert.strictEqual(isPrivateOrLocalHost("[::ffff:127.0.0.1]"), true);
+    assert.strictEqual(isPrivateOrLocalHost("::ffff:169.254.169.254"), true);
+    assert.strictEqual(isPrivateOrLocalHost("::ffff:10.0.0.1"), true);
+    assert.strictEqual(isPrivateOrLocalHost("::ffff:192.168.1.5"), true);
+    assert.strictEqual(isPrivateOrLocalHost("::ffff:0.0.0.0"), true);
     assert.strictEqual(isPrivateOrLocalHost("github.com"), false);
+
+    // Verify new-file parent-dir realpath check works cleanly for nested new paths inside vault
+    const nestedNew = vaultStore.writeFileAtomic("nested_new_dir/new_note.md", "# New Note", null);
+    assert.strictEqual(nestedNew.conflict, false);
+    assert.ok(fs.existsSync(path.join(vaultDir, "nested_new_dir", "new_note.md")));
 
     secStore.savePolicy({ allowInternet: true, allowedDomains: ["*"] });
     for (const blockedUrl of ["http://169.254.169.254/latest/meta-data/", "http://0.0.0.0:8080/", "http://[::1]:11434/"]) {

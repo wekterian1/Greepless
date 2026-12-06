@@ -463,19 +463,53 @@
         add: '+',
         edit_square: '\u270E',
         filter_alt: '\u29E9',
-        hub: '\u2726'
+        hub: '\u2726',
+        dashboard_customize: '\u229E',
+        manage_search: '\u2315',
+        widgets: '\u25A6',
+        api: '\u21C4',
+        fact_check: '\u2611',
+        low_priority: '\u2261',
+        description: '\uD83D\uDCC4',
+        sync_alt: '\u21C4',
+        terminal: '>_ '
       };
-      function applyFallbackIcons() {
-        document.documentElement.classList.add('st-icons-fallback');
-        var els = document.querySelectorAll('.material-symbols-outlined');
+      var observerAttached = false;
+      function applyFallbackToElement(el) {
+        var key = (el.textContent || '').trim();
+        if (Object.prototype.hasOwnProperty.call(FALLBACK_ICONS, key)) {
+          el.setAttribute('data-icon-ligature', key);
+          el.textContent = FALLBACK_ICONS[key];
+        }
+        el.classList.add('st-icons-fallback');
+      }
+      function applyFallback(root) {
+        var scope = root || document;
+        if (scope.nodeType === 1 && scope.classList && scope.classList.contains('material-symbols-outlined')) {
+          applyFallbackToElement(scope);
+        }
+        if (typeof scope.querySelectorAll !== 'function') return;
+        var els = scope.querySelectorAll('.material-symbols-outlined');
         for (var i = 0; i < els.length; i++) {
-          var el = els[i];
-          var key = (el.textContent || '').trim();
-          if (Object.prototype.hasOwnProperty.call(FALLBACK_ICONS, key)) {
-            el.setAttribute('data-icon-ligature', key);
-            el.textContent = FALLBACK_ICONS[key];
-          }
-          el.classList.add('st-icons-fallback');
+          applyFallbackToElement(els[i]);
+        }
+      }
+      function enableOfflineIconFallback() {
+        document.documentElement.classList.add('st-icons-fallback');
+        applyFallback(document);
+        if (!observerAttached && typeof MutationObserver === 'function' && document.body) {
+          observerAttached = true;
+          var observer = new MutationObserver(function (mutations) {
+            for (var i = 0; i < mutations.length; i++) {
+              var added = mutations[i].addedNodes;
+              for (var j = 0; j < added.length; j++) {
+                if (added[j] && added[j].nodeType === 1) {
+                  applyFallback(added[j]);
+                }
+              }
+            }
+          });
+          observer.observe(document.body, { childList: true, subtree: true });
         }
       }
       function checkMaterialSymbols() {
@@ -494,11 +528,11 @@
             loaded = false;
           }
         }
-        if (!loaded) applyFallbackIcons();
+        if (!loaded) enableOfflineIconFallback();
       }
       window.addEventListener('load', function () {
         if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
-          document.fonts.ready.then(checkMaterialSymbols, applyFallbackIcons);
+          document.fonts.ready.then(checkMaterialSymbols, enableOfflineIconFallback);
         } else {
           checkMaterialSymbols();
         }

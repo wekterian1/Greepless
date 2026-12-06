@@ -103,7 +103,7 @@ function createStudioServer(opts) {
   const uiStore = createUiBuilderStore(SAVE_DIR);
   const defaultObsidianVault = process.env.OBSIDIAN_VAULT_ROOT || path.join(os.homedir(), "Documents", "obsidian");
   const obsidianStore = createObsidianVaultStore(path.join(SAVE_DIR, "obsidian_config.json"), defaultObsidianVault);
-  const obsidianApi = createObsidianApiHandler(obsidianStore, sendJson, readBody, isLoopbackRequest);
+  const obsidianApi = createObsidianApiHandler(obsidianStore, sendJson, readBody, isLoopbackRequest, SAVE_DIR);
 
   function ensureDirs() {
     fs.mkdirSync(ATTACH_DIR, { recursive: true });
