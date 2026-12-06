@@ -99,7 +99,7 @@ To be completely clear about what Greepless does (and does not do) today:
 - **Lightweight static scanning (not a full compiler/LSP):** Clicking **Scan Codebase** (`GET /api/scan-codebase`) scans real JS/TS `require`/`import`, HTML `<script>`, Python `import`, C/C++ `#include`, Kotlin/Java `import`, and `/api/` route links and reports code-to-diagram drift (`POST /api/drift`) while preserving your Working System Shield statuses. Dynamic runtime imports, path aliases (`@/`), or Go/Rust are not parsed yet.
 - **Zero-friction startup:** The animated `Gr` splash is disabled by default so you land straight on the canvas in `0ms` (click the top-left logo or pass `?splash=1` to play it on demand).
 - **GitHub Pages preview is read-only:** The online demo lets you explore the UI safely in your browser. Saving changes to disk, syncing with your Obsidian vault, and calling local Ollama models require running `node server.js` locally.
-- **Platform support:** Developed and verified on Windows + Node.js 18+; macOS and Linux paths follow standard POSIX/Node APIs and community testing is welcome.
+- **Platform support:** Verified in GitHub Actions CI on Ubuntu and Windows (Node.js 20 & 22); uses standard POSIX/Node APIs for macOS as well.
 
 ---
 

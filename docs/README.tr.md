@@ -82,7 +82,7 @@ Greepless'in bugün tam olarak ne yaptığını (ve ne yapmadığını) netleşt
 - **Hafif statik tarama (tam derleyici/LSP değildir):** **Scan Codebase** (`GET /api/scan-codebase`) ve **Open Project** ile gerçek JS/TS `require`/`import`/`export ... from`, HTML `<script>`, Python `import`, C/C++ `#include`, Kotlin/Java `import` ve `/api/` çağrılarını tarar, kod-diyagram sapmasını (`POST /api/drift`) raporlar ve Çalışan Sistem Kalkanı durumlarınızı korur. Go/Rust, dinamik runtime import'lar veya `@/` alias'ları henüz desteklenmez.
 - **Sıfır bekleme ile açılış:** `Gr` açılış animasyonu varsayılan olarak kapalıdır (0 ms açılış; isteğe bağlı sol üst logoya tıklayarak veya `?splash=1` ile oynatılabilir).
 - **GitHub Pages önizlemesi salt okunurdur:** Çevrimiçi demo yalnızca arayüzü tarayıcıda deneyimlemek içindir. Diske kayıt, Obsidian senkronizasyonu ve yerel Ollama kullanımı için yerelde `node server.js` çalıştırılmalıdır.
-- **Platform desteği:** Windows + Node.js 18+ üzerinde geliştirilip doğrulandı; macOS ve Linux için standart Node/POSIX yol API'leri kullanılıyor.
+- **Platform desteği:** GitHub Actions CI üzerinde Ubuntu ve Windows'ta (Node.js 20 & 22) doğrulanır; macOS için standart Node/POSIX yol API'lerini kullanır.
 
 ---
 
