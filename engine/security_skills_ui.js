@@ -407,6 +407,19 @@
           }
         });
       };
+    }).catch(function (err) {
+      var nodes = (st && Array.isArray(st.nodes)) ? st.nodes : [];
+      var edges = (st && Array.isArray(st.edges)) ? st.edges : [];
+      var shielded = nodes.filter(function (n) { return n.status === "done"; }).length;
+      body.innerHTML =
+        '<div class="tree-card" style="border-color:#f59e0b;">' +
+          '<h3 class="sec-title amber">⚠️ Server Validation Unavailable (Offline / Fallback Summary)</h3>' +
+          '<div style="font-size:12px;color:#fca5a5;margin-bottom:8px;">' + esc((err && err.message) || "Could not reach /api/blueprint/validate. Make sure node BlueprintUMLDiagram/server.js is running.") + '</div>' +
+          '<div style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">Local Canvas Summary — Nodes: <strong>' + nodes.length + '</strong> · Wires: <strong>' + edges.length + '</strong> · Shielded (🟢): <strong>' + shielded + '</strong></div>' +
+          '<button type="button" id="btnRetryValidate" class="bp-btn cyan">↻ Retry Validation</button>' +
+        '</div>';
+      var retryBtn = document.getElementById("btnRetryValidate");
+      if (retryBtn) retryBtn.onclick = runConsistencyAndTestModal;
     });
   }
 
