@@ -1352,10 +1352,73 @@
       }
       renderAll();
       fitAllNodes();
+      refreshDriftBadge();
+      var scanBtn = document.getElementById("stBtnScanCode");
+      if (scanBtn && !scanBtn.dataset.boundScan) {
+        scanBtn.dataset.boundScan = "1";
+        scanBtn.addEventListener("click", scanCodebaseIntoCanvas);
+      }
     }).catch(function () {
       renderAll();
       fitAllNodes();
     });
+  }
+
+  function updateDriftBadgeUI(drift) {
+    var el = document.getElementById("stDriftBadge");
+    if (!el || !drift) return;
+    if (drift.synced) {
+      el.textContent = "Code Sync: 100%";
+      el.style.borderColor = "#10B981";
+      el.style.color = "#34D399";
+      el.title = "Diagram matches real files and imports on disk (0 drift).";
+    } else {
+      var parts = [];
+      if (drift.missingFiles && drift.missingFiles.length) parts.push(drift.missingFiles.length + " missing files");
+      if (drift.unmappedFiles && drift.unmappedFiles.length) parts.push(drift.unmappedFiles.length + " unmapped files");
+      if (drift.missingEdges && drift.missingEdges.length) parts.push(drift.missingEdges.length + " missing edges");
+      el.textContent = "Drift: " + drift.driftCount + " (" + drift.freshnessScore + "%)";
+      el.style.borderColor = "#F59E0B";
+      el.style.color = "#FCD34D";
+      el.title = "Code differs from diagram: " + parts.join(", ") + ". Click Scan Codebase to sync.";
+    }
+  }
+
+  function refreshDriftBadge() {
+    fetch((apiBase || "") + "/api/drift", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ state: state })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d && d.ok && d.drift) updateDriftBadgeUI(d.drift); })
+      .catch(function () {});
+  }
+
+  function scanCodebaseIntoCanvas() {
+    var btn = document.getElementById("stBtnScanCode");
+    if (btn) btn.disabled = true;
+    fetch((apiBase || "") + "/api/scan-codebase")
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok || !d.graph) {
+          showToast("Scan failed: " + ((d && d.error) || "Unknown error"));
+          return;
+        }
+        state = d.graph;
+        renderAll();
+        fitAllNodes();
+        persistState(false);
+        updateDriftBadgeUI({ synced: true, driftCount: 0, freshnessScore: 100 });
+        var st = d.stats || {};
+        showToast("Scanned " + (st.filesScanned || 0) + " files -> " + (st.nodesCount || 0) + " nodes, " + (st.edgesCount || 0) + " real dependencies!");
+      })
+      .catch(function (e) {
+        showToast("Codebase scan failed: " + (e && e.message ? e.message : e));
+      })
+      .finally(function () {
+        if (btn) btn.disabled = false;
+      });
   }
 
   if (typeof document !== "undefined") {
@@ -1367,6 +1430,8 @@
     setState: function (s) { state = s; renderAll(); persistState(false); },
     persistState: persistState,
     loadTemplate: function (k) { state = makeStateFromTemplate(k); renderAll(); persistState(false); },
+    scanCodebase: scanCodebaseIntoCanvas,
+    refreshDrift: refreshDriftBadge,
     generateMermaid: generateMermaid,
     generateCompiledMarkdown: generateCompiledMarkdown,
     getSortedRegions: getSortedRegions,

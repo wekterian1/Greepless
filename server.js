@@ -13,6 +13,7 @@ const { createSecuritySkillsStore } = require("./engine/security_skills");
 const { createObsidianVaultStore } = require('./engine/obsidian-vault-store');
 const { createObsidianApiHandler } = require('./engine/obsidian-api');
 const { createUiBuilderStore } = require("./engine/ui_builder_store");
+const { scanCodebase, mergeWithExistingState, detectDrift } = require("./engine/code_graph_scanner");
 
 function parseArgs(argv) {
   const out = {};
@@ -164,6 +165,30 @@ function createStudioServer(opts) {
         projectName: PROJECT_NAME,
         projectRoot: PROJECT_ROOT,
         compiledRelPath: "BlueprintUMLDiagram/saves/blueprint/compiled_blueprint.md"
+      });
+    }
+
+    if (rawUrl === "/api/scan-codebase" && (req.method === "GET" || req.method === "POST")) {
+      const scanned = scanCodebase(PROJECT_ROOT, { projectName: PROJECT_NAME });
+      const current = readJsonSafe(STATE_FILE, null);
+      const merged = mergeWithExistingState(current, scanned);
+      const drift = detectDrift(current, scanned);
+      return sendJson(res, 200, { ok: true, graph: merged, rawScan: scanned, stats: scanned.stats, drift: drift });
+    }
+
+    if (rawUrl === "/api/drift" && req.method === "GET") {
+      const scanned = scanCodebase(PROJECT_ROOT, { projectName: PROJECT_NAME });
+      const current = readJsonSafe(STATE_FILE, null);
+      const drift = detectDrift(current, scanned);
+      return sendJson(res, 200, { ok: true, drift: drift, stats: scanned.stats });
+    }
+
+    if (rawUrl === "/api/drift" && req.method === "POST") {
+      return readBody(req, function (err, body) {
+        const scanned = scanCodebase(PROJECT_ROOT, { projectName: PROJECT_NAME });
+        const targetState = (body && body.state) ? body.state : readJsonSafe(STATE_FILE, null);
+        const drift = detectDrift(targetState, scanned);
+        return sendJson(res, 200, { ok: true, drift: drift, stats: scanned.stats });
       });
     }
 

@@ -157,7 +157,11 @@
       <!-- Stitch Floating Canvas Toolbar -->
       <div class="st-canvas-topbar" id="stCanvasTopbar">
         <div class="st-canvas-pill-group">
-          <button type="button" id="stBtnAddNode" class="st-tool-primary">
+          <button type="button" id="stBtnScanCode" class="st-tool-primary" title="Scan real JS/TS/HTML/Python imports &amp; API routes from disk">
+            <span class="material-symbols-outlined" aria-hidden="true">radar</span>
+            <span>Scan Codebase</span>
+          </button>
+          <button type="button" id="stBtnAddNode" class="st-tool-btn">
             <span class="material-symbols-outlined" aria-hidden="true">add</span>
             <span>New Node</span>
           </button>
@@ -170,7 +174,10 @@
             <span>I/O Only</span>
           </button>
         </div>
-        <span id="stSelectedPill" class="st-selected-pill">Selected: —</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="stDriftBadge" class="st-selected-pill" title="Live Code-to-Diagram Drift Check">Code Sync: —</span>
+          <span id="stSelectedPill" class="st-selected-pill">Selected: —</span>
+        </div>
       </div>
 
       <div class="bp-world" id="bpWorld">

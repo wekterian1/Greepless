@@ -96,6 +96,23 @@
     if (p === '/api/meta') {
       return jsonRes({ ok: true, projectName: 'Greepless (Live Preview)', projectRoot: '~/Greepless', readOnlyDemo: true });
     }
+    if (p === '/api/scan-codebase') {
+      const st = await loadStaticState();
+      return jsonRes({
+        ok: true,
+        graph: st,
+        stats: { filesScanned: (st.nodes || []).length, nodesCount: (st.nodes || []).length, edgesCount: (st.edges || []).length, apiRoutesDetected: 2 },
+        drift: { synced: true, driftCount: 0, freshnessScore: 100, missingFiles: [], unmappedFiles: [], missingEdges: [] },
+        readOnlyDemo: true
+      });
+    }
+    if (p === '/api/drift') {
+      return jsonRes({
+        ok: true,
+        drift: { synced: true, driftCount: 0, freshnessScore: 100, missingFiles: [], unmappedFiles: [], missingEdges: [] },
+        readOnlyDemo: true
+      });
+    }
     if (p === '/api/blueprint') {
       const st = await loadStaticState();
       return jsonRes({ ok: true, state: st, readOnlyDemo: true });

@@ -12,7 +12,7 @@
 
 > **Languages (Latin Script):** **English (US)** | [Türkçe](docs/README.tr.md) | [Español](docs/README.es.md) | [Deutsch](docs/README.de.md) | [Français](docs/README.fr.md) | [Português](docs/README.pt.md) | [Italiano](docs/README.it.md)
 
-**Greepless (`BlueprintUMLDiagram`)** is a self-contained visual architecture studio that lives right inside your project folder. It lets you map your project's live folder tree onto visual nodes, import/export Mermaid flowcharts, and edit Obsidian `.canvas` plans side by side — with zero npm packages and zero build tools.
+**Greepless (`BlueprintUMLDiagram`)** is a self-contained visual architecture studio that lives right inside your project folder. Click **Scan Codebase** to extract real file imports and `/api/` routes directly from disk, detect code-to-diagram drift, protect stable modules with the **Working System Shield**, and export Mermaid/Obsidian plans — with zero npm packages and zero build tools.
 
 > **Honest Note:** I am still new to building open-source developer tools and learning as I go. This is an early work in progress, so there may be rough edges, bugs, or missing features. Feedback and patience are always appreciated!
 
@@ -81,7 +81,8 @@ When a project grows, it gets hard to remember which file talks to which service
 
 To be completely clear about what Greepless does (and does not do) today:
 
-- **No automatic AST code-to-UML parsing:** Greepless scans your live project folder tree so you can link real files to nodes manually, import Mermaid `flowchart` code, or open Obsidian `.canvas` files — it does not yet reverse-engineer source code automatically.
+- **Lightweight static scanning (not a full compiler/LSP):** Clicking **Scan Codebase** (`GET /api/scan-codebase`) scans real JS/TS `require`/`import`, HTML `<script>`, Python `import`, and `/api/` route links and reports code-to-diagram drift (`POST /api/drift`) while preserving your Working System Shield statuses. Dynamic runtime imports, path aliases (`@/`), or compiled languages (Go/Rust/Java) are not parsed yet.
+- **Zero-friction startup:** The animated `Gr` splash is disabled by default so you land straight on the canvas in `0ms` (click the top-left logo or pass `?splash=1` to play it on demand).
 - **GitHub Pages preview is read-only:** The online demo lets you explore the UI safely in your browser. Saving changes to disk, syncing with your Obsidian vault, and calling local Ollama models require running `node server.js` locally.
 - **Early-stage tool:** Built primarily on Windows + Node.js 18+; macOS and Linux paths have not been heavily battle-tested yet, and some edge cases or rough spots are expected.
 
@@ -150,6 +151,7 @@ Single-key shortcuts pause automatically while you are typing in any input, text
 Every core module has a deterministic Node.js test with zero external test runners:
 
 ```bash
+node BlueprintUMLDiagram/tests/test_code_graph_scanner_ic.js
 node BlueprintUMLDiagram/tests/test_standalone_studio.js
 node BlueprintUMLDiagram/tests/obsidian-freeplan.test.js
 node BlueprintUMLDiagram/tests/obsidian-ai-history.test.js

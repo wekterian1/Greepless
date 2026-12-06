@@ -8,7 +8,7 @@
 
 > **Diller (Latin Alfabesi):** [English (US)](../README.md) | **Türkçe** | [Español](README.es.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português](README.pt.md) | [Italiano](README.it.md)
 
-**Greepless (`BlueprintUMLDiagram`)**, doğrudan projenizin klasörüne bırakıp çalıştırabileceğiniz bağımsız bir görsel mimari stüdyosudur. Projenizin canlı dosya ağacını görsel düğümlere bağlamanızı, Mermaid akış diyagramlarını içe/dışa aktarmanızı ve Obsidian `.canvas` planlarını yan yana düzenlemenizi sağlar — `npm install` veya derleme (build) adımı gerektirmez.
+**Greepless (`BlueprintUMLDiagram`)**, doğrudan projenizin klasörüne bırakıp çalıştırabileceğiniz bağımsız bir görsel mimari stüdyosudur. **Scan Codebase** ile diskteki gerçek `import`/`require`/`<script>` ve `/api/` bağlantılarını tarar, kod-diyagram sapmasını (**Drift**) tespit eder, çalışan modülleri **Sistem Kalkanı** ile korur ve Mermaid/Obsidian planlarını yönetir — `npm install` veya derleme (build) adımı gerektirmez.
 
 > **Dürüst Not:** Açık kaynak geliştirici araçları geliştirme konusunda hâlâ yeniyim ve öğrenerek ilerliyorum. Bu proje henüz erken aşamada; dolayısıyla eksikler, hatalar veya pürüzler olabilir.
 
@@ -77,7 +77,8 @@ Bir proje büyüdükçe hangi dosyanın hangi servise bağlı olduğunu, nelerin
 
 Greepless'in bugün tam olarak ne yaptığını (ve ne yapmadığını) netleştirmek gerekirse:
 
-- **Otomatik koddan UML çıkarma (AST analizi) yoktur:** Greepless canlı proje klasör ağacını okur ve gerçek dosyaları düğümlere manuel bağlamanızı, Mermaid diyagramlarını içe aktarmanızı veya Obsidian `.canvas` dosyalarını düzenlemenizi sağlar; kaynak kodu otomatik ayrıştırıp diyagram üretmez.
+- **Hafif statik tarama (tam derleyici/LSP değildir):** **Scan Codebase** (`GET /api/scan-codebase`) gerçek JS/TS `require`/`import`, HTML `<script>`, Python `import` ve `/api/` çağrılarını tarar, kod-diyagram sapmasını (`POST /api/drift`) raporlar ve mevcut Çalışan Sistem Kalkanı durumlarınızı korur. Dinamik runtime import'lar, path alias'ları (`@/`) veya derlenen diller (Go/Rust/Java) henüz desteklenmez.
+- **Sıfır bekleme ile açılış:** `Gr` açılış animasyonu varsayılan olarak kapalıdır (0 ms açılış; isteğe bağlı sol üst logoya tıklayarak veya `?splash=1` ile oynatılabilir).
 - **GitHub Pages önizlemesi salt okunurdur:** Çevrimiçi demo yalnızca arayüzü tarayıcıda deneyimlemek içindir. Diske kayıt, Obsidian senkronizasyonu ve yerel Ollama kullanımı için yerelde `node server.js` çalıştırılmalıdır.
 - **Erken aşama araç:** Ağırlıklı olarak Windows + Node.js 18+ üzerinde geliştirildi; macOS ve Linux ortamlarında kapsamlı test edilmediği için ufak eksikler veya pürüzler bulunabilir.
 

@@ -445,13 +445,9 @@
       });
     }
 
-    // Skip auto-intro inside embedded floating preview iframes
-    if (window.location.search.indexOf('embed=') !== -1) return;
-
-    // Play snappy intro once per browser session on first load
-    let seen = false;
-    try { seen = sessionStorage.getItem(SESSION_KEY) === '1'; } catch (e) {}
-    if (!seen) {
+    // Auto-splash disabled by default so developers land on the workspace in 0ms.
+    // Pass ?splash=1 in the URL or click the top-left brand logo to play the intro on demand.
+    if ((window.location.search || '').indexOf('splash=1') !== -1) {
       playIntro({ full: false });
     }
 
