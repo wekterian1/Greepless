@@ -8,7 +8,9 @@
 
 > **Lingue (Alfabeto Latino):** [English (US)](../README.md) | [Türkçe](README.tr.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português](README.pt.md) | **Italiano**
 
-**Greepless (`BlueprintUMLDiagram`)** è uno studio visuale di architettura autonomo che vive direttamente nella cartella del tuo progetto. Unisce codice, diagrammi Mermaid e piani `.canvas` di Obsidian in un’unica mappa interattiva — senza pacchetti `npm` né passaggi di build.
+**Greepless (`BlueprintUMLDiagram`)** è uno studio visuale di architettura autonomo che vive direttamente nella cartella del tuo progetto. Ti permette di collegare l’albero reale delle cartelle a nodi visuali, importare/esportare diagrammi Mermaid e modificare piani `.canvas` di Obsidian — senza pacchetti `npm` né passaggi di build.
+
+> **Nota onesta:** Sono ancora nuovo nella creazione di strumenti open-source e sto imparando strada facendo. Questo è un progetto agli inizi, quindi potrebbero esserci imperfezioni, bug o funzioni mancanti.
 
 <p align="center">
   <img src="../assets/demo-intro-hub.gif" alt="Greepless Intro Animation" width="820" />
@@ -67,7 +69,17 @@ Quando un progetto cresce, diventa difficile ricordare quale file comunica con q
 - Filtra per stato, modifica in linea, elimina elementi o salta direttamente al nodo.
 
 ### 6. Selettore Lingua Interfaccia (Alfabeto Latino)
-- Cambia l’interfaccia in alto a destra tra **English (US)**, **Türkçe**, **Español**, **Deutsch**, **Français**, **Português** e **Italiano**. Tutto il codice sorgente rimane rigorosamente in **Native US English**.
+- Cambia l’interfaccia principale (barra superiore, pannelli laterali, Hub Griglia e pulsanti chiave) tra **English (US)**, **Türkçe**, **Español**, **Deutsch**, **Français**, **Português** e **Italiano**. Alcune finestre secondarie e tutto il codice sorgente restano in **Native US English**.
+
+---
+
+## Ambito Attuale e Limiti
+
+Per essere del tutto chiari su ciò che Greepless fa (e non fa) oggi:
+
+- **Nessun parsing automatico AST da codice a UML:** Scansiona le cartelle reali per collegare file manualmente ai nodi, importare Mermaid o modificare file `.canvas` di Obsidian; non estrae ancora UML automaticamente dal codice sorgente.
+- **L’anteprima su GitHub Pages è in sola lettura:** Serve per provare l’interfaccia nel browser. Salvare su disco o usare Ollama in locale richiede l’avvio di `node server.js`.
+- **Strumento in fase iniziale:** Sviluppato soprattutto su Windows + Node.js 18+; macOS e Linux non sono ancora stati testati a fondo.
 
 ---
 

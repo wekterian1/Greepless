@@ -8,7 +8,9 @@
 
 > **Diller (Latin Alfabesi):** [English (US)](../README.md) | **Türkçe** | [Español](README.es.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português](README.pt.md) | [Italiano](README.it.md)
 
-**Greepless (`BlueprintUMLDiagram`)**, doğrudan projenizin klasörüne bırakıp çalıştırabileceğiniz bağımsız bir görsel mimari stüdyosudur. Kod tabanınızı, Mermaid diyagramlarınızı ve Obsidian `.canvas` planlarınızı tek bir etkileşimli haritada birleştirir — `npm install` veya derleme (build) adımı gerektirmez.
+**Greepless (`BlueprintUMLDiagram`)**, doğrudan projenizin klasörüne bırakıp çalıştırabileceğiniz bağımsız bir görsel mimari stüdyosudur. Projenizin canlı dosya ağacını görsel düğümlere bağlamanızı, Mermaid akış diyagramlarını içe/dışa aktarmanızı ve Obsidian `.canvas` planlarını yan yana düzenlemenizi sağlar — `npm install` veya derleme (build) adımı gerektirmez.
+
+> **Dürüst Not:** Açık kaynak geliştirici araçları geliştirme konusunda hâlâ yeniyim ve öğrenerek ilerliyorum. Bu proje henüz erken aşamada; dolayısıyla eksikler, hatalar veya pürüzler olabilir.
 
 <p align="center">
   <img src="../assets/demo-intro-hub.gif" alt="Greepless Intro Animation" width="820" />
@@ -67,8 +69,17 @@ Bir proje büyüdükçe hangi dosyanın hangi servise bağlı olduğunu, nelerin
 - Duruma göre filtreleyin (`Working`, `Partial`, `Broken`, `Planned`), satır içi düzenleyin, silin veya seçili düğüme odaklanın.
 
 ### 6. Arayüz Dil Seçicisi (Latin Alfabesi)
-- Sağ üstteki seçiciden arayüzü **English (US)**, **Türkçe**, **Español**, **Deutsch**, **Français**, **Português** ve **Italiano** dilleri arasında değiştirebilirsiniz.
-- Tüm kaynak kod tabanı standart olarak **Native US English** tutulur.
+- Ana arayüz öğelerini (üst menü, kenar çubukları, Grid Hub, temel butonlar ve arama kutuları) **English (US)**, **Türkçe**, **Español**, **Deutsch**, **Français**, **Português** ve **Italiano** dilleri arasında değiştirebilirsiniz. Bazı alt araç pencereleri ve tüm kaynak kod tabanı **Native US English** olarak kalır.
+
+---
+
+## Mevcut Kapsam & Sınırlar
+
+Greepless'in bugün tam olarak ne yaptığını (ve ne yapmadığını) netleştirmek gerekirse:
+
+- **Otomatik koddan UML çıkarma (AST analizi) yoktur:** Greepless canlı proje klasör ağacını okur ve gerçek dosyaları düğümlere manuel bağlamanızı, Mermaid diyagramlarını içe aktarmanızı veya Obsidian `.canvas` dosyalarını düzenlemenizi sağlar; kaynak kodu otomatik ayrıştırıp diyagram üretmez.
+- **GitHub Pages önizlemesi salt okunurdur:** Çevrimiçi demo yalnızca arayüzü tarayıcıda deneyimlemek içindir. Diske kayıt, Obsidian senkronizasyonu ve yerel Ollama kullanımı için yerelde `node server.js` çalıştırılmalıdır.
+- **Erken aşama araç:** Ağırlıklı olarak Windows + Node.js 18+ üzerinde geliştirildi; macOS ve Linux ortamlarında kapsamlı test edilmediği için ufak eksikler veya pürüzler bulunabilir.
 
 ---
 

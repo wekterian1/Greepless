@@ -8,7 +8,9 @@
 
 > **Idiomas (Alfabeto Latino):** [English (US)](../README.md) | [Türkçe](README.tr.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | **Português** | [Italiano](README.it.md)
 
-**Greepless (`BlueprintUMLDiagram`)** é um estúdio visual de arquitetura autônomo que vive dentro da pasta do seu projeto. Ele reúne seu código, diagramas Mermaid e planos `.canvas` do Obsidian em um único mapa interativo — sem pacotes `npm` e sem etapa de build.
+**Greepless (`BlueprintUMLDiagram`)** é um estúdio visual de arquitetura autônomo que vive dentro da pasta do seu projeto. Ele permite vincular a árvore real de arquivos a nós visuais, importar/exportar diagramas Mermaid e editar planos `.canvas` do Obsidian — sem pacotes `npm` e sem etapa de build.
+
+> **Nota honesta:** Ainda sou novo na criação de ferramentas open-source e estou aprendendo no processo. Este é um projeto em estágio inicial, então pode haver arestas, bugs ou recursos faltando.
 
 <p align="center">
   <img src="../assets/demo-intro-hub.gif" alt="Greepless Intro Animation" width="820" />
@@ -67,7 +69,17 @@ Quando um projeto cresce, fica difícil lembrar qual arquivo conversa com qual s
 - Filtre por status, edite em linha, exclua itens ou salte direto para o nó.
 
 ### 6. Seletor de Idioma da Interface (Alfabeto Latino)
-- Troque a interface no topo direito entre **English (US)**, **Türkçe**, **Español**, **Deutsch**, **Français**, **Português** e **Italiano**. Todo o código-fonte permanece estritamente em **Native US English**.
+- Troque a interface principal (barra superior, painéis laterais, Hub Grade e botões principais) entre **English (US)**, **Türkçe**, **Español**, **Deutsch**, **Français**, **Português** e **Italiano**. Alguns modais avançados e todo o código-fonte permanecem em **Native US English**.
+
+---
+
+## Escopo Atual e Limitações
+
+Para deixar totalmente claro o que o Greepless faz (e não faz) hoje:
+
+- **Sem análise automática AST de código para UML:** Ele lê a árvore real de pastas para você vincular arquivos manualmente a nós, importar Mermaid ou editar `.canvas` do Obsidian; ainda não gera UML automaticamente do código-fonte.
+- **A prévia no GitHub Pages é somente leitura:** Serve para experimentar a interface no navegador. Salvar arquivos ou usar Ollama local requer rodar `node server.js` localmente.
+- **Projeto em início de jornada:** Desenvolvido principalmente no Windows + Node.js 18+; macOS e Linux ainda precisam de mais testes.
 
 ---
 

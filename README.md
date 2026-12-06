@@ -12,7 +12,9 @@
 
 > **Languages (Latin Script):** **English (US)** | [Türkçe](docs/README.tr.md) | [Español](docs/README.es.md) | [Deutsch](docs/README.de.md) | [Français](docs/README.fr.md) | [Português](docs/README.pt.md) | [Italiano](docs/README.it.md)
 
-**Greepless (`BlueprintUMLDiagram`)** is a self-contained visual architecture studio that lives right inside your project folder. It turns your codebase, Mermaid diagrams, and Obsidian `.canvas` plans into one interactive map — with zero npm packages and zero build tools.
+**Greepless (`BlueprintUMLDiagram`)** is a self-contained visual architecture studio that lives right inside your project folder. It lets you map your project's live folder tree onto visual nodes, import/export Mermaid flowcharts, and edit Obsidian `.canvas` plans side by side — with zero npm packages and zero build tools.
+
+> **Honest Note:** I am still new to building open-source developer tools and learning as I go. This is an early work in progress, so there may be rough edges, bugs, or missing features. Feedback and patience are always appreciated!
 
 <p align="center">
   <img src="assets/demo-intro-hub.gif" alt="Greepless Intro and View Transition Animation" width="820" />
@@ -71,8 +73,17 @@ When a project grows, it gets hard to remember which file talks to which service
 - Filter by status (`Working`, `Partial`, `Broken`, `Planned`), edit titles/notes inline, delete items, or jump straight to any node (`panTo`).
 
 ### 6. UI Language Switcher (Latin Script)
-- Switch the interface chrome between **English (US)**, **Türkçe**, **Español**, **Deutsch**, **Français**, **Português**, and **Italiano** from the top-right language selector (`localStorage` persisted).
-- The entire source codebase stays strictly in **Native US English**.
+- Switch the main interface chrome (top bar, sidebars, Grid Hub, primary buttons, and placeholders) between **English (US)**, **Türkçe**, **Español**, **Deutsch**, **Français**, **Português**, and **Italiano** (`localStorage` persisted). Deeper tool modals and the entire source codebase remain in **Native US English**.
+
+---
+
+## Current Scope & Limitations
+
+To be completely clear about what Greepless does (and does not do) today:
+
+- **No automatic AST code-to-UML parsing:** Greepless scans your live project folder tree so you can link real files to nodes manually, import Mermaid `flowchart` code, or open Obsidian `.canvas` files — it does not yet reverse-engineer source code automatically.
+- **GitHub Pages preview is read-only:** The online demo lets you explore the UI safely in your browser. Saving changes to disk, syncing with your Obsidian vault, and calling local Ollama models require running `node server.js` locally.
+- **Early-stage tool:** Built primarily on Windows + Node.js 18+; macOS and Linux paths have not been heavily battle-tested yet, and some edge cases or rough spots are expected.
 
 ---
 

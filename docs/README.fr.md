@@ -8,7 +8,9 @@
 
 > **Langues (Alphabet Latin) :** [English (US)](../README.md) | [Türkçe](README.tr.md) | [Español](README.es.md) | [Deutsch](README.de.md) | **Français** | [Português](README.pt.md) | [Italiano](README.it.md)
 
-**Greepless (`BlueprintUMLDiagram`)** est un studio visuel d’architecture autonome qui se place directement dans le dossier de votre projet. Il réunit votre code, vos diagrammes Mermaid et vos plans Obsidian `.canvas` sur une seule carte interactive — sans dépendance `npm` ni étape de build.
+**Greepless (`BlueprintUMLDiagram`)** est un studio visuel d’architecture autonome qui se place directement dans le dossier de votre projet. Il permet de relier l’arborescence réelle de vos fichiers à des nœuds visuels, d’importer/exporter des diagrammes Mermaid et d’éditer vos plans Obsidian `.canvas` — sans dépendance `npm` ni étape de build.
+
+> **Note honnête :** Je débute encore dans la création d’outils open-source et j’apprends en avançant. Ce projet est jeune : il peut donc y avoir des imperfections, des bugs ou des fonctionnalités manquantes.
 
 <p align="center">
   <img src="../assets/demo-intro-hub.gif" alt="Greepless Intro Animation" width="820" />
@@ -67,7 +69,17 @@ Quand un projet grandit, il devient difficile de savoir quel fichier parle à qu
 - Filtrez par statut, éditez en ligne, supprimez des éléments ou centrez la vue sur un nœud.
 
 ### 6. Sélecteur de Langue d’Interface (Alphabet Latin)
-- Changez l’interface en haut à droite entre **English (US)**, **Türkçe**, **Español**, **Deutsch**, **Français**, **Português** et **Italiano**. Tout le code source reste strictement en **Native US English**.
+- Changez l’interface principale (barre supérieure, panneaux latéraux, Hub Grille et boutons clés) entre **English (US)**, **Türkçe**, **Español**, **Deutsch**, **Français**, **Português** et **Italiano**. Certaines fenêtres avancées et tout le code source restent en **Native US English**.
+
+---
+
+## Périmètre Actuel & Limites
+
+Pour être totalement clair sur ce que Greepless fait (et ne fait pas) aujourd’hui :
+
+- **Pas d’analyse automatique AST du code vers UML :** Greepless parcourt vos dossiers réels pour lier manuellement des fichiers aux nœuds, importer du Mermaid ou éditer des `.canvas` Obsidian ; il ne génère pas encore d’UML automatiquement depuis le code source.
+- **L’aperçu GitHub Pages est en lecture seule :** Il permet d’essayer l’interface dans le navigateur. Enregistrer sur disque ou utiliser Ollama en local nécessite de lancer `node server.js`.
+- **Projet en phase initiale :** Développé principalement sous Windows + Node.js 18+ ; macOS et Linux n’ont pas encore été largement testés.
 
 ---
 
