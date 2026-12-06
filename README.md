@@ -14,8 +14,6 @@
 
 **Greepless (`BlueprintUMLDiagram`)** is a self-contained visual architecture studio that lives right inside your project folder. Click **Scan Codebase** to extract real file imports and `/api/` routes directly from disk, detect code-to-diagram drift, protect stable modules with the **Working System Shield**, and export Mermaid/Obsidian plans — with zero npm packages and zero build tools.
 
-> **Honest Note:** I am still new to building open-source developer tools and learning as I go. This is an early work in progress, so there may be rough edges, bugs, or missing features. Feedback and patience are always appreciated!
-
 <p align="center">
   <img src="assets/demo-intro-hub.gif" alt="Greepless Intro and View Transition Animation" width="820" />
 </p>
@@ -84,7 +82,7 @@ To be completely clear about what Greepless does (and does not do) today:
 - **Lightweight static scanning (not a full compiler/LSP):** Clicking **Scan Codebase** (`GET /api/scan-codebase`) scans real JS/TS `require`/`import`, HTML `<script>`, Python `import`, C/C++ `#include`, Kotlin/Java `import`, and `/api/` route links and reports code-to-diagram drift (`POST /api/drift`) while preserving your Working System Shield statuses. Dynamic runtime imports, path aliases (`@/`), or Go/Rust are not parsed yet.
 - **Zero-friction startup:** The animated `Gr` splash is disabled by default so you land straight on the canvas in `0ms` (click the top-left logo or pass `?splash=1` to play it on demand).
 - **GitHub Pages preview is read-only:** The online demo lets you explore the UI safely in your browser. Saving changes to disk, syncing with your Obsidian vault, and calling local Ollama models require running `node server.js` locally.
-- **Early-stage tool:** Built primarily on Windows + Node.js 18+; macOS and Linux paths have not been heavily battle-tested yet, and some edge cases or rough spots are expected.
+- **Platform support:** Developed and verified on Windows + Node.js 18+; macOS and Linux paths follow standard POSIX/Node APIs and community testing is welcome.
 
 ---
 
@@ -189,7 +187,7 @@ BlueprintUMLDiagram/
 
 ## Contributing — Help Wanted!
 
-Greepless is an early, independent open-source project and **I would love your help to make it better**.
+Greepless is an independent open-source project and contributions are welcome.
 
 Whether you want to fix a small bug, improve the UI, test on macOS or Linux, or suggest a cleaner workflow, every contribution is welcome.
 

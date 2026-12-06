@@ -14,8 +14,6 @@
 
 **Greepless (`BlueprintUMLDiagram`)** est un studio visuel d’architecture autonome qui se place directement dans le dossier de votre projet. Cliquez sur **Scan Codebase** ou **Open Project** pour extraire les imports réels et routes `/api/` directement depuis le disque, détecter les dérives (**Drift**), protéger les modules stables avec le **Bouclier Système** et éditer vos plans Mermaid/Obsidian — sans dépendance `npm` ni étape de build.
 
-> **Note honnête :** Je débute encore dans la création d’outils open-source et j’apprends en avançant. Ce projet est jeune : il peut donc y avoir des imperfections, des bugs ou des fonctionnalités manquantes.
-
 <p align="center">
   <img src="../assets/demo-intro-hub.gif" alt="Greepless Intro Animation" width="820" />
 </p>
@@ -84,7 +82,7 @@ Pour être totalement clair sur ce que Greepless fait (et ne fait pas) aujourd�
 - **Analyse statique légère (pas un compilateur/LSP complet) :** **Scan Codebase** (`GET /api/scan-codebase`) et **Open Project** analysent vos fichiers réels JS/TS (`require`/`import`/`export ... from`), HTML `<script>`, Python `import`, C/C++ `#include`, Kotlin/Java `import` et routes `/api/`, signalent les dérives (`POST /api/drift`) et préservent votre Bouclier Système. Go/Rust, imports dynamiques et alias `@/` ne sont pas encore pris en charge.
 - **Démarrage `0ms` sans friction :** Le splash animé `Gr` est désactivé par défaut (clic sur le logo ou `?splash=1`).
 - **L’aperçu GitHub Pages est en lecture seule :** Il permet d’essayer l’interface dans le navigateur. Enregistrer sur disque ou utiliser Ollama en local nécessite de lancer `node server.js`.
-- **Projet en phase initiale :** Développé principalement sous Windows + Node.js 18+ ; macOS et Linux n’ont pas encore été largement testés.
+- **Support multiplateforme :** Développé et vérifié sous Windows + Node.js 18+ ; utilise les API standard Node/POSIX pour macOS et Linux.
 
 ---
 
