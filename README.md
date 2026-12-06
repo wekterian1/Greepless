@@ -6,6 +6,10 @@
 
 <p align="center"><em>Stop grepping. See the architecture.</em></p>
 
+<p align="center">
+  <a href="https://wekterian1.github.io/Greepless/"><strong>▶ Try Interactive UI Preview (GitHub Pages · Read-Only)</strong></a>
+</p>
+
 > **Languages (Latin Script):** **English (US)** | [Türkçe](docs/README.tr.md) | [Español](docs/README.es.md) | [Deutsch](docs/README.de.md) | [Français](docs/README.fr.md) | [Português](docs/README.pt.md) | [Italiano](docs/README.it.md)
 
 **Greepless (`BlueprintUMLDiagram`)** is a self-contained visual architecture studio that lives right inside your project folder. It turns your codebase, Mermaid diagrams, and Obsidian `.canvas` plans into one interactive map — with zero npm packages and zero build tools.
