@@ -671,7 +671,7 @@
           '<div><label class="insp-label">Linked File / Folder Path</label>' +
             '<div style="display:flex;gap:5px;">' +
               '<input id="nodeFile" class="insp-input" style="flex:1;" value="' + esc(n.file || "") + '">' +
-              (n.file && /\.(md|mmd|txt|json|js|py|ts)$/i.test(n.file)
+              (n.file && /\.(md|mmd|txt|json|js|mjs|cjs|py|ts|tsx|jsx|html|css)$/i.test(n.file)
                 ? '<button type="button" id="btnNodeReadDoc" class="bp-btn green" style="padding:3px 8px;font-size:11px;white-space:nowrap;">📖 Read</button>'
                 : "") +
             "</div></div>" +
@@ -1358,10 +1358,97 @@
         scanBtn.dataset.boundScan = "1";
         scanBtn.addEventListener("click", scanCodebaseIntoCanvas);
       }
+      bindOpenProjectBar();
     }).catch(function () {
       renderAll();
       fitAllNodes();
+      bindOpenProjectBar();
     });
+  }
+
+  function bindOpenProjectBar() {
+    var openBtn = document.getElementById("stBtnOpenProject");
+    var bar = document.getElementById("stProjectBar");
+    var closeBtn = document.getElementById("stCloseProjectBar");
+    var pathInp = document.getElementById("stProjectPathInput");
+    var browseBtn = document.getElementById("stProjectBrowseBtn");
+    var applyBtn = document.getElementById("stProjectApplyBtn");
+    if (!openBtn || !bar || openBtn.dataset.boundOpenProj) return;
+    openBtn.dataset.boundOpenProj = "1";
+
+    openBtn.addEventListener("click", function () {
+      bar.hidden = !bar.hidden;
+      if (!bar.hidden && pathInp) {
+        if (!pathInp.value) {
+          fetch((apiBase || "") + "/api/meta").then(function (r) { return r.json(); }).then(function (m) {
+            if (m && m.projectRoot && !pathInp.value) pathInp.value = m.projectRoot;
+          }).catch(function () {});
+        }
+        pathInp.focus();
+      }
+    });
+    if (closeBtn) closeBtn.addEventListener("click", function () { bar.hidden = true; });
+    if (browseBtn) {
+      browseBtn.addEventListener("click", function () {
+        browseBtn.disabled = true;
+        fetch((apiBase || "") + "/api/pick-folder", { method: "POST" })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.ok && d.path && pathInp) {
+              pathInp.value = d.path;
+              openProjectFolder(d.path);
+            } else if (d && d.error && !d.cancelled) {
+              showToast(d.error);
+            }
+          })
+          .catch(function () { showToast("Could not open folder picker — paste path directly."); })
+          .finally(function () { browseBtn.disabled = false; });
+      });
+    }
+    if (applyBtn) {
+      applyBtn.addEventListener("click", function () {
+        var p = pathInp ? pathInp.value.trim() : "";
+        if (!p) { showToast("Please enter or browse a project folder path."); return; }
+        openProjectFolder(p);
+      });
+    }
+    if (pathInp) {
+      pathInp.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); if (applyBtn) applyBtn.click(); }
+        if (e.key === "Escape") { bar.hidden = true; }
+      });
+    }
+  }
+
+  function openProjectFolder(rootPath) {
+    var bar = document.getElementById("stProjectBar");
+    var applyBtn = document.getElementById("stProjectApplyBtn");
+    if (applyBtn) applyBtn.disabled = true;
+    fetch((apiBase || "") + "/api/project-root", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ rootPath: rootPath })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok) {
+          showToast("Open project failed: " + ((d && d.error) || "Unknown error"));
+          return;
+        }
+        if (Array.isArray(d.tree)) liveTree = d.tree;
+        if (d.graph) state = d.graph;
+        var sub = document.querySelector("#stitchAppHeader .st-brand-sub");
+        if (sub && d.projectName) sub.textContent = d.projectName + " · Live Scan";
+        renderAll();
+        fitAllNodes();
+        persistState(false);
+        updateDriftBadgeUI(d.drift || { synced: true, driftCount: 0, freshnessScore: 100 });
+        if (bar) bar.hidden = true;
+        var st = d.stats || {};
+        showToast("Opened " + d.projectName + " (" + (st.filesScanned || 0) + " files, " + (st.edgesCount || 0) + " real dependencies)");
+      })
+      .catch(function (e) { showToast("Error opening project: " + (e && e.message ? e.message : e)); })
+      .finally(function () { if (applyBtn) applyBtn.disabled = false; });
   }
 
   function updateDriftBadgeUI(drift) {

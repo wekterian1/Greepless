@@ -157,6 +157,10 @@
       <!-- Stitch Floating Canvas Toolbar -->
       <div class="st-canvas-topbar" id="stCanvasTopbar">
         <div class="st-canvas-pill-group">
+          <button type="button" id="stBtnOpenProject" class="st-tool-btn" title="Open and scan any local project folder">
+            <span class="material-symbols-outlined" aria-hidden="true">folder_open</span>
+            <span>Open Project</span>
+          </button>
           <button type="button" id="stBtnScanCode" class="st-tool-primary" title="Scan real JS/TS/HTML/Python imports &amp; API routes from disk">
             <span class="material-symbols-outlined" aria-hidden="true">radar</span>
             <span>Scan Codebase</span>
@@ -177,6 +181,19 @@
         <div style="display:flex;align-items:center;gap:8px;">
           <span id="stDriftBadge" class="st-selected-pill" title="Live Code-to-Diagram Drift Check">Code Sync: —</span>
           <span id="stSelectedPill" class="st-selected-pill">Selected: —</span>
+        </div>
+      </div>
+
+      <!-- Inline Open Project Folder Bar -->
+      <div id="stProjectBar" class="st-area-panel" hidden style="top:64px;bottom:auto;left:16px;right:16px;max-width:680px;margin:0 auto;">
+        <div class="st-area-head">
+          <span class="st-area-title">Open Local Project Folder &amp; Auto-Scan Codebase</span>
+          <button type="button" id="stCloseProjectBar" class="st-win-btn">Close</button>
+        </div>
+        <div class="st-area-row">
+          <input type="text" id="stProjectPathInput" class="obs-input" style="flex:1;" placeholder="Paste any local project folder path (e.g. C:\Projects\my-app)...">
+          <button type="button" id="stProjectBrowseBtn" class="st-dock-btn">Browse...</button>
+          <button type="button" id="stProjectApplyBtn" class="st-primary-btn" style="padding:5px 12px;font-size:12px;">Open &amp; Scan</button>
         </div>
       </div>
 

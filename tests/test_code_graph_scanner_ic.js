@@ -90,12 +90,37 @@ async function run() {
       assert.strictEqual(rDrift.body.ok, true);
       assert.strictEqual(typeof rDrift.body.drift.freshnessScore, "number");
 
+      // 3. Test live POST /api/project-root switching to our synthetic repo without restarting server
+      const postJson = (urlPath, payload) => new Promise((resolve, reject) => {
+        const data = JSON.stringify(payload);
+        const req = http.request({
+          hostname: "127.0.0.1", port, path: urlPath, method: "POST",
+          headers: { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(data) }
+        }, (res) => {
+          let raw = "";
+          res.on("data", (c) => { raw += c; });
+          res.on("end", () => resolve({ status: res.statusCode, body: JSON.parse(raw) }));
+        });
+        req.on("error", reject);
+        req.write(data);
+        req.end();
+      });
+
+      const rBad = await postJson("/api/project-root", { rootPath: path.join(tmpDir, "does-not-exist-xyz") });
+      assert.strictEqual(rBad.status, 400, "Nonexistent directory must return 400");
+
+      const rSwitch = await postJson("/api/project-root", { rootPath: tmpDir });
+      assert.strictEqual(rSwitch.status, 200);
+      assert.strictEqual(rSwitch.body.ok, true);
+      assert.strictEqual(rSwitch.body.stats.filesScanned, 6, "Switched project must scan the new folder live");
+
       console.log("CODE_GRAPH_SCANNER_IC_PASS", {
         syntheticFiles: scanned.stats.filesScanned,
         syntheticEdges: scanned.edges.length,
         selfScanFiles: rScan.body.stats.filesScanned,
         selfScanEdges: rScan.body.stats.edgesCount,
-        selfScanApiRoutes: rScan.body.stats.apiRoutesDetected
+        selfScanApiRoutes: rScan.body.stats.apiRoutesDetected,
+        liveProjectSwitchVerified: true
       });
     } finally {
       inst.server.close();

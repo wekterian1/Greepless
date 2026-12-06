@@ -8,6 +8,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
+const { spawn } = require("child_process");
 const { createApiRunnerStore } = require("./engine/api_runner");
 const { createSecuritySkillsStore } = require("./engine/security_skills");
 const { createObsidianVaultStore } = require('./engine/obsidian-vault-store');
@@ -49,8 +50,8 @@ function createStudioServer(opts) {
   const defaultProjectRoot = (path.basename(STUDIO_ROOT) === "BlueprintUMLDiagram")
     ? path.resolve(STUDIO_ROOT, "..")
     : STUDIO_ROOT;
-  const PROJECT_ROOT = o.projectRoot || process.env.BLUEPRINT_PROJECT_ROOT || defaultProjectRoot;
-  const PROJECT_NAME = o.projectName || process.env.BLUEPRINT_PROJECT_NAME || path.basename(PROJECT_ROOT);
+  let PROJECT_ROOT = o.projectRoot || process.env.BLUEPRINT_PROJECT_ROOT || defaultProjectRoot;
+  let PROJECT_NAME = o.projectName || process.env.BLUEPRINT_PROJECT_NAME || path.basename(PROJECT_ROOT);
   const SAVE_DIR = path.join(STUDIO_ROOT, "saves", "blueprint");
   const ATTACH_DIR = path.join(SAVE_DIR, "attachments");
   const STATE_FILE = path.join(SAVE_DIR, "blueprint_state.json");
@@ -166,6 +167,56 @@ function createStudioServer(opts) {
         projectRoot: PROJECT_ROOT,
         compiledRelPath: "BlueprintUMLDiagram/saves/blueprint/compiled_blueprint.md"
       });
+    }
+
+    if (rawUrl === "/api/project-root" && req.method === "POST") {
+      return readBody(req, function (err, body) {
+        if (err || !body || !body.rootPath) return sendJson(res, 400, { ok: false, error: "rootPath is required." });
+        const resolved = path.resolve(String(body.rootPath).trim());
+        try {
+          if (!fs.existsSync(resolved) || !fs.statSync(resolved).isDirectory()) {
+            return sendJson(res, 400, { ok: false, error: "Directory not found: " + resolved });
+          }
+        } catch (e) {
+          return sendJson(res, 400, { ok: false, error: "Cannot access directory: " + resolved });
+        }
+        PROJECT_ROOT = resolved;
+        PROJECT_NAME = (body.projectName && String(body.projectName).trim()) || path.basename(resolved);
+        const scanned = scanCodebase(PROJECT_ROOT, { projectName: PROJECT_NAME });
+        const tree = scanTree(PROJECT_ROOT, "", 0);
+        return sendJson(res, 200, {
+          ok: true,
+          projectRoot: PROJECT_ROOT,
+          projectName: PROJECT_NAME,
+          graph: scanned,
+          stats: scanned.stats,
+          drift: { synced: true, driftCount: 0, freshnessScore: 100, missingFiles: [], unmappedFiles: [], missingEdges: [] },
+          tree: tree
+        });
+      });
+    }
+
+    if (rawUrl === "/api/pick-folder" && req.method === "POST") {
+      if (process.platform !== "win32") {
+        return sendJson(res, 200, { ok: false, unsupported: true, error: "Paste a folder path directly on this OS." });
+      }
+      const psScript = [
+        "Add-Type -AssemblyName System.Windows.Forms;",
+        "$dlg = New-Object System.Windows.Forms.FolderBrowserDialog;",
+        "$dlg.Description = 'Select Project Folder to Scan in Greepless';",
+        "$dlg.UseDescriptionForTitle = $true;",
+        "if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { Write-Output $dlg.SelectedPath }"
+      ].join(" ");
+      const child = spawn("powershell.exe", ["-NoProfile", "-STA", "-Command", psScript], { windowsHide: false, shell: false });
+      let out = "";
+      child.stdout.on("data", function (d) { out += d.toString("utf8"); });
+      child.on("error", function () { sendJson(res, 200, { ok: false, error: "Could not open folder picker." }); });
+      child.on("close", function () {
+        const picked = out.trim();
+        if (!picked) return sendJson(res, 200, { ok: false, cancelled: true });
+        return sendJson(res, 200, { ok: true, path: picked });
+      });
+      return;
     }
 
     if (rawUrl === "/api/scan-codebase" && (req.method === "GET" || req.method === "POST")) {
