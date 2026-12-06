@@ -411,8 +411,45 @@
       document.addEventListener('mouseup', onUp);
     });
 
+    attachWindowResizer(win);
     layer.appendChild(win);
     syncWindowBars();
+  }
+
+  function attachWindowResizer(win) {
+    if (!win || win.querySelector('.st-win-resizer')) return;
+    const grip = document.createElement('div');
+    grip.className = 'st-win-resizer';
+    grip.title = 'Drag to resize window';
+    grip.addEventListener('pointerdown', function (e) {
+      if (win.classList.contains('maximized') || win.classList.contains('minimized')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      win.style.zIndex = ++hubState.winZ;
+      win.classList.add('resizing');
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const startW = win.offsetWidth;
+      const startH = win.offsetHeight;
+      function onMove(ev) {
+        const maxW = Math.max(320, window.innerWidth - win.offsetLeft - 8);
+        const maxH = Math.max(220, window.innerHeight - win.offsetTop - 8);
+        const nextW = Math.max(320, Math.min(maxW, startW + (ev.clientX - startX)));
+        const nextH = Math.max(220, Math.min(maxH, startH + (ev.clientY - startY)));
+        win.style.width = nextW + 'px';
+        win.style.height = nextH + 'px';
+      }
+      function onUp() {
+        win.classList.remove('resizing');
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+      }
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    });
+    win.appendChild(grip);
   }
 
   const WINDOW_MAP = {
@@ -574,6 +611,7 @@
       document.addEventListener('mouseup', onUp);
     });
 
+    attachWindowResizer(win);
     layer.appendChild(win);
     syncWindowBars();
   }

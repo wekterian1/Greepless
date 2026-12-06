@@ -949,14 +949,29 @@ body.ux-hide-left.ux-hide-right .bp-layout {
 
 /* === Real Live Resizable Floating Page Windows (Teleported Live Modules) === */
 .st-page-win {
-  width: 660px !important;
-  height: 490px !important;
-  min-width: 340px;
-  min-height: 240px;
+  width: 660px;
+  height: 490px;
+  min-width: 320px;
+  min-height: 220px;
   max-width: 96vw;
   max-height: calc(100vh - 48px);
+  overflow: hidden;
   resize: both;
 }
+.st-win-resizer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+  z-index: 20;
+  background: linear-gradient(135deg, transparent 45%, rgba(180, 197, 255, 0.55) 45%, rgba(180, 197, 255, 0.55) 60%, transparent 60%, transparent 72%, rgba(180, 197, 255, 0.85) 72%);
+  border-bottom-right-radius: 10px;
+}
+.st-page-win.minimized .st-win-resizer,
+.st-page-win.maximized .st-win-resizer { display: none; }
+.st-page-win.resizing iframe { pointer-events: none; }
 .st-page-win.minimized {
   height: auto !important;
   min-height: 0 !important;
