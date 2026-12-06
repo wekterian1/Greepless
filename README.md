@@ -1,18 +1,35 @@
 <p align="center">
-  <img src="assets/greepless-logo.svg" alt="Greepless Blueprint Logo" width="108" height="108" />
+  <img src="assets/greepless-logo.svg" alt="Greepless Blueprint Logo" width="84" height="84" />
 </p>
 
-<h1 align="center">Greepless · BlueprintUMLDiagram</h1>
-
-<p align="center"><em>Stop grepping. See the architecture.</em></p>
+<h1 align="center">Greepless</h1>
 
 <p align="center">
-  <a href="https://wekterian1.github.io/Greepless/"><strong>▶ Try Interactive UI Preview (GitHub Pages · Read-Only)</strong></a>
+  <strong>Stop grepping. See the architecture.</strong><br/>
+  Zero-dependency visual architecture studio for live codebases, Mermaid diagrams, and Obsidian <code>.canvas</code> plans.
 </p>
 
-> **Languages (Latin Script):** **English (US)** | [Türkçe](docs/README.tr.md) | [Español](docs/README.es.md) | [Deutsch](docs/README.de.md) | [Français](docs/README.fr.md) | [Português](docs/README.pt.md) | [Italiano](docs/README.it.md)
+<p align="center">
+  <img src="https://img.shields.io/badge/dependencies-0%20npm-10B981?style=flat-square" alt="Zero Dependencies" />
+  <img src="https://img.shields.io/badge/node-%3E%3D18-2563EB?style=flat-square" alt="Node.js 18+" />
+  <img src="https://img.shields.io/badge/tests-14%2F14%20passing-10B981?style=flat-square" alt="14/14 Tests Passing" />
+  <img src="https://img.shields.io/badge/license-MIT-64748B?style=flat-square" alt="MIT License" />
+</p>
 
-**Greepless (`BlueprintUMLDiagram`)** is a self-contained visual architecture studio that lives right inside your project folder. Click **Scan Codebase** to extract real file imports and `/api/` routes directly from disk, detect code-to-diagram drift, protect stable modules with the **Working System Shield**, and export Mermaid/Obsidian plans — with zero npm packages and zero build tools.
+<p align="center">
+  <a href="https://wekterian1.github.io/Greepless/"><strong>▶ Live Interactive Demo</strong></a> ·
+  <a href="#quick-start"><strong>Quick Start (<code>node server.js</code>)</strong></a> ·
+  <a href="#core-modules"><strong>Features</strong></a> ·
+  <a href="#security--privacy"><strong>Security</strong></a>
+</p>
+
+<p align="center">
+  <sub><strong>English (US)</strong> · <a href="docs/README.tr.md">Türkçe</a> · <a href="docs/README.es.md">Español</a> · <a href="docs/README.de.md">Deutsch</a> · <a href="docs/README.fr.md">Français</a> · <a href="docs/README.pt.md">Português</a> · <a href="docs/README.it.md">Italiano</a></sub>
+</p>
+
+- **Scan real code in 1 click:** Extracts JS/TS, HTML, Python, C/C++, Kotlin/Java imports & `/api/` routes directly from disk and flags **code-to-diagram drift**.
+- **Protect working code:** Mark stable modules with the **Working System Shield** and compile a single `compiled_blueprint.md` task pack for AI agents.
+- **Zero lock-in, zero build step:** Plain Node.js HTTP server (`127.0.0.1` default) with two-way **Mermaid** & **Obsidian `.canvas`** sync and local **Ollama** support.
 
 <p align="center">
   <img src="assets/demo-intro-hub.gif" alt="Greepless Intro and View Transition Animation" width="820" />
