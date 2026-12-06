@@ -44,7 +44,7 @@ function createObsidianApiHandler(vaultStore, sendJson, readBody, isLoopbackRequ
             sendJson(res, 200, { vaultRoot: cfg.vaultRoot, exists: fs.existsSync(cfg.vaultRoot) });
           } else if (req.method === 'POST') {
             if (!checkLoopback(req)) {
-              sendJson(res, 403, { ok: false, error: 'Forbidden: Asset upload is restricted to localhost clients.' });
+              sendJson(res, 403, { ok: false, error: 'Forbidden: Changing Obsidian vault root is restricted to localhost clients.' });
               break;
             }
             readBody(req, (err, body) => {
