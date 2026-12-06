@@ -1,263 +1,180 @@
 {
-  "version": "1.0",
-  "projectName": "BlueprintUMLDiagram",
-  "mermaidDirection": "LR",
+  "projectName": "Greepless",
+  "mermaidDir": "LR",
   "nodes": [
     {
-      "id": "FREEPLAN_PLAN1",
-      "title": "🗺️ FREEPLAN: PLAN1-AMACI.CANVAS",
-      "layer": "middleware",
-      "status": "done",
-      "color": "#A855F7",
-      "x": 994,
-      "y": 197,
-      "file": "plan1-amaci.canvas",
-      "summary": "Obsidian Freeplan source plan: Story Core & Why? -> 12 Tense Transformations -> Sentence Structure & Quiz."
-    },
-    {
-      "id": "GREEPLESS_WEB_APP",
-      "title": "🌱 GREEPLESS WEB APPLICATION",
+      "id": "WEB_DASHBOARD",
+      "title": "🖥️ Web Dashboard UI",
       "layer": "ui",
-      "status": "done",
-      "color": "#22C55E",
-      "x": 1611,
-      "y": 138,
-      "file": "web-app/index.html",
-      "summary": "Zero-dependency interactive 'Why?'-driven English Story & Grammar web app generated from the plan1-amaci.canvas flow."
+      "status": "working",
+      "x": 60,
+      "y": 70,
+      "color": "#3B82F6",
+      "file": "src/ui/dashboard.js",
+      "summary": "Responsive single-page web client with interactive views, live search, and dark-first theme."
     },
     {
-      "id": "GAMEPLANI_CANVAS",
-      "title": "🎮 FREEPLAN: GAMEPLANI.CANVAS",
+      "id": "MOBILE_CLIENT",
+      "title": "📱 Mobile & Touch UI",
+      "layer": "ui",
+      "status": "working",
+      "x": 60,
+      "y": 240,
+      "color": "#38BDF8",
+      "file": "src/ui/touch_shell.js",
+      "summary": "Touch-friendly mobile viewport with gesture navigation, pinch-zoom, and adaptive layout."
+    },
+    {
+      "id": "API_GATEWAY",
+      "title": "🔌 REST API Gateway",
+      "layer": "api",
+      "status": "working",
+      "x": 340,
+      "y": 70,
+      "color": "#0EA5E9",
+      "file": "src/api/gateway.js",
+      "summary": "Primary HTTP router handling JSON payloads, request validation, and health endpoints."
+    },
+    {
+      "id": "REALTIME_WS",
+      "title": "⚡ Realtime Event Stream",
+      "layer": "api",
+      "status": "working",
+      "x": 340,
+      "y": 240,
+      "color": "#06B6D4",
+      "file": "src/api/events.js",
+      "summary": "Pub/Sub event channel pushing live state updates and notifications to connected clients."
+    },
+    {
+      "id": "AUTH_MIDDLEWARE",
+      "title": "🛡️ Auth & Policy Guard",
       "layer": "middleware",
-      "status": "done",
-      "color": "#A855F7",
-      "x": 3,
-      "y": 227,
-      "file": "gameplani.canvas",
-      "summary": "Retro gamification blueprint: Snake, Tetris, Pac-Man, Space Invaders, Breakout, and Platformer."
+      "status": "working",
+      "x": 620,
+      "y": 40,
+      "color": "#8B5CF6",
+      "file": "src/middleware/auth_guard.js",
+      "summary": "Session verification, role-based access control (RBAC), and SSRF/path-traversal guards."
     },
     {
-      "id": "GEMINIPROMPT_CANVAS",
-      "title": "✨ FREEPLAN: GEMINIPROMPT.CANVAS",
+      "id": "CACHE_LAYER",
+      "title": "🚀 Response Cache",
+      "layer": "middleware",
+      "status": "working",
+      "x": 620,
+      "y": 200,
+      "color": "#A855F7",
+      "file": "src/middleware/cache.js",
+      "summary": "In-memory TTL cache reducing repeated read latency for hot queries and static assets."
+    },
+    {
+      "id": "DOMAIN_ENGINE",
+      "title": "⚙️ Core Domain Engine",
+      "layer": "core",
+      "status": "working",
+      "x": 900,
+      "y": 70,
+      "color": "#10B981",
+      "file": "src/core/engine.js",
+      "summary": "Pure deterministic business logic coordinating workflows, state transitions, and validation."
+    },
+    {
+      "id": "AI_ASSISTANT",
+      "title": "🤖 Local AI Worker",
+      "layer": "core",
+      "status": "working",
+      "x": 900,
+      "y": 240,
+      "color": "#14B8A6",
+      "file": "src/core/ai_worker.js",
+      "summary": "Optional local model runner (Ollama / CLI) for plan reviews and structured JSON generation."
+    },
+    {
+      "id": "PRIMARY_DB",
+      "title": "💾 Primary Database",
       "layer": "data",
-      "status": "done",
-      "color": "#38BDF8",
-      "x": 0,
-      "y": 844,
-      "file": "geminiprompt.canvas",
-      "summary": "Gemini System Prompt -> JSON Schema -> Validator pipeline."
-    },
-    {
-      "id": "RETRO_GAMES_UI",
-      "title": "🐍 RETRO GAMES (SNAKE & INVADERS)",
-      "layer": "ui",
-      "status": "done",
-      "color": "#22C55E",
-      "x": 421,
-      "y": 166,
-      "file": "web-app/index.html",
-      "summary": "Playable SVO Snake and Space Invaders Time-Marker Reflex mini-games."
-    },
-    {
-      "id": "GEMINI_JSON_LOADER",
-      "title": "✅ GEMINI JSON VALIDATOR & LOADER",
-      "layer": "core",
-      "status": "done",
+      "status": "working",
+      "x": 1180,
+      "y": 70,
       "color": "#F59E0B",
-      "x": 718,
-      "y": 1038,
-      "file": "web-app/index.html",
-      "summary": "Validates Gemini JSON payloads and loads them directly into the Greepless web app."
+      "file": "src/data/store.js",
+      "summary": "Atomic persistence layer with schema migrations, snapshots, and conflict detection."
     },
     {
-      "id": "GAME_PLAN_IC",
-      "title": "🧩 IC: GAME_PLAN_IC.JS",
-      "layer": "core",
-      "status": "done",
-      "color": "#A855F7",
-      "x": 536,
-      "y": 510,
-      "file": "web-app/modules/game_plan_ic.js",
-      "summary": "Isolated, deterministic SVO Snake & Space Invaders game logic IC module for GAMEPLANI_CANVAS."
+      "id": "CANVAS_VAULT",
+      "title": "🗺️ Obsidian Canvas Sync",
+      "layer": "data",
+      "status": "working",
+      "x": 1180,
+      "y": 240,
+      "color": "#EAB308",
+      "file": "src/data/vault_sync.js",
+      "summary": "Two-way JSON Canvas 1.0 (.canvas) and Markdown (.md) synchronization with local vault."
     },
     {
-      "id": "GEMINI_VALIDATOR_IC",
-      "title": "🧩 IC: GEMINI_VALIDATOR_IC.JS",
-      "layer": "core",
-      "status": "done",
-      "color": "#38BDF8",
-      "x": 406,
-      "y": 711,
-      "file": "web-app/modules/gemini_json_validator_ic.js",
-      "summary": "Isolated JSON schema validation IC module for GEMINIPROMPT_CANVAS & GEMINI_JSON_LOADER."
-    },
-    {
-      "id": "GREEPLESS_TEST_SUITE",
-      "title": "🧪 TEST: GREEPLESS_MODULES.TEST.JS",
-      "layer": "test",
-      "status": "done",
+      "id": "UNIT_TESTS",
+      "title": "🧪 Unit & Contract Tests",
+      "layer": "infra",
+      "status": "working",
+      "x": 620,
+      "y": 380,
       "color": "#22C55E",
-      "x": 1436,
-      "y": 376,
-      "file": "web-app/tests/greepless_modules.test.js",
-      "summary": "Deterministic test suite for SVO, Space Invaders, Gemini JSON Validator, and Blueprint cycle-free DAG verification."
+      "file": "tests/unit_suite.test.js",
+      "summary": "Deterministic zero-dependency test suite verifying core domain logic and API contracts."
     },
     {
-      "id": "GREEPLESS_UI_SMOKE_TEST",
-      "title": "🧪 SMOKE: GREEPLESS_UI_SMOKE.TEST.JS",
-      "layer": "test",
-      "status": "done",
-      "color": "#22C55E",
-      "x": 1617,
-      "y": 679,
-      "file": "web-app/tests/greepless_ui_smoke.test.js",
-      "summary": "Acceptance criteria and IC layering verification test for GREEPLESS_WEB_APP, RETRO_GAMES_UI, GEMINI_JSON_LOADER, and FREEPLAN_PLAN1."
-    },
-    {
-      "id": "MOBILE_DESKTOP_CONTROLS_IC",
-      "title": "📱💻 MIDDLEWARE: INPUT_CONTROLS_IC.JS",
-      "layer": "middleware",
-      "status": "done",
-      "color": "#38BDF8",
-      "x": 0,
-      "y": 485,
-      "file": "web-app/modules/input_controls_ic.js",
-      "summary": "Unified control middleware for mobile touch swipe/D-pad (>=44px) and desktop keyboard (Arrow/WASD, input-safe)."
-    },
-    {
-      "id": "INPUT_CONTROLS_TEST",
-      "title": "🧪 TEST: INPUT_CONTROLS_IC.TEST.JS",
-      "layer": "test",
-      "status": "done",
-      "color": "#22C55E",
-      "x": 1160,
-      "y": 259,
-      "file": "web-app/tests/input_controls_ic.test.js",
-      "summary": "Deterministic unit tests for mobile touch swipe, desktop keyboard, input guard, and responsive profiles."
+      "id": "CI_PIPELINE",
+      "title": "🚀 CI / Release Pipeline",
+      "layer": "infra",
+      "status": "working",
+      "x": 900,
+      "y": 380,
+      "color": "#16A34A",
+      "file": ".github/workflows/ci.yml",
+      "summary": "Automated lint, security scan, smoke checks, and static preview deployment."
     }
   ],
   "edges": [
-    {
-      "from": "FREEPLAN_PLAN1",
-      "to": "GREEPLESS_WEB_APP",
-      "color": "#22C55E"
-    },
-    {
-      "from": "RETRO_GAMES_UI",
-      "to": "GREEPLESS_WEB_APP",
-      "color": "#22C55E"
-    },
-    {
-      "from": "GEMINI_JSON_LOADER",
-      "to": "GREEPLESS_WEB_APP",
-      "color": "#F59E0B"
-    },
-    {
-      "from": "GAMEPLANI_CANVAS",
-      "to": "GAME_PLAN_IC",
-      "color": "#A855F7"
-    },
-    {
-      "from": "GAME_PLAN_IC",
-      "to": "RETRO_GAMES_UI",
-      "color": "#A855F7"
-    },
-    {
-      "from": "GEMINIPROMPT_CANVAS",
-      "to": "GEMINI_VALIDATOR_IC",
-      "color": "#38BDF8"
-    },
-    {
-      "from": "GEMINI_VALIDATOR_IC",
-      "to": "GEMINI_JSON_LOADER",
-      "color": "#38BDF8"
-    },
-    {
-      "from": "GAME_PLAN_IC",
-      "to": "GREEPLESS_TEST_SUITE",
-      "color": "#22C55E"
-    },
-    {
-      "from": "GEMINI_VALIDATOR_IC",
-      "to": "GREEPLESS_TEST_SUITE",
-      "color": "#22C55E"
-    },
-    {
-      "from": "FREEPLAN_PLAN1",
-      "to": "GREEPLESS_UI_SMOKE_TEST",
-      "color": "#22C55E"
-    },
-    {
-      "from": "GREEPLESS_WEB_APP",
-      "to": "GREEPLESS_UI_SMOKE_TEST",
-      "color": "#22C55E"
-    },
-    {
-      "from": "RETRO_GAMES_UI",
-      "to": "GREEPLESS_UI_SMOKE_TEST",
-      "color": "#22C55E"
-    },
-    {
-      "from": "GEMINI_JSON_LOADER",
-      "to": "GREEPLESS_UI_SMOKE_TEST",
-      "color": "#22C55E"
-    },
-    {
-      "from": "MOBILE_DESKTOP_CONTROLS_IC",
-      "to": "RETRO_GAMES_UI",
-      "color": "#38BDF8"
-    },
-    {
-      "from": "MOBILE_DESKTOP_CONTROLS_IC",
-      "to": "GREEPLESS_WEB_APP",
-      "color": "#38BDF8"
-    },
-    {
-      "from": "MOBILE_DESKTOP_CONTROLS_IC",
-      "to": "INPUT_CONTROLS_TEST",
-      "color": "#22C55E"
-    }
+    { "id": "E1", "from": "WEB_DASHBOARD", "to": "API_GATEWAY", "label": "HTTPS JSON" },
+    { "id": "E2", "from": "WEB_DASHBOARD", "to": "REALTIME_WS", "label": "Subscribe" },
+    { "id": "E3", "from": "MOBILE_CLIENT", "to": "API_GATEWAY", "label": "HTTPS JSON" },
+    { "id": "E4", "from": "MOBILE_CLIENT", "to": "REALTIME_WS", "label": "Live Sync" },
+    { "id": "E5", "from": "API_GATEWAY", "to": "AUTH_MIDDLEWARE", "label": "Verify" },
+    { "id": "E6", "from": "API_GATEWAY", "to": "CACHE_LAYER", "label": "Lookup" },
+    { "id": "E7", "from": "AUTH_MIDDLEWARE", "to": "DOMAIN_ENGINE", "label": "Authorized" },
+    { "id": "E8", "from": "CACHE_LAYER", "to": "DOMAIN_ENGINE", "label": "Cache Miss" },
+    { "id": "E9", "from": "REALTIME_WS", "to": "DOMAIN_ENGINE", "label": "Events" },
+    { "id": "E10", "from": "DOMAIN_ENGINE", "to": "AI_ASSISTANT", "label": "Review / Ops" },
+    { "id": "E11", "from": "DOMAIN_ENGINE", "to": "PRIMARY_DB", "label": "Atomic Write" },
+    { "id": "E12", "from": "DOMAIN_ENGINE", "to": "CANVAS_VAULT", "label": "Sync .canvas" },
+    { "id": "E13", "from": "AI_ASSISTANT", "to": "CANVAS_VAULT", "label": "Read Context" },
+    { "id": "E14", "from": "UNIT_TESTS", "to": "DOMAIN_ENGINE", "label": "Verify Logic" },
+    { "id": "E15", "from": "UNIT_TESTS", "to": "CI_PIPELINE", "label": "Gate Pass" },
+    { "id": "E16", "from": "CI_PIPELINE", "to": "PRIMARY_DB", "label": "Schema Check" }
   ],
   "regions": [
     {
-      "id": "REG_0076",
-      "title": "Area: RETRO_GAMES_UI",
+      "id": "R1",
+      "title": "Area: API_GATEWAY",
       "priority": "P0",
-      "order": 1,
-      "included": true,
-      "mode": "additive",
-      "x": 454,
-      "y": 166,
-      "w": 140,
-      "h": 100,
-      "targetNodeIds": [
-        "RETRO_GAMES_UI"
+      "mode": "add",
+      "x": 320,
+      "y": 48,
+      "w": 270,
+      "h": 145,
+      "comment": "Add request rate limiting and structured error metrics without modifying shielded downstream core modules.",
+      "targetNodes": [
+        "API_GATEWAY"
       ],
-      "comment": "",
+      "enabled": true,
       "attachments": []
     }
   ],
-  "priorityLevels": [
-    {
-      "id": "P0",
-      "label": "🔥 P0 CRITICAL",
-      "color": "#EF4444"
-    },
-    {
-      "id": "P1",
-      "label": "⚡ P1 HIGH",
-      "color": "#F97316"
-    },
-    {
-      "id": "P2",
-      "label": "📌 P2 NORMAL",
-      "color": "#38BDF8"
-    },
-    {
-      "id": "P3",
-      "label": "💡 P3 IDEA",
-      "color": "#94A3B8"
-    }
-  ],
-  "updatedAt": "2026-12-06T00:22:51.457Z"
+  "priorities": [
+    { "id": "P0", "label": "P0 · Critical (Urgent / First)", "color": "#ef4444", "order": 1 },
+    { "id": "P1", "label": "P1 · High Priority", "color": "#f59e0b", "order": 2 },
+    { "id": "P2", "label": "P2 · Medium / Enhancement", "color": "#38bdf8", "order": 3 },
+    { "id": "P3", "label": "P3 · Low / Nice to Have", "color": "#a78bfa", "order": 4 }
+  ]
 }
