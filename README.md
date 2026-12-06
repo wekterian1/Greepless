@@ -10,16 +10,16 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/wekterian1/Greepless/actions/workflows/ci.yml"><img src="https://github.com/wekterian1/Greepless/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/dependencies-0%20npm-10B981?style=flat-square" alt="Zero Dependencies" />
   <img src="https://img.shields.io/badge/node-%3E%3D18-2563EB?style=flat-square" alt="Node.js 18+" />
-  <img src="https://img.shields.io/badge/tests-14%2F14%20passing-10B981?style=flat-square" alt="14/14 Tests Passing" />
   <img src="https://img.shields.io/badge/license-MIT-64748B?style=flat-square" alt="MIT License" />
 </p>
 
 <p align="center">
   <a href="https://wekterian1.github.io/Greepless/"><strong>▶ Live Interactive Demo</strong></a> ·
   <a href="#quick-start"><strong>Quick Start (<code>node server.js</code>)</strong></a> ·
-  <a href="#core-modules"><strong>Features</strong></a> ·
+  <a href="ARCHITECTURE.md"><strong>Architecture</strong></a> ·
   <a href="#security--privacy"><strong>Security</strong></a>
 </p>
 
@@ -163,7 +163,13 @@ Single-key shortcuts pause automatically while you are typing in any input, text
 
 ## Running Tests
 
-Every core module has a deterministic Node.js test with zero external test runners:
+Run the full deterministic suite (syntax checks across all JS files, 12 unit/E2E suites, and 2 engine self-tests) in one command — also verified automatically in GitHub Actions CI across Ubuntu and Windows:
+
+```bash
+node BlueprintUMLDiagram/tests/run_all.js
+```
+
+Individual suites can also be run directly:
 
 ```bash
 node BlueprintUMLDiagram/tests/test_code_graph_scanner_ic.js
