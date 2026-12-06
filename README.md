@@ -41,7 +41,7 @@
 
 When a project grows, it gets hard to remember which file talks to which service, what is already stable, and what still needs work. Greepless lets you:
 
-- Drop one folder (`BlueprintUMLDiagram/`) into any repository and launch it with Node.js.
+- Drop one folder (`Greepless/`) into any repository and launch it with Node.js.
 - Map your system visually across clear layers (`UI`, `API`, `Core`, `Middleware`, `Data`, `Test/Infra`).
 - Protect stable code using the **Working System Shield** so AI tools only touch what you ask them to change.
 - Sync two-way with **Obsidian `.canvas` and `.md` files** without losing Obsidian metadata.
@@ -108,14 +108,17 @@ To be completely clear about what Greepless does (and does not do) today:
 Requires **Node.js 18+** (no `npm install` needed).
 
 ```bash
-# Start on localhost (default: http://127.0.0.1:4173)
-node BlueprintUMLDiagram/server.js
+git clone https://github.com/wekterian1/Greepless.git
+cd Greepless
 
-# Point to a specific project folder, port, or display name
-node BlueprintUMLDiagram/server.js --root ./my-project --port 4173 --name "MyProject"
+# Start on localhost (default: http://127.0.0.1:4173)
+node server.js
+
+# Point to any local project folder, port, or display name
+node server.js --root ../my-project --port 4173 --name "MyProject"
 
 # Optional: allow connections from your local network (LAN)
-node BlueprintUMLDiagram/server.js --lan
+node server.js --lan
 ```
 
 Open **`http://localhost:4173/`** in your browser.
@@ -166,25 +169,25 @@ Single-key shortcuts pause automatically while you are typing in any input, text
 Run the full deterministic suite (syntax checks across all JS files, 12 unit/E2E suites, and 2 engine self-tests) in one command — also verified automatically in GitHub Actions CI across Ubuntu and Windows:
 
 ```bash
-node BlueprintUMLDiagram/tests/run_all.js
+node tests/run_all.js
 ```
 
 Individual suites can also be run directly:
 
 ```bash
-node BlueprintUMLDiagram/tests/test_code_graph_scanner_ic.js
-node BlueprintUMLDiagram/tests/test_standalone_studio.js
-node BlueprintUMLDiagram/tests/obsidian-freeplan.test.js
-node BlueprintUMLDiagram/tests/obsidian-ai-history.test.js
-node BlueprintUMLDiagram/tests/test_doc_reader_ic.js
-node BlueprintUMLDiagram/tests/test_security_hardening_ic.js
-node BlueprintUMLDiagram/tests/test_demo_shim_and_crud_ic.js
-node BlueprintUMLDiagram/tests/test_order_pipeline_ic.js
-node BlueprintUMLDiagram/tests/test_event_bus_ic.js
-node BlueprintUMLDiagram/tests/learn_ic01_mermaid.js
-node BlueprintUMLDiagram/tests/lesson00_config_rules.js
-node -e "require('./BlueprintUMLDiagram/engine/obsidian-vault-store').selfTest()"
-node -e "require('./BlueprintUMLDiagram/engine/obsidian-canvas-codec').selfTest()"
+node tests/test_code_graph_scanner_ic.js
+node tests/test_standalone_studio.js
+node tests/obsidian-freeplan.test.js
+node tests/obsidian-ai-history.test.js
+node tests/test_doc_reader_ic.js
+node tests/test_security_hardening_ic.js
+node tests/test_demo_shim_and_crud_ic.js
+node tests/test_order_pipeline_ic.js
+node tests/test_event_bus_ic.js
+node tests/learn_ic01_mermaid.js
+node tests/lesson00_config_rules.js
+node -e "require('./engine/obsidian-vault-store').selfTest()"
+node -e "require('./engine/obsidian-canvas-codec').selfTest()"
 ```
 
 ---
@@ -192,7 +195,7 @@ node -e "require('./BlueprintUMLDiagram/engine/obsidian-canvas-codec').selfTest(
 ## Project Structure
 
 ```text
-BlueprintUMLDiagram/
+Greepless/
 ├── server.js                    # Zero-dependency Node.js HTTP server & API router
 ├── index.html                   # Single-page IDE shell
 ├── config.js                    # Layers, priority tiers, and starter UML templates

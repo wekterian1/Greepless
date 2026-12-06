@@ -2,7 +2,7 @@
   <img src="../assets/greepless-logo.svg" alt="Greepless Blueprint Logo" width="96" height="96" />
 </p>
 
-<h1 align="center">Greepless · BlueprintUMLDiagram</h1>
+<h1 align="center">Greepless</h1>
 
 <p align="center"><em>Kod içinde kaybolma. Mimariyi tek ekranda gör.</em></p>
 
@@ -12,7 +12,7 @@
 
 > **Diller (Latin Alfabesi):** [English (US)](../README.md) | **Türkçe** | [Español](README.es.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português](README.pt.md) | [Italiano](README.it.md)
 
-**Greepless (`BlueprintUMLDiagram`)**, doğrudan projenizin klasörüne bırakıp çalıştırabileceğiniz bağımsız bir görsel mimari stüdyosudur. **Scan Codebase** ile diskteki gerçek `import`/`require`/`<script>` ve `/api/` bağlantılarını tarar, kod-diyagram sapmasını (**Drift**) tespit eder, çalışan modülleri **Sistem Kalkanı** ile korur ve Mermaid/Obsidian planlarını yönetir — `npm install` veya derleme (build) adımı gerektirmez.
+**Greepless**, doğrudan projenizin klasörüne bırakıp çalıştırabileceğiniz bağımsız bir görsel mimari stüdyosudur. **Scan Codebase** ile diskteki gerçek `import`/`require`/`<script>` ve `/api/` bağlantılarını tarar, kod-diyagram sapmasını (**Drift**) tespit eder, çalışan modülleri **Sistem Kalkanı** ile korur ve Mermaid/Obsidian planlarını yönetir — `npm install` veya derleme (build) adımı gerektirmez.
 
 <p align="center">
   <img src="../assets/demo-intro-hub.gif" alt="Greepless Intro Animation" width="820" />
@@ -24,7 +24,7 @@
 
 Bir proje büyüdükçe hangi dosyanın hangi servise bağlı olduğunu, nelerin stabil çalıştığını ve sırada ne olduğunu takip etmek zorlaşır. Greepless ile:
 
-- Tek bir klasörü (`BlueprintUMLDiagram/`) herhangi bir projeye ekleyip Node.js ile hemen açabilirsiniz.
+- Tek bir klasörü (`Greepless/`) herhangi bir projeye ekleyip Node.js ile hemen açabilirsiniz.
 - Sisteminizi net katmanlara (`UI`, `API`, `Core`, `Middleware`, `Data`, `Test/Infra`) ayırarak görselleştirebilirsiniz.
 - **Çalışan Sistem Kalkanı** ile stabil modülleri işaretleyip yapay zekanın çalışan koda dokunmasını engelleyebilirsiniz.
 - **Obsidian `.canvas` ve `.md` dosyalarıyla** veri kaybetmeden çift yönlü senkronize çalışabilirsiniz.
@@ -92,13 +92,13 @@ Greepless'in bugün tam olarak ne yaptığını (ve ne yapmadığını) netleşt
 
 ```bash
 # Yerel makinede başlat (varsayılan: http://127.0.0.1:4173)
-node BlueprintUMLDiagram/server.js
+node server.js
 
 # Özel proje klasörü, port veya ad ile başlat
-node BlueprintUMLDiagram/server.js --root ./projem --port 4173 --name "Projem"
+node server.js --root ./projem --port 4173 --name "Projem"
 
 # İsteğe bağlı: yerel ağa (LAN) aç
-node BlueprintUMLDiagram/server.js --lan
+node server.js --lan
 ```
 
 Tarayıcıda **`http://localhost:4173/`** adresini açın.
@@ -147,20 +147,20 @@ Metin kutularında (`<input>`, `<textarea>`, `<select>`) yazı yazarken tek tuş
 ## Testleri Çalıştırma
 
 ```bash
-node BlueprintUMLDiagram/tests/test_security_hardening_ic.js
-node BlueprintUMLDiagram/tests/test_offline_icons_and_readme_ic.js
-node BlueprintUMLDiagram/tests/test_code_graph_scanner_ic.js
-node BlueprintUMLDiagram/tests/test_demo_shim_and_crud_ic.js
-node BlueprintUMLDiagram/tests/test_standalone_studio.js
-node BlueprintUMLDiagram/tests/test_order_pipeline_ic.js
-node BlueprintUMLDiagram/tests/test_event_bus_ic.js
-node BlueprintUMLDiagram/tests/obsidian-freeplan.test.js
-node BlueprintUMLDiagram/tests/obsidian-ai-history.test.js
-node BlueprintUMLDiagram/tests/test_doc_reader_ic.js
-node BlueprintUMLDiagram/tests/learn_ic01_mermaid.js
-node BlueprintUMLDiagram/tests/lesson00_config_rules.js
-node -e "require('./BlueprintUMLDiagram/engine/obsidian-vault-store').selfTest()"
-node -e "require('./BlueprintUMLDiagram/engine/obsidian-canvas-codec').selfTest()"
+node tests/test_security_hardening_ic.js
+node tests/test_offline_icons_and_readme_ic.js
+node tests/test_code_graph_scanner_ic.js
+node tests/test_demo_shim_and_crud_ic.js
+node tests/test_standalone_studio.js
+node tests/test_order_pipeline_ic.js
+node tests/test_event_bus_ic.js
+node tests/obsidian-freeplan.test.js
+node tests/obsidian-ai-history.test.js
+node tests/test_doc_reader_ic.js
+node tests/learn_ic01_mermaid.js
+node tests/lesson00_config_rules.js
+node -e "require('./engine/obsidian-vault-store').selfTest()"
+node -e "require('./engine/obsidian-canvas-codec').selfTest()"
 ```
 
 ---
@@ -168,7 +168,7 @@ node -e "require('./BlueprintUMLDiagram/engine/obsidian-canvas-codec').selfTest(
 ## Proje Yapısı
 
 ```text
-BlueprintUMLDiagram/
+Greepless/
 ├── server.js                    # Bağımsız Node.js HTTP sunucusu ve API yönlendirici
 ├── index.html                   # Tek sayfalık IDE arayüzü
 ├── config.js                    # Katmanlar, öncelik seviyeleri ve başlangıç şablonları

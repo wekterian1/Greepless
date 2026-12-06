@@ -57,7 +57,7 @@ async function run() {
     assert.strictEqual(rPrev.status, 200);
     assert.strictEqual(rPrev.body.ok, true);
     assert.strictEqual(rPrev.body.truncated, false, "README should not truncate");
-    assert.ok(rPrev.body.content.includes("BlueprintUMLDiagram"), "Content readable");
+    assert.ok(rPrev.body.content.includes("Greepless"), "Content readable");
 
     console.log("DOC_READER_IC_PASS", {
       docsFound: rDocs.body.docs.length,

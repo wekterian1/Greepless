@@ -2,7 +2,7 @@
   <img src="../assets/greepless-logo.svg" alt="Greepless Blueprint Logo" width="96" height="96" />
 </p>
 
-<h1 align="center">Greepless · BlueprintUMLDiagram</h1>
+<h1 align="center">Greepless</h1>
 
 <p align="center"><em>Deja de buscar a ciegas. Mira la arquitectura.</em></p>
 
@@ -12,7 +12,7 @@
 
 > **Idiomas (Alfabeto Latino):** [English (US)](../README.md) | [Türkçe](README.tr.md) | **Español** | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português](README.pt.md) | [Italiano](README.it.md)
 
-**Greepless (`BlueprintUMLDiagram`)** es un estudio visual de arquitectura autocontenido que vive dentro de la carpeta de tu proyecto. Pulsa **Scan Codebase** u **Open Project** para extraer importaciones reales y rutas `/api/` directamente desde el disco, detectar desviaciones (**Drift**), proteger módulos estables con el **Escudo del Sistema** y editar planes Mermaid/Obsidian — sin paquetes `npm` ni pasos de compilación.
+**Greepless** es un estudio visual de arquitectura autocontenido que vive dentro de la carpeta de tu proyecto. Pulsa **Scan Codebase** u **Open Project** para extraer importaciones reales y rutas `/api/` directamente desde el disco, detectar desviaciones (**Drift**), proteger módulos estables con el **Escudo del Sistema** y editar planes Mermaid/Obsidian — sin paquetes `npm` ni pasos de compilación.
 
 <p align="center">
   <img src="../assets/demo-intro-hub.gif" alt="Greepless Intro Animation" width="820" />
@@ -24,7 +24,7 @@
 
 Cuando un proyecto crece, cuesta recordar qué archivo conecta con qué servicio, qué partes ya son estables y qué falta por construir. Con Greepless puedes:
 
-- Copiar una sola carpeta (`BlueprintUMLDiagram/`) en cualquier repositorio y abrirla con Node.js.
+- Copiar una sola carpeta (`Greepless/`) en cualquier repositorio y abrirla con Node.js.
 - Mapear tu sistema por capas claras (`UI`, `API`, `Core`, `Middleware`, `Data`, `Test/Infra`).
 - Proteger módulos estables con el **Escudo del Sistema** para que las herramientas de IA solo modifiquen lo que pidas.
 - Sincronizar en ambos sentidos con archivos **`.canvas` y `.md` de Obsidian** sin perder metadatos.
@@ -92,13 +92,13 @@ Requiere **Node.js 18+** (sin `npm install`).
 
 ```bash
 # Iniciar en localhost (por defecto: http://127.0.0.1:4173)
-node BlueprintUMLDiagram/server.js
+node server.js
 
 # Indicar proyecto, puerto o nombre personalizado
-node BlueprintUMLDiagram/server.js --root ./mi-proyecto --port 4173 --name "MiProyecto"
+node server.js --root ./mi-proyecto --port 4173 --name "MiProyecto"
 
 # Opcional: exponer en la red local (LAN)
-node BlueprintUMLDiagram/server.js --lan
+node server.js --lan
 ```
 
 Abre **`http://localhost:4173/`** en tu navegador.
@@ -147,20 +147,20 @@ Los atajos de una sola tecla se pausan automáticamente al escribir en campos de
 ## Ejecutar Pruebas
 
 ```bash
-node BlueprintUMLDiagram/tests/test_security_hardening_ic.js
-node BlueprintUMLDiagram/tests/test_offline_icons_and_readme_ic.js
-node BlueprintUMLDiagram/tests/test_code_graph_scanner_ic.js
-node BlueprintUMLDiagram/tests/test_demo_shim_and_crud_ic.js
-node BlueprintUMLDiagram/tests/test_standalone_studio.js
-node BlueprintUMLDiagram/tests/test_order_pipeline_ic.js
-node BlueprintUMLDiagram/tests/test_event_bus_ic.js
-node BlueprintUMLDiagram/tests/obsidian-freeplan.test.js
-node BlueprintUMLDiagram/tests/obsidian-ai-history.test.js
-node BlueprintUMLDiagram/tests/test_doc_reader_ic.js
-node BlueprintUMLDiagram/tests/learn_ic01_mermaid.js
-node BlueprintUMLDiagram/tests/lesson00_config_rules.js
-node -e "require('./BlueprintUMLDiagram/engine/obsidian-vault-store').selfTest()"
-node -e "require('./BlueprintUMLDiagram/engine/obsidian-canvas-codec').selfTest()"
+node tests/test_security_hardening_ic.js
+node tests/test_offline_icons_and_readme_ic.js
+node tests/test_code_graph_scanner_ic.js
+node tests/test_demo_shim_and_crud_ic.js
+node tests/test_standalone_studio.js
+node tests/test_order_pipeline_ic.js
+node tests/test_event_bus_ic.js
+node tests/obsidian-freeplan.test.js
+node tests/obsidian-ai-history.test.js
+node tests/test_doc_reader_ic.js
+node tests/learn_ic01_mermaid.js
+node tests/lesson00_config_rules.js
+node -e "require('./engine/obsidian-vault-store').selfTest()"
+node -e "require('./engine/obsidian-canvas-codec').selfTest()"
 ```
 
 ---
@@ -168,7 +168,7 @@ node -e "require('./BlueprintUMLDiagram/engine/obsidian-canvas-codec').selfTest(
 ## Estructura del Proyecto
 
 ```text
-BlueprintUMLDiagram/
+Greepless/
 ├── server.js                    # Servidor HTTP Node.js sin dependencias y router API
 ├── index.html                   # Interfaz IDE de una sola página
 ├── config.js                    # Capas, prioridades y plantillas iniciales

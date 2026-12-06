@@ -34,7 +34,7 @@
 
   const DEMO_TREE = [
     {
-      name: 'BlueprintUMLDiagram', path: 'BlueprintUMLDiagram', type: 'dir', children: [
+      name: 'Greepless', path: 'Greepless', type: 'dir', children: [
         { name: 'server.js', path: 'server.js', type: 'file' },
         { name: 'index.html', path: 'index.html', type: 'file' },
         { name: 'config.js', path: 'config.js', type: 'file' },

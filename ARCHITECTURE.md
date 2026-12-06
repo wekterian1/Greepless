@@ -1,4 +1,4 @@
-# Architecture — Greepless (`BlueprintUMLDiagram`)
+# Architecture — Greepless
 
 This document describes the high-level architecture, core invariants, security boundaries, and deliberate design trade-offs of **Greepless** following the [`ARCHITECTURE.md`](https://matklad.github.io/2021/02/06/ARCHITECTURE.md.html) convention.
 

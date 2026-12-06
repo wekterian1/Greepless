@@ -2,7 +2,7 @@
   <img src="../assets/greepless-logo.svg" alt="Greepless Blueprint Logo" width="96" height="96" />
 </p>
 
-<h1 align="center">Greepless · BlueprintUMLDiagram</h1>
+<h1 align="center">Greepless</h1>
 
 <p align="center"><em>Smetti di cercare alla cieca. Guarda l’architettura.</em></p>
 
@@ -12,7 +12,7 @@
 
 > **Lingue (Alfabeto Latino):** [English (US)](../README.md) | [Türkçe](README.tr.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português](README.pt.md) | **Italiano**
 
-**Greepless (`BlueprintUMLDiagram`)** è uno studio visuale di architettura autonomo che vive direttamente nella cartella del tuo progetto. Fai clic su **Scan Codebase** o **Open Project** per estrarre import reali e rotte `/api/` dal disco, rilevare scostamenti (**Drift**), proteggere i moduli stabili con lo **Scudo di Sistema** e gestire piani Mermaid/Obsidian — senza pacchetti `npm` né passaggi di build.
+**Greepless** è uno studio visuale di architettura autonomo che vive direttamente nella cartella del tuo progetto. Fai clic su **Scan Codebase** o **Open Project** per estrarre import reali e rotte `/api/` dal disco, rilevare scostamenti (**Drift**), proteggere i moduli stabili con lo **Scudo di Sistema** e gestire piani Mermaid/Obsidian — senza pacchetti `npm` né passaggi di build.
 
 <p align="center">
   <img src="../assets/demo-intro-hub.gif" alt="Greepless Intro Animation" width="820" />
@@ -24,7 +24,7 @@
 
 Quando un progetto cresce, diventa difficile ricordare quale file comunica con quale servizio, cosa è già stabile e cosa resta da fare. Con Greepless puoi:
 
-- Copiare una sola cartella (`BlueprintUMLDiagram/`) in qualsiasi repository e avviarla con Node.js.
+- Copiare una sola cartella (`Greepless/`) in qualsiasi repository e avviarla con Node.js.
 - Mappare il sistema su livelli chiari (`UI`, `API`, `Core`, `Middleware`, `Data`, `Test/Infra`).
 - Proteggere i moduli stabili con lo **Scudo di Sistema** così l’IA modifica solo ciò che richiedi.
 - Sincronizzare in entrambe le direzioni i file **Obsidian `.canvas` e `.md`** senza perdere metadati.
@@ -92,13 +92,13 @@ Richiede **Node.js 18+** (nessun `npm install`).
 
 ```bash
 # Avvio in locale (predefinito: http://127.0.0.1:4173)
-node BlueprintUMLDiagram/server.js
+node server.js
 
 # Specifica cartella progetto, porta o nome personalizzato
-node BlueprintUMLDiagram/server.js --root ./mio-progetto --port 4173 --name "MioProgetto"
+node server.js --root ./mio-progetto --port 4173 --name "MioProgetto"
 
 # Opzionale: esponi sulla rete locale (LAN)
-node BlueprintUMLDiagram/server.js --lan
+node server.js --lan
 ```
 
 Apri **`http://localhost:4173/`** nel browser.
@@ -147,20 +147,20 @@ Le scorciatoie a singolo tasto si mettono in pausa automaticamente quando scrivi
 ## Eseguire i Test
 
 ```bash
-node BlueprintUMLDiagram/tests/test_security_hardening_ic.js
-node BlueprintUMLDiagram/tests/test_offline_icons_and_readme_ic.js
-node BlueprintUMLDiagram/tests/test_code_graph_scanner_ic.js
-node BlueprintUMLDiagram/tests/test_demo_shim_and_crud_ic.js
-node BlueprintUMLDiagram/tests/test_standalone_studio.js
-node BlueprintUMLDiagram/tests/test_order_pipeline_ic.js
-node BlueprintUMLDiagram/tests/test_event_bus_ic.js
-node BlueprintUMLDiagram/tests/obsidian-freeplan.test.js
-node BlueprintUMLDiagram/tests/obsidian-ai-history.test.js
-node BlueprintUMLDiagram/tests/test_doc_reader_ic.js
-node BlueprintUMLDiagram/tests/learn_ic01_mermaid.js
-node BlueprintUMLDiagram/tests/lesson00_config_rules.js
-node -e "require('./BlueprintUMLDiagram/engine/obsidian-vault-store').selfTest()"
-node -e "require('./BlueprintUMLDiagram/engine/obsidian-canvas-codec').selfTest()"
+node tests/test_security_hardening_ic.js
+node tests/test_offline_icons_and_readme_ic.js
+node tests/test_code_graph_scanner_ic.js
+node tests/test_demo_shim_and_crud_ic.js
+node tests/test_standalone_studio.js
+node tests/test_order_pipeline_ic.js
+node tests/test_event_bus_ic.js
+node tests/obsidian-freeplan.test.js
+node tests/obsidian-ai-history.test.js
+node tests/test_doc_reader_ic.js
+node tests/learn_ic01_mermaid.js
+node tests/lesson00_config_rules.js
+node -e "require('./engine/obsidian-vault-store').selfTest()"
+node -e "require('./engine/obsidian-canvas-codec').selfTest()"
 ```
 
 ---
@@ -168,7 +168,7 @@ node -e "require('./BlueprintUMLDiagram/engine/obsidian-canvas-codec').selfTest(
 ## Struttura del Progetto
 
 ```text
-BlueprintUMLDiagram/
+Greepless/
 ├── server.js                    # Server HTTP Node.js senza dipendenze e router API
 ├── index.html                   # Interfaccia IDE a pagina singola
 ├── config.js                    # Livelli, priorità e modelli iniziali
