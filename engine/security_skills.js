@@ -123,12 +123,81 @@ function fetchUrlGuarded(rawUrl, policy) {
   });
 }
 
-function validateBlueprintState(state) {
+function filterStateByScope(state, scope) {
+  const allNodes = Array.isArray(state && state.nodes) ? state.nodes : [];
+  const allEdges = Array.isArray(state && state.edges) ? state.edges : [];
+  const allRegions = Array.isArray(state && state.regions) ? state.regions : [];
+  const mode = (scope && scope.mode) || "all";
+
+  if (mode === "all") {
+    return {
+      mode: "all",
+      label: "Entire Blueprint (" + allNodes.length + " nodes)",
+      nodes: allNodes,
+      edges: allEdges,
+      regions: allRegions,
+      allNodes: allNodes
+    };
+  }
+
+  let scopedNodes = allNodes;
+  let label = "Entire Blueprint";
+
+  if (mode === "layers") {
+    const allowedLayers = Array.isArray(scope.layers) ? scope.layers.map(String) : [];
+    const layerSet = new Set(allowedLayers);
+    scopedNodes = allNodes.filter(function (n) { return layerSet.has(String(n.layer || "core")); });
+    label = allowedLayers.length ? ("Layers: " + allowedLayers.join(", ")) : "Layers (none selected)";
+  } else if (mode === "nodes") {
+    const allowedIds = Array.isArray(scope.nodeIds) ? scope.nodeIds.map(String) : [];
+    const idSet = new Set(allowedIds);
+    scopedNodes = allNodes.filter(function (n) { return idSet.has(String(n.id)); });
+    label = allowedIds.length ? ("Selected Nodes (" + scopedNodes.length + ")") : "Selected Nodes (none)";
+  } else if (mode === "tasks") {
+    const taskNodeIds = new Set();
+    allRegions.forEach(function (r) {
+      if (r.included !== false && Array.isArray(r.targetNodeIds)) {
+        r.targetNodeIds.forEach(function (id) { taskNodeIds.add(String(id)); });
+      }
+    });
+    scopedNodes = allNodes.filter(function (n) { return taskNodeIds.has(String(n.id)); });
+    label = "Priority Queue Tasks (" + scopedNodes.length + " target nodes)";
+  }
+
+  const scopedIdSet = new Set(scopedNodes.map(function (n) { return String(n.id); }));
+  const scopedEdges = allEdges.filter(function (e) {
+    return scopedIdSet.has(String(e.from)) || scopedIdSet.has(String(e.to));
+  });
+  const scopedRegions = mode === "tasks"
+    ? allRegions.filter(function (r) { return r.included !== false; })
+    : allRegions.filter(function (r) {
+        return Array.isArray(r.targetNodeIds) && r.targetNodeIds.some(function (tid) { return scopedIdSet.has(String(tid)); });
+      });
+
+  return {
+    mode: mode,
+    label: label,
+    nodes: scopedNodes,
+    edges: scopedEdges,
+    regions: scopedRegions,
+    allNodes: allNodes
+  };
+}
+
+function validateBlueprintState(state, options) {
   const issues = [];
   const warnings = [];
-  const nodes = Array.isArray(state && state.nodes) ? state.nodes : [];
-  const edges = Array.isArray(state && state.edges) ? state.edges : [];
-  const regions = Array.isArray(state && state.regions) ? state.regions : [];
+  const opts = (options && typeof options === "object") ? options : {};
+  const goal = String(opts.goal || "").trim();
+  const scoped = filterStateByScope(state, opts.scope);
+  const nodes = scoped.nodes;
+  const edges = scoped.edges;
+  const regions = scoped.regions;
+  const allNodes = scoped.allNodes;
+  const allEdges = Array.isArray(state && state.edges) ? state.edges : [];
+
+  const allIdCount = {};
+  allNodes.forEach(function (n) { allIdCount[n.id] = (allIdCount[n.id] || 0) + 1; });
 
   const idCount = {};
   nodes.forEach(function (n) { idCount[n.id] = (idCount[n.id] || 0) + 1; });
@@ -136,14 +205,18 @@ function validateBlueprintState(state) {
     if (idCount[id] > 1) issues.push("Duplicate Node ID: " + id + " (" + idCount[id] + " times)");
   });
 
+  if (scoped.mode !== "all" && nodes.length === 0) {
+    warnings.push("Selected scope matched 0 nodes — widen your scope or pick at least one layer/node.");
+  }
+
   const degree = {};
   nodes.forEach(function (n) { degree[n.id] = 0; });
   edges.forEach(function (e, i) {
-    if (!idCount[e.from] || !idCount[e.to]) {
+    if (!allIdCount[e.from] || !allIdCount[e.to]) {
       issues.push("Broken Wire #" + (i + 1) + ": " + e.from + " → " + e.to + " (missing node)");
     } else {
-      degree[e.from]++;
-      degree[e.to]++;
+      if (degree[e.from] !== undefined) degree[e.from]++;
+      if (degree[e.to] !== undefined) degree[e.to]++;
     }
   });
 
@@ -153,7 +226,7 @@ function validateBlueprintState(state) {
     });
   }
 
-  // Cycle detection (DFS)
+  // Cycle detection (DFS) within scoped subgraph
   const adj = {};
   nodes.forEach(function (n) { adj[n.id] = []; });
   edges.forEach(function (e) { if (adj[e.from] && idCount[e.to]) adj[e.from].push(e.to); });
@@ -170,27 +243,50 @@ function validateBlueprintState(state) {
   nodes.forEach(function (n) { if (!color[n.id]) dfs(n.id); });
   if (hasCycle) warnings.push("Circular dependency (cycle) detected — check flow direction.");
 
-  // Check regions referencing missing nodes
+  // Check scoped regions referencing missing nodes (against full graph)
   regions.forEach(function (r) {
     (r.targetNodeIds || []).forEach(function (tid) {
-      if (!idCount[tid]) issues.push("Task region '" + (r.title || r.id) + "' targets a non-existent node: " + tid);
+      if (!allIdCount[tid]) issues.push("Task region '" + (r.title || r.id) + "' targets a non-existent node: " + tid);
     });
   });
 
-  // Architectural boundary security checks (no direct CLIENT->SVC_* or BUS->DB_*)
-  checkArchitectureBoundaries(state).forEach(function (v) { issues.push(v); });
+  // Architectural boundary security checks (scoped)
+  const scopedInternalEdges = edges.filter(function (e) { return idCount[e.from] && idCount[e.to]; });
+  const scopedState = {
+    nodes: nodes,
+    edges: scopedInternalEdges,
+    regions: regions,
+    mermaidDirection: (state && state.mermaidDirection) || "LR"
+  };
+  checkArchitectureBoundaries(scopedState).forEach(function (v) { issues.push(v); });
 
-  // Verify Mermaid export -> parse round-trip
-  const mm = mermaidParser.exportMermaid(state || {}, regions, (state && state.mermaidDirection) || "LR");
-  const parsed = mermaidParser.parseMermaid(mm);
-  if (parsed.nodes.length < nodes.length) {
-    issues.push("Mermaid round-trip mismatch: parsed " + parsed.nodes.length + " of " + nodes.length + " nodes.");
+  // Verify Mermaid export -> parse round-trip for the scoped subgraph
+  if (nodes.length > 0) {
+    const mm = mermaidParser.exportMermaid(scopedState, regions, scopedState.mermaidDirection);
+    const parsed = mermaidParser.parseMermaid(mm);
+    if (parsed.nodes.length < nodes.length) {
+      issues.push("Mermaid round-trip mismatch: parsed " + parsed.nodes.length + " of " + nodes.length + " nodes.");
+    }
   }
 
   return {
     ok: issues.length === 0,
     score: Math.max(0, 100 - issues.length * 20 - warnings.length * 5),
-    stats: { nodes: nodes.length, edges: edges.length, regions: regions.length, shieldLocked: nodes.filter(function (n) { return n.status === "done"; }).length },
+    goal: goal || null,
+    scope: {
+      mode: scoped.mode,
+      label: scoped.label,
+      matchedNodes: nodes.length,
+      totalNodes: allNodes.length,
+      matchedEdges: edges.length,
+      totalEdges: allEdges.length
+    },
+    stats: {
+      nodes: nodes.length,
+      edges: edges.length,
+      regions: regions.length,
+      shieldLocked: nodes.filter(function (n) { return n.status === "done"; }).length
+    },
     issues: issues,
     warnings: warnings
   };
@@ -284,4 +380,4 @@ function createSecuritySkillsStore(saveDir) {
   };
 }
 
-module.exports = { createSecuritySkillsStore, validateBlueprintState, makeDefaultPolicy, isPrivateOrLocalHost };
+module.exports = { createSecuritySkillsStore, validateBlueprintState, filterStateByScope, makeDefaultPolicy, isPrivateOrLocalHost };

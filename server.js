@@ -399,7 +399,10 @@ function createStudioServer(opts) {
     if (rawUrl === "/api/blueprint/validate" && req.method === "POST") {
       return readBody(req, function (err, body) {
         if (err || !body) return sendJson(res, 400, { ok: false, error: "Invalid Blueprint JSON." });
-        const report = secStore.validateBlueprintState(body.state || body);
+        const report = secStore.validateBlueprintState(body.state || body, {
+          scope: body.scope || null,
+          goal: body.goal || ""
+        });
         return sendJson(res, 200, { ok: true, report: report });
       });
     }

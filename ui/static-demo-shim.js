@@ -102,16 +102,42 @@
     }
     if (p === '/api/blueprint/validate' && method === 'POST') {
       const st = await loadStaticState();
-      const nodes = st.nodes || [];
-      const edges = st.edges || [];
+      let reqBody = {};
+      try { reqBody = opts && opts.body ? JSON.parse(opts.body) : {}; } catch (_) {}
+      const scope = reqBody.scope || { mode: 'all' };
+      const goal = String(reqBody.goal || '').trim();
+      const allNodes = (reqBody.state && Array.isArray(reqBody.state.nodes)) ? reqBody.state.nodes : (st.nodes || []);
+      const allEdges = (reqBody.state && Array.isArray(reqBody.state.edges)) ? reqBody.state.edges : (st.edges || []);
+      const allRegions = (reqBody.state && Array.isArray(reqBody.state.regions)) ? reqBody.state.regions : (st.regions || []);
+      let nodes = allNodes;
+      let scopeLabel = 'Entire Blueprint (' + allNodes.length + ' nodes)';
+      if (scope.mode === 'layers' && Array.isArray(scope.layers)) {
+        const set = new Set(scope.layers.map(String));
+        nodes = allNodes.filter(function (n) { return set.has(String(n.layer || 'core')); });
+        scopeLabel = 'Layers: ' + scope.layers.join(', ');
+      } else if (scope.mode === 'nodes' && Array.isArray(scope.nodeIds)) {
+        const set = new Set(scope.nodeIds.map(String));
+        nodes = allNodes.filter(function (n) { return set.has(String(n.id)); });
+        scopeLabel = 'Selected Nodes (' + nodes.length + ')';
+      } else if (scope.mode === 'tasks') {
+        const set = new Set();
+        allRegions.forEach(function (r) { (r.targetNodeIds || []).forEach(function (id) { set.add(String(id)); }); });
+        nodes = allNodes.filter(function (n) { return set.has(String(n.id)); });
+        scopeLabel = 'Priority Queue Tasks (' + nodes.length + ' target nodes)';
+      }
+      const idSet = new Set(nodes.map(function (n) { return String(n.id); }));
+      const edges = scope.mode === 'all' ? allEdges : allEdges.filter(function (e) { return idSet.has(String(e.from)) || idSet.has(String(e.to)); });
       const shieldLocked = nodes.filter(function (n) { return n.status === 'done'; }).length;
+      const warnings = (scope.mode !== 'all' && nodes.length === 0) ? ['Selected scope matched 0 nodes.'] : [];
       return jsonRes({
         ok: true,
         report: {
           ok: true,
-          score: 100,
+          score: warnings.length ? 95 : 100,
+          goal: goal || null,
+          scope: { mode: scope.mode || 'all', label: scopeLabel, matchedNodes: nodes.length, totalNodes: allNodes.length, matchedEdges: edges.length, totalEdges: allEdges.length },
           issues: [],
-          warnings: [],
+          warnings: warnings,
           stats: { nodes: nodes.length, edges: edges.length, shieldLocked: shieldLocked }
         },
         readOnlyDemo: true

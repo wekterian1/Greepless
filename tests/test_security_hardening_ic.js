@@ -298,6 +298,40 @@ async function run() {
     // Verify new-file parent-dir realpath check works cleanly for nested new paths inside vault
     const nestedNew = vaultStore.writeFileAtomic("nested_new_dir/new_note.md", "# New Note", null);
     assert.strictEqual(nestedNew.conflict, false);
+
+    // 8. Scoped blueprint validation (goal + layers/nodes/tasks scope without false cross-boundary broken-wire errors)
+    const scopedSample = {
+      nodes: [
+        { id: "UI_APP", title: "UI", layer: "ui", status: "done" },
+        { id: "API_GW", title: "API Gateway", layer: "api", status: "partial" },
+        { id: "DB_MAIN", title: "Database", layer: "data", status: "done" },
+        { id: "ORPHAN_CORE", title: "Orphan", layer: "core", status: "planned" }
+      ],
+      edges: [
+        { from: "UI_APP", to: "API_GW" },
+        { from: "API_GW", to: "DB_MAIN" }
+      ],
+      regions: [
+        { id: "R1", title: "Fix API", priority: "P0", included: true, targetNodeIds: ["API_GW"] }
+      ]
+    };
+    const layerRep = secStore.validateBlueprintState(scopedSample, {
+      goal: "Verify API layer wiring",
+      scope: { mode: "layers", layers: ["api"] }
+    });
+    assert.strictEqual(layerRep.ok, true, "Cross-layer wires into scoped API layer must not be flagged as broken");
+    assert.strictEqual(layerRep.goal, "Verify API layer wiring");
+    assert.strictEqual(layerRep.scope.matchedNodes, 1);
+    assert.strictEqual(layerRep.scope.totalNodes, 4);
+    assert.strictEqual(layerRep.warnings.length, 0, "Orphan node outside selected layer must not appear in scoped warnings");
+
+    const taskRep = secStore.validateBlueprintState(scopedSample, {
+      goal: "Audit P0 task targets",
+      scope: { mode: "tasks" }
+    });
+    assert.strictEqual(taskRep.ok, true);
+    assert.strictEqual(taskRep.scope.matchedNodes, 1);
+    assert.strictEqual(taskRep.stats.nodes, 1);
     assert.ok(fs.existsSync(path.join(vaultDir, "nested_new_dir", "new_note.md")));
 
     secStore.savePolicy({ allowInternet: true, allowedDomains: ["*"] });

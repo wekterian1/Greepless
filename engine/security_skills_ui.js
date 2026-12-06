@@ -311,116 +311,334 @@
     return added;
   }
 
+  function buildScopedPromptMarkdown(st, scope, goal) {
+    var allNodes = Array.isArray(st && st.nodes) ? st.nodes : [];
+    var allEdges = Array.isArray(st && st.edges) ? st.edges : [];
+    var allRegions = Array.isArray(st && st.regions) ? st.regions : [];
+    var scopedNodes = allNodes;
+
+    if (scope.mode === "layers") {
+      var lset = new Set((scope.layers || []).map(String));
+      scopedNodes = allNodes.filter(function (n) { return lset.has(String(n.layer || "core")); });
+    } else if (scope.mode === "nodes") {
+      var nset = new Set((scope.nodeIds || []).map(String));
+      scopedNodes = allNodes.filter(function (n) { return nset.has(String(n.id)); });
+    } else if (scope.mode === "tasks") {
+      var tset = new Set();
+      allRegions.forEach(function (r) {
+        if (r.included !== false && Array.isArray(r.targetNodeIds)) {
+          r.targetNodeIds.forEach(function (id) { tset.add(String(id)); });
+        }
+      });
+      scopedNodes = allNodes.filter(function (n) { return tset.has(String(n.id)); });
+    }
+
+    var idSet = new Set(scopedNodes.map(function (n) { return String(n.id); }));
+    var scopedEdges = scope.mode === "all"
+      ? allEdges
+      : allEdges.filter(function (e) { return idSet.has(String(e.from)) || idSet.has(String(e.to)); });
+    var scopedRegions = scope.mode === "all"
+      ? allRegions
+      : allRegions.filter(function (r) {
+          return Array.isArray(r.targetNodeIds) && r.targetNodeIds.some(function (id) { return idSet.has(String(id)); });
+        });
+
+    var lines = [
+      "# Scoped Blueprint Audit Context",
+      "- **Audit Goal:** " + goal,
+      "- **Scope Mode:** " + scope.mode + " (" + scopedNodes.length + " of " + allNodes.length + " nodes)",
+      "",
+      "## Scoped Nodes",
+      scopedNodes.length
+        ? scopedNodes.map(function (n) {
+            return "- `" + n.id + "` [" + (n.layer || "core") + ", status=" + (n.status || "planned") + "] " + (n.title || "") + (n.file ? " (`" + n.file + "`)" : "");
+          }).join("\n")
+        : "_No nodes matched the selected scope._",
+      "",
+      "## Scoped Connections",
+      scopedEdges.length
+        ? scopedEdges.map(function (e) {
+            return "- `" + e.from + "` --> `" + e.to + "`" + (e.label ? " (" + e.label + ")" : "");
+          }).join("\n")
+        : "_No connections in scope._"
+    ];
+    if (scopedRegions.length) {
+      lines.push("", "## Related Tasks in Scope");
+      scopedRegions.forEach(function (r) {
+        lines.push("- [" + (r.priority || "P1") + "] " + (r.title || "Task") + ": " + (r.comment || ""));
+      });
+    }
+    return {
+      markdown: lines.join("\n"),
+      scopedNodes: scopedNodes,
+      scopedEdges: scopedEdges
+    };
+  }
+
   function runConsistencyAndTestModal() {
     var ov = document.getElementById("validateOverlay");
     var body = document.getElementById("validateBody");
     if (!ov || !body || !global.BP_UML_STUDIO) return;
     ov.classList.add("open");
-    body.innerHTML = '<div class="tree-card">⏳ Running consistency &amp; Mermaid validation...</div>';
+
     var st = global.BP_UML_STUDIO.getState();
+    var allNodes = Array.isArray(st && st.nodes) ? st.nodes : [];
+    var allRegions = Array.isArray(st && st.regions) ? st.regions : [];
     var lastR1Findings = [];
 
-    fetch(apiBase + "/api/blueprint/validate", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ state: st })
-    }).then(function (r) { return r.json(); }).then(function (d) {
-      var rep = (d && d.report) || { ok: false, score: 0, issues: ["Server unreachable."], warnings: [], stats: {} };
-      var detTotal = rep.issues.length + rep.warnings.length;
-      body.innerHTML =
-        '<div class="tree-grid">' +
-          '<div class="tree-card" style="border-color:' + (rep.ok ? "#22c55e" : "#ef4444") + ';">' +
-            '<h3 class="sec-title ' + (rep.ok ? "green" : "amber") + '">🧪 Deterministic Architecture &amp; Mermaid Check — Score: ' + rep.score + '/100</h3>' +
-            '<div style="font-size:12px;color:#cbd5e1;margin-bottom:8px;">Nodes: <strong>' + (rep.stats.nodes || 0) + '</strong> · Wires: <strong>' + (rep.stats.edges || 0) + '</strong> · Shielded (🟢): <strong>' + (rep.stats.shieldLocked || 0) + "</strong></div>" +
-            '<div style="font-size:12px;color:#fca5a5;">' + (rep.issues.length ? rep.issues.map(function (x) { return "❌ " + esc(x); }).join("<br>") : "✅ No critical inconsistencies!") + "</div>" +
-            '<div style="font-size:12px;color:#fde047;margin-top:6px;">' + (rep.warnings.length ? rep.warnings.map(function (x) { return "⚠️ " + esc(x); }).join("<br>") : "✅ No warnings!") + "</div>" +
-            (detTotal > 0 ? '<div style="margin-top:10px;"><button type="button" id="btnPushDetToQueue" class="bp-btn amber">🔥 Add These ' + detTotal + ' Finding(s) to Priority Queue</button></div>' : "") +
-          "</div>" +
-          '<div class="tree-card" style="border-color:#a855f7;">' +
-            '<h3 class="sec-title purple">🧠 DeepSeek R1 / Qwen3 Local Architecture Audit</h3>' +
-            '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px;">' +
-              '<select id="selValModel" class="bp-select-top">' +
-                '<option value="cloud:gemini-4-neon">☁️ Antigravity: Gemini 4 Neon (agy CLI)</option>' +
-                '<option value="cloud:gemini-4-hydrogen">☁️ Antigravity: Gemini 4 Hydrogen (agy CLI)</option>' +
-                '<option value="API_DEEPSEEK_R1">🧠 DeepSeek R1 8B (deepseek-r1:8b)</option>' +
-                '<option value="API_OLLAMA_LOGIC">🧠 Qwen3 8B (qwen3:8b — Installed)</option>' +
-                '<option value="API_OLLAMA_CODER">🦙 Qwen2.5-Coder 7B (Installed)</option>' +
-              "</select>" +
-              '<button type="button" id="btnRunR1Audit" class="bp-btn purple">▶ Audit with R1</button>' +
-            "</div>" +
-            '<label class="layer-chk" style="margin-bottom:8px;"><input type="checkbox" id="chkAutoQueueR1" checked> 🔥 Automatically add findings to AI Priority Queue when audit finishes</label>' +
-            '<pre id="r1AuditOut" style="margin:0;background:#070d19;border:1px solid #334155;border-radius:8px;padding:8px;font-size:11.5px;color:#e9d5ff;min-height:130px;max-height:220px;overflow:auto;white-space:pre-wrap;">Click "▶ Audit with R1" to send the current Mermaid diagram to your local R1/Qwen3 model for a consistency audit.</pre>' +
-            '<div id="r1QueueActions" style="margin-top:8px;display:none;gap:6px;flex-wrap:wrap;">' +
-              '<button type="button" id="btnPushR1ToQueue" class="bp-btn green">🔥 Add R1 Findings to Priority Queue</button>' +
-            "</div>" +
-          "</div>" +
-        "</div>";
-
-      var btnDet = document.getElementById("btnPushDetToQueue");
-      if (btnDet) {
-        btnDet.onclick = function () {
-          var detFindings = rep.issues.map(function (x) { return { title: "🧪 Error: " + x.slice(0, 62), priority: "P0", mode: "fix", targetNodeIds: [], comment: x }; })
-            .concat(rep.warnings.map(function (x) { return { title: "🧪 Warning: " + x.slice(0, 60), priority: "P1", mode: "fix", targetNodeIds: [], comment: x }; }));
-          pushFindingsToPriorityQueue(detFindings);
-        };
-      }
-
-      document.getElementById("btnPushR1ToQueue").onclick = function () {
-        pushFindingsToPriorityQueue(lastR1Findings);
-      };
-
-      document.getElementById("btnRunR1Audit").onclick = function () {
-        var rid = document.getElementById("selValModel").value;
-        var out = document.getElementById("r1AuditOut");
-        var actBar = document.getElementById("r1QueueActions");
-        out.textContent = "⏳ Local model is reasoning and auditing the architecture...";
-        actBar.style.display = "none";
-        var curSt = global.BP_UML_STUDIO.getState();
-        var md = global.BP_UML_STUDIO.generateCompiledMarkdown();
-        var prompt =
-          "Think briefly (at most 3 sentences) and immediately return the top 2-3 missing items or risks in the Blueprint diagram below as a valid JSON array ONLY: " +
-          '[{"priority":"P0","mode":"fix","title":"Short title","targetNodeIds":["NODE_ID"],"comment":"Clear English fix instruction"}]\n\n' + md;
-
-        var runner = (rid.indexOf("cloud:") === 0)
-          ? fetch(apiBase + "/api/obsidian/ai-chat", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ prompt: prompt, model: rid, chatMode: "plan", skillScope: "validate", canvasSummary: {} })
-            }).then(function (r) { return r.json(); }).then(function (d) {
-              return { ok: !!(d && d.ok), error: d && d.error, latencyMs: (d && d.durationMs) || 0, outputText: (d && d.reply) || "", finalAnswer: (d && d.reply) || "" };
-            })
-          : global.BP_API_STUDIO.runApiById(rid, prompt);
-
-        runner.then(function (res) {
-          if (!res || !res.ok) {
-            out.textContent = "❌ " + ((res && res.error) || "Error") + "\n(Note: Verify that Ollama is running!)";
-            return;
-          }
-          var answerText = res.finalAnswer || res.outputText || "";
-          lastR1Findings = parseAuditFindings(answerText, curSt.nodes);
-          out.textContent = "✅ (" + res.latencyMs + "ms · " + lastR1Findings.length + " finding(s) extracted)\n\n" + res.outputText;
-          if (lastR1Findings.length) {
-            actBar.style.display = "flex";
-            document.getElementById("btnPushR1ToQueue").textContent = "🔥 Add " + lastR1Findings.length + " R1 Finding(s) to Priority Queue";
-            var autoChk = document.getElementById("chkAutoQueueR1");
-            if (autoChk && autoChk.checked) {
-              pushFindingsToPriorityQueue(lastR1Findings);
-            }
-          }
-        });
-      };
-    }).catch(function (err) {
-      var nodes = (st && Array.isArray(st.nodes)) ? st.nodes : [];
-      var edges = (st && Array.isArray(st.edges)) ? st.edges : [];
-      var shielded = nodes.filter(function (n) { return n.status === "done"; }).length;
-      body.innerHTML =
-        '<div class="tree-card" style="border-color:#f59e0b;">' +
-          '<h3 class="sec-title amber">⚠️ Server Validation Unavailable (Offline / Fallback Summary)</h3>' +
-          '<div style="font-size:12px;color:#fca5a5;margin-bottom:8px;">' + esc((err && err.message) || "Could not reach /api/blueprint/validate. Make sure node BlueprintUMLDiagram/server.js is running.") + '</div>' +
-          '<div style="font-size:12px;color:#cbd5e1;margin-bottom:10px;">Local Canvas Summary — Nodes: <strong>' + nodes.length + '</strong> · Wires: <strong>' + edges.length + '</strong> · Shielded (🟢): <strong>' + shielded + '</strong></div>' +
-          '<button type="button" id="btnRetryValidate" class="bp-btn cyan">↻ Retry Validation</button>' +
-        '</div>';
-      var retryBtn = document.getElementById("btnRetryValidate");
-      if (retryBtn) retryBtn.onclick = runConsistencyAndTestModal;
+    // Discover unique layers present on the canvas
+    var layerCounts = {};
+    allNodes.forEach(function (n) {
+      var l = String(n.layer || "core");
+      layerCounts[l] = (layerCounts[l] || 0) + 1;
     });
+    var layerNames = Object.keys(layerCounts);
+
+    // Detect currently selected canvas nodes (if any) to offer smart pre-selection
+    var preselectedIds = [];
+    document.querySelectorAll(".bp-node.selected[data-node-id]").forEach(function (el) {
+      var id = el.getAttribute("data-node-id");
+      if (id) preselectedIds.push(id);
+    });
+    var defaultScopeMode = preselectedIds.length ? "nodes" : (layerNames.length ? "layers" : "all");
+
+    var goalPresets = [
+      { label: "🛡️ Security & Boundaries", text: "Check for architectural boundary violations, missing auth/validation gates, and unsafe direct data access." },
+      { label: "🔗 Coupling & Orphans", text: "Find disconnected (orphan) nodes, circular dependencies, and broken wires." },
+      { label: "🟢 Protected Context Safety", text: "Verify planned changes do not touch or destabilize protected (Working) modules." },
+      { label: "🚀 Pre-Release Check", text: "Audit critical paths, missing connections, and P0/P1 task coverage before release." }
+    ];
+
+    body.innerHTML =
+      '<div class="tree-card" style="border-color:#38bdf8;margin-bottom:10px;">' +
+        '<h3 class="sec-title cyan" style="margin-bottom:8px;">🎯 Step 1: Define Audit Goal &amp; Scope</h3>' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">' +
+          goalPresets.map(function (p, i) {
+            return '<button type="button" class="bp-btn" data-goal-preset="' + i + '" style="font-size:11px;padding:4px 8px;">' + esc(p.label) + '</button>';
+          }).join("") +
+        '</div>' +
+        '<div style="margin-bottom:10px;">' +
+          '<label class="insp-label" for="inpAuditGoal">Audit Goal (What are you checking and why?)</label>' +
+          '<input id="inpAuditGoal" class="insp-input" placeholder="e.g. Verify API layer routes don\'t bypass auth middleware..." />' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:220px 1fr;gap:10px;align-items:start;">' +
+          '<div>' +
+            '<label class="insp-label" for="selAuditScopeMode">Step 2: Target Scope</label>' +
+            '<select id="selAuditScopeMode" class="bp-select-top" style="width:100%;">' +
+              '<option value="layers"' + (defaultScopeMode === "layers" ? " selected" : "") + '>📐 By Layer</option>' +
+              '<option value="nodes"' + (defaultScopeMode === "nodes" ? " selected" : "") + '>🎯 Specific Nodes</option>' +
+              '<option value="tasks"' + (defaultScopeMode === "tasks" ? " selected" : "") + '>🔥 Priority Tasks Only (' + allRegions.length + ')</option>' +
+              '<option value="all"' + (defaultScopeMode === "all" ? " selected" : "") + '>🌐 Entire Blueprint (' + allNodes.length + ')</option>' +
+            '</select>' +
+            '<div id="auditScopeCounter" style="font-size:11px;color:#94a3b8;margin-top:6px;"></div>' +
+          '</div>' +
+          '<div id="auditScopePicker" style="background:#070d19;border:1px solid #334155;border-radius:8px;padding:8px;max-height:110px;overflow:auto;"></div>' +
+        '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;">' +
+          '<button type="button" id="btnRunScopedDet" class="bp-btn green">▶ Run Scoped Consistency Check</button>' +
+          '<select id="selValModel" class="bp-select-top">' +
+            '<option value="API_DEEPSEEK_R1">🧠 DeepSeek R1 8B (deepseek-r1:8b)</option>' +
+            '<option value="API_OLLAMA_LOGIC">🧠 Qwen3 8B (qwen3:8b)</option>' +
+            '<option value="API_OLLAMA_CODER">🦙 Qwen2.5-Coder 7B</option>' +
+            '<option value="cloud:gemini-4-neon">☁️ Antigravity: Gemini 4 Neon (agy CLI)</option>' +
+            '<option value="cloud:gemini-4-hydrogen">☁️ Antigravity: Gemini 4 Hydrogen (agy CLI)</option>' +
+          '</select>' +
+          '<button type="button" id="btnRunR1Audit" class="bp-btn purple">🧠 Run Scoped AI Audit</button>' +
+          '<label class="layer-chk" style="margin:0;"><input type="checkbox" id="chkAutoQueueR1"> Auto-add AI findings to Queue</label>' +
+        '</div>' +
+      '</div>' +
+      '<div class="tree-grid">' +
+        '<div id="detAuditCard" class="tree-card" style="border-color:#334155;">' +
+          '<h3 class="sec-title amber">🧪 Deterministic Check (Ready)</h3>' +
+          '<div style="font-size:12px;color:#94a3b8;">Set an <strong>Audit Goal</strong> and choose a <strong>Scope</strong> above, then click <strong>▶ Run Scoped Consistency Check</strong>.</div>' +
+        '</div>' +
+        '<div class="tree-card" style="border-color:#a855f7;">' +
+          '<h3 class="sec-title purple">🧠 Scoped AI Audit Output</h3>' +
+          '<pre id="r1AuditOut" style="margin:0;background:#070d19;border:1px solid #334155;border-radius:8px;padding:8px;font-size:11.5px;color:#e9d5ff;min-height:130px;max-height:220px;overflow:auto;white-space:pre-wrap;">Waiting for goal &amp; scope. Click "🧠 Run Scoped AI Audit" when ready.</pre>' +
+          '<div id="r1QueueActions" style="margin-top:8px;display:none;gap:6px;flex-wrap:wrap;">' +
+            '<button type="button" id="btnPushR1ToQueue" class="bp-btn green">🔥 Add AI Findings to Priority Queue</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    var goalInput = document.getElementById("inpAuditGoal");
+    var scopeModeSel = document.getElementById("selAuditScopeMode");
+    var scopePicker = document.getElementById("auditScopePicker");
+    var scopeCounter = document.getElementById("auditScopeCounter");
+
+    body.querySelectorAll("[data-goal-preset]").forEach(function (btn) {
+      btn.onclick = function () {
+        var idx = Number(btn.getAttribute("data-goal-preset"));
+        if (goalPresets[idx]) goalInput.value = goalPresets[idx].text;
+      };
+    });
+
+    function getSelectedScope() {
+      var mode = scopeModeSel.value;
+      if (mode === "layers") {
+        var layers = [];
+        scopePicker.querySelectorAll("input[data-scope-layer]:checked").forEach(function (c) {
+          layers.push(c.getAttribute("data-scope-layer"));
+        });
+        return { mode: "layers", layers: layers };
+      }
+      if (mode === "nodes") {
+        var nodeIds = [];
+        scopePicker.querySelectorAll("input[data-scope-node]:checked").forEach(function (c) {
+          nodeIds.push(c.getAttribute("data-scope-node"));
+        });
+        return { mode: "nodes", nodeIds: nodeIds };
+      }
+      return { mode: mode };
+    }
+
+    function updateScopeCounter() {
+      var sc = getSelectedScope();
+      var preview = buildScopedPromptMarkdown(global.BP_UML_STUDIO.getState(), sc, goalInput.value.trim());
+      scopeCounter.innerHTML = "Matched: <strong>" + preview.scopedNodes.length + " / " + allNodes.length + "</strong> nodes · <strong>" + preview.scopedEdges.length + "</strong> wires";
+    }
+
+    function renderScopePicker() {
+      var mode = scopeModeSel.value;
+      if (mode === "layers") {
+        scopePicker.innerHTML = layerNames.length
+          ? '<div style="display:flex;gap:8px;flex-wrap:wrap;">' + layerNames.map(function (l, i) {
+              var checked = i < 2 ? " checked" : "";
+              return '<label class="layer-chk" style="margin:0;"><input type="checkbox" data-scope-layer="' + esc(l) + '"' + checked + '> ' + esc(l) + ' (' + layerCounts[l] + ')</label>';
+            }).join("") + '</div>'
+          : '<div style="font-size:11.5px;color:#94a3b8;">No layers found in current graph.</div>';
+      } else if (mode === "nodes") {
+        scopePicker.innerHTML = allNodes.length
+          ? '<div style="display:flex;gap:8px;flex-wrap:wrap;">' + allNodes.map(function (n, i) {
+              var isChecked = preselectedIds.length ? preselectedIds.indexOf(n.id) !== -1 : (i < 3);
+              return '<label class="layer-chk" style="margin:0;"><input type="checkbox" data-scope-node="' + esc(n.id) + '"' + (isChecked ? " checked" : "") + '> <code>' + esc(n.id) + '</code> ' + esc(n.title || "") + '</label>';
+            }).join("") + '</div>'
+          : '<div style="font-size:11.5px;color:#94a3b8;">No nodes on canvas.</div>';
+      } else if (mode === "tasks") {
+        scopePicker.innerHTML = '<div style="font-size:11.5px;color:#cbd5e1;">Checks only nodes targeted by active <strong>P0–P3</strong> tasks in the Priority Queue (' + allRegions.length + ' task region(s)).</div>';
+      } else {
+        scopePicker.innerHTML = '<div style="font-size:11.5px;color:#cbd5e1;">Checks all <strong>' + allNodes.length + '</strong> nodes and all connections across the entire Blueprint.</div>';
+      }
+      scopePicker.querySelectorAll("input[type=checkbox]").forEach(function (cb) {
+        cb.onchange = updateScopeCounter;
+      });
+      updateScopeCounter();
+    }
+
+    scopeModeSel.onchange = renderScopePicker;
+    renderScopePicker();
+
+    function requireGoalAndScope() {
+      var goal = goalInput.value.trim();
+      if (!goal) {
+        toast("⚠️ Define an Audit Goal first (or pick a preset above).");
+        goalInput.focus();
+        return null;
+      }
+      var scope = getSelectedScope();
+      if (scope.mode === "layers" && (!scope.layers || !scope.layers.length)) {
+        toast("⚠️ Select at least one layer in Scope.");
+        return null;
+      }
+      if (scope.mode === "nodes" && (!scope.nodeIds || !scope.nodeIds.length)) {
+        toast("⚠️ Select at least one node in Scope.");
+        return null;
+      }
+      return { goal: goal, scope: scope };
+    }
+
+    document.getElementById("btnRunScopedDet").onclick = function () {
+      var cfg = requireGoalAndScope();
+      if (!cfg) return;
+      var detCard = document.getElementById("detAuditCard");
+      var curSt = global.BP_UML_STUDIO.getState();
+      detCard.innerHTML = '<h3 class="sec-title cyan">⏳ Running scoped consistency check...</h3>';
+
+      fetch(apiBase + "/api/blueprint/validate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ state: curSt, scope: cfg.scope, goal: cfg.goal })
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        var rep = (d && d.report) || { ok: false, score: 0, issues: ["Server unreachable."], warnings: [], stats: {} };
+        var detTotal = rep.issues.length + rep.warnings.length;
+        var scLabel = (rep.scope && rep.scope.label) || cfg.scope.mode;
+        detCard.style.borderColor = rep.ok ? "#22c55e" : "#ef4444";
+        detCard.innerHTML =
+          '<h3 class="sec-title ' + (rep.ok ? "green" : "amber") + '">🧪 Deterministic Check — Score: ' + rep.score + '/100</h3>' +
+          '<div style="font-size:11.5px;color:#93c5fd;margin-bottom:4px;"><strong>Goal:</strong> ' + esc(cfg.goal) + '</div>' +
+          '<div style="font-size:11.5px;color:#cbd5e1;margin-bottom:8px;"><strong>Scope:</strong> ' + esc(scLabel) + ' · Nodes: <strong>' + (rep.stats.nodes || 0) + '</strong> · Wires: <strong>' + (rep.stats.edges || 0) + '</strong> · Protected (🟢): <strong>' + (rep.stats.shieldLocked || 0) + '</strong></div>' +
+          '<div style="font-size:12px;color:#fca5a5;">' + (rep.issues.length ? rep.issues.map(function (x) { return "❌ " + esc(x); }).join("<br>") : "✅ No critical inconsistencies in scope!") + '</div>' +
+          '<div style="font-size:12px;color:#fde047;margin-top:6px;">' + (rep.warnings.length ? rep.warnings.map(function (x) { return "⚠️ " + esc(x); }).join("<br>") : "✅ No warnings in scope!") + '</div>' +
+          (detTotal > 0 ? '<div style="margin-top:10px;"><button type="button" id="btnPushDetToQueue" class="bp-btn amber">🔥 Add These ' + detTotal + ' Finding(s) to Priority Queue</button></div>' : "");
+
+        var btnDet = document.getElementById("btnPushDetToQueue");
+        if (btnDet) {
+          btnDet.onclick = function () {
+            var detFindings = rep.issues.map(function (x) { return { title: "🧪 Error: " + x.slice(0, 62), priority: "P0", mode: "fix", targetNodeIds: [], comment: x }; })
+              .concat(rep.warnings.map(function (x) { return { title: "🧪 Warning: " + x.slice(0, 60), priority: "P1", mode: "fix", targetNodeIds: [], comment: x }; }));
+            pushFindingsToPriorityQueue(detFindings);
+          };
+        }
+      }).catch(function (err) {
+        detCard.style.borderColor = "#f59e0b";
+        detCard.innerHTML =
+          '<h3 class="sec-title amber">⚠️ Server Validation Unavailable</h3>' +
+          '<div style="font-size:12px;color:#fca5a5;">' + esc((err && err.message) || "Could not reach /api/blueprint/validate.") + '</div>';
+      });
+    };
+
+    document.getElementById("btnPushR1ToQueue").onclick = function () {
+      pushFindingsToPriorityQueue(lastR1Findings);
+    };
+
+    document.getElementById("btnRunR1Audit").onclick = function () {
+      var cfg = requireGoalAndScope();
+      if (!cfg) return;
+      var rid = document.getElementById("selValModel").value;
+      var out = document.getElementById("r1AuditOut");
+      var actBar = document.getElementById("r1QueueActions");
+      out.textContent = "⏳ Auditing selected scope for goal: \"" + cfg.goal + "\"...";
+      actBar.style.display = "none";
+
+      var curSt = global.BP_UML_STUDIO.getState();
+      var scopedCtx = buildScopedPromptMarkdown(curSt, cfg.scope, cfg.goal);
+      var prompt =
+        "You are auditing ONLY the scoped architecture subset below.\n" +
+        "Audit Goal: " + cfg.goal + "\n" +
+        "Stay strictly within this goal and scope. Return the top 2-3 concrete findings as a valid JSON array ONLY:\n" +
+        '[{"priority":"P0","mode":"fix","title":"Short title","targetNodeIds":["NODE_ID"],"comment":"Clear fix instruction"}]\n\n' +
+        scopedCtx.markdown;
+
+      var runner = (rid.indexOf("cloud:") === 0)
+        ? fetch(apiBase + "/api/obsidian/ai-chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt: prompt, model: rid, chatMode: "plan", skillScope: "validate", canvasSummary: {} })
+          }).then(function (r) { return r.json(); }).then(function (d) {
+            return { ok: !!(d && d.ok), error: d && d.error, latencyMs: (d && d.durationMs) || 0, outputText: (d && d.reply) || "", finalAnswer: (d && d.reply) || "" };
+          })
+        : global.BP_API_STUDIO.runApiById(rid, prompt);
+
+      runner.then(function (res) {
+        if (!res || !res.ok) {
+          out.textContent = "❌ " + ((res && res.error) || "Error") + "\n(Note: Verify that Ollama is running!)";
+          return;
+        }
+        var answerText = res.finalAnswer || res.outputText || "";
+        lastR1Findings = parseAuditFindings(answerText, scopedCtx.scopedNodes);
+        out.textContent = "✅ (" + res.latencyMs + "ms · " + lastR1Findings.length + " finding(s) for selected scope)\n\n" + res.outputText;
+        if (lastR1Findings.length) {
+          actBar.style.display = "flex";
+          document.getElementById("btnPushR1ToQueue").textContent = "🔥 Add " + lastR1Findings.length + " AI Finding(s) to Priority Queue";
+          var autoChk = document.getElementById("chkAutoQueueR1");
+          if (autoChk && autoChk.checked) {
+            pushFindingsToPriorityQueue(lastR1Findings);
+          }
+        }
+      }).catch(function (err) {
+        out.textContent = "❌ " + ((err && err.message) || "Audit request failed.");
+      });
+    };
   }
 
   if (typeof document !== "undefined") {
