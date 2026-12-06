@@ -147,20 +147,7 @@ Metin kutularında (`<input>`, `<textarea>`, `<select>`) yazı yazarken tek tuş
 ## Testleri Çalıştırma
 
 ```bash
-node tests/test_security_hardening_ic.js
-node tests/test_offline_icons_and_readme_ic.js
-node tests/test_code_graph_scanner_ic.js
-node tests/test_demo_shim_and_crud_ic.js
-node tests/test_standalone_studio.js
-node tests/test_order_pipeline_ic.js
-node tests/test_event_bus_ic.js
-node tests/obsidian-freeplan.test.js
-node tests/obsidian-ai-history.test.js
-node tests/test_doc_reader_ic.js
-node tests/learn_ic01_mermaid.js
-node tests/lesson00_config_rules.js
-node -e "require('./engine/obsidian-vault-store').selfTest()"
-node -e "require('./engine/obsidian-canvas-codec').selfTest()"
+node tests/run_all.js
 ```
 
 ---
@@ -177,7 +164,6 @@ Greepless/
 ├── engine/                      # Ayrıştırıcılar, kasa deposu, canvas codec, AI & görsel analiz
 ├── ui/                          # Koyu tema, Grid Hub, Freeplan, Arama/CRUD, Splash, i18n
 ├── skills/                      # Modele göre düzenlenebilir AI beceri dosyaları (.md)
-├── infra/queue/                 # Event bus, ACL guard, politika ve doğrulayıcı
 ├── saves/                       # Başlangıç durum dosyası (yerel önbellekler gitignored)
 └── tests/                       # Deterministik birim ve uçtan uca testler
 ```

@@ -28,8 +28,8 @@
 </p>
 
 - **Scan real code in 1 click:** Extracts JS/TS, HTML, Python, C/C++, Kotlin/Java imports & `/api/` routes directly from disk and flags **code-to-diagram drift**.
-- **Protect working code:** Mark stable modules with the **Working System Shield** and compile a single `compiled_blueprint.md` task pack for AI agents.
-- **Zero lock-in, zero build step:** Plain Node.js HTTP server (`127.0.0.1` default) with two-way **Mermaid** & **Obsidian `.canvas`** sync and local **Ollama** support.
+- **Protected AI context:** Mark stable modules as `Working (🟢)` to inject `DO NOT MODIFY` guardrails and prioritized `P0–P3` tasks into a single `compiled_blueprint.md` prompt pack.
+- **Zero lock-in, zero build step:** Standalone Node.js HTTP server (`127.0.0.1` default) with two-way **Mermaid** & **Obsidian `.canvas`** sync and local **Ollama** support.
 
 <p align="center">
   <img src="assets/demo-intro-hub.gif" alt="Greepless Intro and View Transition Animation" width="820" />
@@ -41,11 +41,39 @@
 
 When a project grows, it gets hard to remember which file talks to which service, what is already stable, and what still needs work. Greepless lets you:
 
-- Drop one folder (`Greepless/`) into any repository and launch it with Node.js.
+- Clone Greepless into its own standalone folder and point it at any local repository (`node server.js --root ../my-project`) — keeping your target repos completely clean.
 - Map your system visually across clear layers (`UI`, `API`, `Core`, `Middleware`, `Data`, `Test/Infra`).
-- Protect stable code using the **Working System Shield** so AI tools only touch what you ask them to change.
+- Mark stable components as **Protected Context (`🟢 Working`)** so compiled AI prompts explicitly include `DO NOT MODIFY` guardrails alongside prioritized tasks.
 - Sync two-way with **Obsidian `.canvas` and `.md` files** without losing Obsidian metadata.
-- Run **local AI models (Ollama)** or the local **Antigravity CLI (`agy`)** to review plans or generate canvas changes.
+- Run **local AI models (Ollama)** — or an optional local CLI bridge (`agy`) — to review plans or generate structured canvas updates.
+
+<details>
+<summary><strong>Example output: what <code>compiled_blueprint.md</code> looks like</strong></summary>
+
+````markdown
+# 🗺️ MyProject — Compiled AI Task Package
+**Priority Rule:** `P0 → P1 → P2 → P3` (Only selected tasks included)
+
+## 🛡️ Protected Context (DO NOT TOUCH / BREAK)
+- `🟢 AUTH_SVC` (Auth Service) — `src/auth/jwt.js`
+- `🟢 BILLING_DB` (Billing Repository) — `src/db/billing.js`
+
+## 🔥 Selected Task Queue by AI Priority (P0 → P1 → P2 → P3)
+### 1. [P0] Add rate limiting to webhook endpoint
+- **Impact Mode:** 🛡️ Additive (Do Not Touch Working Code)
+- **Target Nodes:** API_GW, WEBHOOK_HANDLER
+- **Instruction / Comment:** Add a sliding-window rate limiter (60 req/min per IP) before webhook signature verification without altering AUTH_SVC.
+
+## 🔀 Current Blueprint Mermaid Diagram
+```mermaid
+flowchart LR
+  API_GW["API Gateway"] --> AUTH_SVC["Auth Service"]
+  API_GW --> WEBHOOK_HANDLER["Webhook Handler"]
+  WEBHOOK_HANDLER --> BILLING_DB["Billing Repository"]
+```
+````
+
+</details>
 
 ---
 
@@ -55,17 +83,16 @@ When a project grows, it gets hard to remember which file talks to which service
 - Switch cleanly between the **Grid Hub** (a 12-card overview of all tools) and the **Main Canvas**.
 - Collapse any side of the workspace with a 4-panel dockbar (`Top [U]`, `Left [L]`, `Right [R]`, `Bottom [B]`) or enter **Zen Mode (`[F]`)**.
 - Double-click any module card or press `[O]` to open it in a draggable, resizable floating window so you can work side by side.
-- Includes an opt-in animated `Gr` splash and quick view-switch transitions (disabled by default for `0ms` startup; click the top-left logo or pass `?splash=1` to play, or press `Esc` to skip).
 
 ### 2. Main Architecture Canvas & Bidirectional Mermaid
 - Drag and drop nodes, connect wires, zoom around your cursor, and right-click any node or blank space for quick actions.
 - Filter by architecture layer or press `[I]` (**I/O Only**) to isolate the direct inputs and outputs of the selected node.
 - Draw **Area & Comment boxes (`[C]`)** with `P0–P3` priority tags to build an ordered AI task queue.
 - Export live **Mermaid `flowchart LR` / `TD`** diagrams, import existing Mermaid code (**Merge** or **Replace**), and compile everything into a single `compiled_blueprint.md` task pack.
-- **Working System Shield (`🟢`):** Mark working components as shielded so compiled prompts explicitly instruct AI agents not to break them.
+- **Protected Context / AI Guardrails (`🟢`):** Mark working components as protected so compiled prompts explicitly instruct AI agents not to modify them.
 
 <p align="center">
-  <img src="assets/demo-canvas-mermaid.gif" alt="Main Architecture Canvas, Working System Shield, and Live Mermaid Sync" width="820" />
+  <img src="assets/demo-canvas-mermaid.gif" alt="Main Architecture Canvas, Protected Context Guardrails, and Live Mermaid Sync" width="820" />
 </p>
 
 ### 3. Bidirectional Obsidian Freeplan (`.canvas` & `.md`)
@@ -74,9 +101,9 @@ When a project grows, it gets hard to remember which file talks to which service
 - Built-in **Undo / Redo / Snapshot Rollback History** lets you restore any previous canvas state in one click.
 - Edit linked Markdown notes with **Edit / Split / Preview** modes, plus full mobile touch support (1-finger pan, 2-finger pinch-zoom).
 
-### 4. Local AI (Ollama) & Antigravity CLI
+### 4. Local AI (Ollama) & Optional CLI Bridge
 - **Plan Mode (Read-Only + Vision):** Summarizes images on your canvas locally with Ollama vision (`qwen2.5vl:7b`) and runs logic/architecture reviews without modifying files.
-- **Build Mode (Structured Output):** Uses JSON Schema output (`qwen2.5-coder:7b`, `qwen3:1.7b`, `qwen3:8b`, `deepseek-r1:8b`) or `agy` CLI to add/connect cards, update `.md` notes, and refresh Mermaid graphs.
+- **Build Mode (Structured Output):** Uses JSON Schema output (`qwen2.5-coder:7b`, `qwen3:1.7b`, `qwen3:8b`, `deepseek-r1:8b`) — or an optional local CLI bridge (`agy`, if installed) — to add/connect cards, update `.md` notes, and refresh Mermaid graphs.
 - Customize each model's behavior by editing the plain Markdown files inside `skills/`.
 
 <p align="center">
@@ -88,7 +115,7 @@ When a project grows, it gets hard to remember which file talks to which service
 - Filter by status (`Working`, `Partial`, `Broken`, `Planned`), edit titles/notes inline, delete items, or jump straight to any node (`panTo`).
 
 ### 6. UI Language Switcher (Latin Script)
-- Switch the main interface chrome (top bar, sidebars, Grid Hub, primary buttons, and placeholders) between **English (US)**, **Türkçe**, **Español**, **Deutsch**, **Français**, **Português**, and **Italiano** (`localStorage` persisted). Deeper tool modals and the entire source codebase remain in **Native US English**.
+- Switch the main interface chrome (top bar, sidebars, Grid Hub, primary buttons, and placeholders) between **English (US)**, **Türkçe**, **Español**, **Deutsch**, **Français**, **Português**, and **Italiano** (`localStorage` persisted). Deeper tool modals and the entire source codebase remain in **English**.
 
 ---
 
@@ -96,8 +123,7 @@ When a project grows, it gets hard to remember which file talks to which service
 
 To be completely clear about what Greepless does (and does not do) today:
 
-- **Lightweight static scanning (not a full compiler/LSP):** Clicking **Scan Codebase** (`GET /api/scan-codebase`) scans real JS/TS `require`/`import`, HTML `<script>`, Python `import`, C/C++ `#include`, Kotlin/Java `import`, and `/api/` route links and reports code-to-diagram drift (`POST /api/drift`) while preserving your Working System Shield statuses. Dynamic runtime imports, path aliases (`@/`), or Go/Rust are not parsed yet.
-- **Zero-friction startup:** The animated `Gr` splash is disabled by default so you land straight on the canvas in `0ms` (click the top-left logo or pass `?splash=1` to play it on demand).
+- **Lightweight static scanning (not a full compiler/LSP):** Clicking **Scan Codebase** (`GET /api/scan-codebase`) scans real JS/TS `require`/`import`, HTML `<script>`, Python `import`, C/C++ `#include`, Kotlin/Java `import`, and `/api/` route links and reports code-to-diagram drift (`POST /api/drift`) while preserving your protected (`🟢 Working`) statuses. Dynamic runtime imports, path aliases (`@/`), or Go/Rust are not parsed yet.
 - **GitHub Pages preview is read-only:** The online demo lets you explore the UI safely in your browser. Saving changes to disk, syncing with your Obsidian vault, and calling local Ollama models require running `node server.js` locally.
 - **Platform support:** Verified in GitHub Actions CI on Ubuntu and Windows (Node.js 20 & 22); uses standard POSIX/Node APIs for macOS as well.
 
@@ -105,17 +131,17 @@ To be completely clear about what Greepless does (and does not do) today:
 
 ## Quick Start
 
-Requires **Node.js 18+** (no `npm install` needed).
+Requires **Node.js 18+** (no `npm install` needed). Clone Greepless into its own standalone folder so you never have to add files to your target repository:
 
 ```bash
 git clone https://github.com/wekterian1/Greepless.git
 cd Greepless
 
-# Start on localhost (default: http://127.0.0.1:4173)
-node server.js
-
-# Point to any local project folder, port, or display name
+# Point Greepless at any local repository (recommended)
 node server.js --root ../my-project --port 4173 --name "MyProject"
+
+# Or start on localhost (http://127.0.0.1:4173) and pick a folder from the UI
+node server.js
 
 # Optional: allow connections from your local network (LAN)
 node server.js --lan
@@ -131,7 +157,7 @@ Open **`http://localhost:4173/`** in your browser.
 | `HOST` | `127.0.0.1` | Bind address (use `--lan` or `0.0.0.0` for LAN access) |
 | `OBSIDIAN_VAULT_ROOT` | `~/Documents/obsidian` | Default Obsidian Vault path for Freeplan sync |
 | `OLLAMA_URL` | `http://127.0.0.1:11434` | Local Ollama endpoint (localhost-only for SSRF safety) |
-| `AGY_CLI_PATH` | Auto-detected (`agy`) | Custom path to the Antigravity CLI binary |
+| `AGY_CLI_PATH` | Auto-detected (`agy`) | Optional custom path if using the local Antigravity CLI bridge |
 
 ---
 
@@ -172,24 +198,6 @@ Run the full deterministic suite (syntax checks across all JS files, 12 unit/E2E
 node tests/run_all.js
 ```
 
-Individual suites can also be run directly:
-
-```bash
-node tests/test_code_graph_scanner_ic.js
-node tests/test_standalone_studio.js
-node tests/obsidian-freeplan.test.js
-node tests/obsidian-ai-history.test.js
-node tests/test_doc_reader_ic.js
-node tests/test_security_hardening_ic.js
-node tests/test_demo_shim_and_crud_ic.js
-node tests/test_order_pipeline_ic.js
-node tests/test_event_bus_ic.js
-node tests/learn_ic01_mermaid.js
-node tests/lesson00_config_rules.js
-node -e "require('./engine/obsidian-vault-store').selfTest()"
-node -e "require('./engine/obsidian-canvas-codec').selfTest()"
-```
-
 ---
 
 ## Project Structure
@@ -199,14 +207,13 @@ Greepless/
 ├── server.js                    # Zero-dependency Node.js HTTP server & API router
 ├── index.html                   # Single-page IDE shell
 ├── config.js                    # Layers, priority tiers, and starter UML templates
-├── assets/                      # Brand SVG logo (greepless-logo.svg)
+├── assets/                      # Brand SVG logo and demo GIFs
 ├── docs/                        # Localized Latin-script READMEs
-├── engine/                      # Parsers, vault store, canvas codec, AI chat & vision
-├── ui/                          # Dark theme, Grid Hub, Freeplan, Search/CRUD, Splash, i18n
+├── engine/                      # Parsers, code scanner, vault store, canvas codec & local AI
+├── ui/                          # Dark theme, Grid Hub, Freeplan, Search/CRUD & i18n
 ├── skills/                      # Editable per-model AI skill prompts (.md)
-├── infra/queue/                 # Event bus, ACL guard, gateway policy & validator
 ├── saves/                       # Starter blueprint state (local caches gitignored)
-└── tests/                       # Deterministic unit & E2E test suites
+└── tests/                       # Single-command runner + deterministic unit & E2E suites
 ```
 
 ---
@@ -226,8 +233,8 @@ Whether you want to fix a small bug, improve the UI, test on macOS or Linux, or 
 
 ### Simple Guidelines
 1. Keep **zero external runtime dependencies** (plain Node.js + browser JS/CSS).
-2. Write all **code, comments, identifiers, logs, and tests in plain Native US English**.
-3. Run the test commands above before opening a pull request.
+2. Write all **code, comments, and tests in English**.
+3. Run `node tests/run_all.js` before opening a pull request.
 
 Feel free to open an Issue to share an idea, report a bug, or ask where to start!
 

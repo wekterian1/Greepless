@@ -147,20 +147,7 @@ Les raccourcis à une touche se mettent en pause automatiquement lors de la sais
 ## Lancer les Tests
 
 ```bash
-node tests/test_security_hardening_ic.js
-node tests/test_offline_icons_and_readme_ic.js
-node tests/test_code_graph_scanner_ic.js
-node tests/test_demo_shim_and_crud_ic.js
-node tests/test_standalone_studio.js
-node tests/test_order_pipeline_ic.js
-node tests/test_event_bus_ic.js
-node tests/obsidian-freeplan.test.js
-node tests/obsidian-ai-history.test.js
-node tests/test_doc_reader_ic.js
-node tests/learn_ic01_mermaid.js
-node tests/lesson00_config_rules.js
-node -e "require('./engine/obsidian-vault-store').selfTest()"
-node -e "require('./engine/obsidian-canvas-codec').selfTest()"
+node tests/run_all.js
 ```
 
 ---
@@ -177,7 +164,6 @@ Greepless/
 ├── engine/                      # Parseurs, stockage coffre, codec canvas, IA & vision
 ├── ui/                          # Thème sombre, Hub Grille, Freeplan, Recherche/CRUD, Splash, i18n
 ├── skills/                      # Prompts de compétences modifiables par modèle (.md)
-├── infra/queue/                 # Bus d’événements, ACL, politiques & validateur
 ├── saves/                       # État initial (caches locaux ignorés par git)
 └── tests/                       # Suites de tests unitaires et E2E déterministes
 ```

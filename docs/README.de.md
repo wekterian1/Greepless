@@ -147,20 +147,7 @@ Einzelne Tasten pausieren automatisch beim Tippen in Eingabefeldern.
 ## Tests ausführen
 
 ```bash
-node tests/test_security_hardening_ic.js
-node tests/test_offline_icons_and_readme_ic.js
-node tests/test_code_graph_scanner_ic.js
-node tests/test_demo_shim_and_crud_ic.js
-node tests/test_standalone_studio.js
-node tests/test_order_pipeline_ic.js
-node tests/test_event_bus_ic.js
-node tests/obsidian-freeplan.test.js
-node tests/obsidian-ai-history.test.js
-node tests/test_doc_reader_ic.js
-node tests/learn_ic01_mermaid.js
-node tests/lesson00_config_rules.js
-node -e "require('./engine/obsidian-vault-store').selfTest()"
-node -e "require('./engine/obsidian-canvas-codec').selfTest()"
+node tests/run_all.js
 ```
 
 ---
@@ -177,7 +164,6 @@ Greepless/
 ├── engine/                      # Parser, Vault-Store, Canvas-Codec, KI & Vision
 ├── ui/                          # Dark-Theme, Grid-Hub, Freeplan, Suche/CRUD, Splash, i18n
 ├── skills/                      # Bearbeitbare KI-Skill-Prompts (.md)
-├── infra/queue/                 # Event-Bus, ACL-Guard, Policy & Validator
 ├── saves/                       # Startzustand (lokale Caches in .gitignore)
 └── tests/                       # Deterministische Unit- & E2E-Tests
 ```

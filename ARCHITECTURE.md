@@ -9,7 +9,7 @@ This document describes the high-level architecture, core invariants, security b
 Greepless is a **zero-dependency, local-first visual architecture studio** built on plain Node.js (`http`, `fs`, `path`, `crypto`, `dns`, `child_process`) and vanilla browser JS/CSS. It solves two recurring engineering problems:
 
 1. **Diagram Drift:** Hand-drawn architecture diagrams go stale as soon as code moves. Greepless scans real project files (`require`, `import`, `export ... from`, `<script>`, `#include`, `/api/` routes), merges them non-destructively with your canvas layout, and surfaces live **code-to-diagram drift**.
-2. **AI Context & Stability:** When collaborating with AI coding agents, stable modules often break unintentionally. Greepless lets you mark working components with the **Working System Shield (`done`)**, prioritize area tasks (`P0–P3`), and compile a single deterministic `compiled_blueprint.md` task pack — alongside lossless two-way **Obsidian `.canvas` (JSON Canvas 1.0)** editing.
+2. **AI Context & Stability:** When collaborating with AI coding agents, stable modules often break unintentionally. Greepless lets you mark working components as **Protected Context (`status: "done"`)**, prioritize area tasks (`P0–P3`), and compile a single deterministic `compiled_blueprint.md` task pack with explicit `DO NOT MODIFY` guardrails — alongside lossless two-way **Obsidian `.canvas` (JSON Canvas 1.0)** editing.
 
 ```mermaid
 flowchart LR
@@ -56,7 +56,7 @@ flowchart LR
 | `ui/grid-hub.js` | 12-module Grid Hub, 4-panel collapsible dockbar (`U/L/R/B/F`), and draggable/resizable floating windows. |
 | `ui/unified-map-search-crud.js` | Dual-mode (`All Maps` / `Active Map`) search & inline CRUD with status filters (`Working/Partial/Broken/Planned`). |
 | `ui/static-demo-shim.js` | Activates only on `*.github.io` or `?demo=1` to provide a read-only interactive preview with zero backend. |
-| `ui/i18n.js` | Chrome-only Latin-script UI localization (`EN/TR/ES/DE/FR/PT/IT`); codebase stays 100% Native US English. |
+| `ui/i18n.js` | Chrome-only Latin-script UI localization (`EN/TR/ES/DE/FR/PT/IT`); codebase stays in English. |
 | `tests/run_all.js` | Single-command deterministic runner executing syntax checks, 12 unit/E2E suites, and 2 engine self-tests. |
 
 ---
@@ -64,7 +64,7 @@ flowchart LR
 ## 3. Core Invariants
 
 1. **Zero External Runtime Dependencies:** Everything runs on Node.js 18+ built-ins and standard browser APIs. No `node_modules`, no bundler, no transpiler.
-2. **Non-Destructive Code Sync:** Running `Scan Codebase` must never wipe a user's manual `(x, y)` coordinates, `Working System Shield` (`status: "done"`), custom non-file architecture nodes, or `P0–P3` regions.
+2. **Non-Destructive Code Sync:** Running `Scan Codebase` must never wipe a user's manual `(x, y)` coordinates, protected (`status: "done"`) guardrails, custom non-file architecture nodes, or `P0–P3` regions.
 3. **Lossless Obsidian Round-Trip:** Reading and saving any `.canvas` file must preserve unknown Obsidian fields (`color`, `subpath`, `fromEnd`, `toEnd`) and reject stale writes (`409 Conflict`) before creating temporary files.
 4. **Localhost-First Security Boundary:**
    - Binds strictly to `127.0.0.1` unless `--lan` or `--host` is explicitly passed.
@@ -78,7 +78,7 @@ flowchart LR
 
 ### ADR-01: Zero-Dependency Node HTTP Server vs. Framework (Express / Vite)
 - **Decision:** Use Node's built-in `http` module and static browser assets.
-- **Why:** Greepless is designed to drop into any repository as a single folder and start in `<100ms` with zero supply-chain risk or install step.
+- **Why:** Greepless is designed to run from a standalone folder against any target repository via `--root` and start in `<100ms` with zero supply-chain risk or install step.
 - **Trade-off:** Manual routing and static MIME handling in `server.js` (~650 LOC), mitigated by deterministic security & HTTP integration tests.
 
 ### ADR-02: State-Machine Regex Scanner vs. Full AST / LSP

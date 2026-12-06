@@ -1,5 +1,5 @@
-// Lesson 00 — config.js Deterministic Integrity Validator (4 Strict Rules)
-// Run: node BlueprintUMLDiagram/tests/ders00_config_kurallari.js
+// Deterministic schema integrity validator for config.js
+// Run: node tests/test_config_schema.js
 "use strict";
 
 const assert = require("assert");

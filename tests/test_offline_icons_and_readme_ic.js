@@ -26,17 +26,20 @@ function run() {
   assert.ok(/saveDir|visionCachePath/.test(obsApi) && !/const visionCachePath = path\.join\(__dirname/.test(obsApi),
     "engine/obsidian-api.js must derive visionCachePath from injected saveDir/studioRoot rather than hardcoded __dirname");
 
-  // 3. README.md splash description in Core Modules must match opt-in 0ms startup behavior
+  // 3. README.md must include standalone git clone Quick Start, single-command test runner, and compiled output example
   const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
-  const splashLine = readme.split(/\r?\n/).find((l) => /Gr.*splash/i.test(l) && /Core Modules|logo/i.test(l));
-  assert.ok(splashLine && /opt-in|disabled by default|0ms/i.test(splashLine),
-    "README.md Core Modules splash bullet must state that the Gr splash is opt-in / disabled by default (0ms startup)");
+  assert.ok(/git clone https:\/\/github\.com\/wekterian1\/Greepless\.git/.test(readme),
+    "README.md Quick Start must show standalone git clone workflow");
+  assert.ok(/node tests\/run_all\.js/.test(readme),
+    "README.md must document the single-command test runner (node tests/run_all.js)");
+  assert.ok(/<details>[\s\S]*compiled_blueprint\.md[\s\S]*<\/details>/.test(readme),
+    "README.md must include a concrete compiled_blueprint.md example inside a <details> block");
 
   console.log("IC100_OFFLINE_ICONS_AND_HYGIENE_PASS", {
     requiredIconsChecked: requiredIcons.length,
     dynamicObserverVerified: true,
     visionCacheInjectionVerified: true,
-    readmeSplashAligned: true
+    readmeDxAligned: true
   });
 }
 

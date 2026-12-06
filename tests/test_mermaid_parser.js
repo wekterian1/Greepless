@@ -1,5 +1,5 @@
-// IC-01 Interactive Mastery Test: config.js + engine/mermaid_parser.js
-// Run: node BlueprintUMLDiagram/tests/learn_ic01_mermaid.js
+// Deterministic unit tests for config.js + engine/mermaid_parser.js
+// Run: node tests/test_mermaid_parser.js
 "use strict";
 
 const assert = require("assert");

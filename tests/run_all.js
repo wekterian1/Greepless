@@ -19,8 +19,8 @@ const SUITES = [
   "tests/obsidian-freeplan.test.js",
   "tests/obsidian-ai-history.test.js",
   "tests/test_doc_reader_ic.js",
-  "tests/learn_ic01_mermaid.js",
-  "tests/lesson00_config_rules.js"
+  "tests/test_mermaid_parser.js",
+  "tests/test_config_schema.js"
 ];
 
 function collectJsFiles(dir, acc) {
