@@ -6,9 +6,13 @@
 
 <p align="center"><em>Pare de procurar às cegas. Veja a arquitetura.</em></p>
 
+<p align="center">
+  <a href="https://wekterian1.github.io/Greepless/"><strong>▶ Testar Prévia Interativa (GitHub Pages · Somente Leitura)</strong></a>
+</p>
+
 > **Idiomas (Alfabeto Latino):** [English (US)](../README.md) | [Türkçe](README.tr.md) | [Español](README.es.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | **Português** | [Italiano](README.it.md)
 
-**Greepless (`BlueprintUMLDiagram`)** é um estúdio visual de arquitetura autônomo que vive dentro da pasta do seu projeto. Ele permite vincular a árvore real de arquivos a nós visuais, importar/exportar diagramas Mermaid e editar planos `.canvas` do Obsidian — sem pacotes `npm` e sem etapa de build.
+**Greepless (`BlueprintUMLDiagram`)** é um estúdio visual de arquitetura autônomo que vive dentro da pasta do seu projeto. Clique em **Scan Codebase** ou **Open Project** para extrair imports reais e rotas `/api/` direto do disco, detectar desvios (**Drift**), proteger módulos estáveis com o **Escudo do Sistema** e editar planos Mermaid/Obsidian — sem pacotes `npm` e sem etapa de build.
 
 > **Nota honesta:** Ainda sou novo na criação de ferramentas open-source e estou aprendendo no processo. Este é um projeto em estágio inicial, então pode haver arestas, bugs ou recursos faltando.
 
@@ -36,7 +40,7 @@ Quando um projeto cresce, fica difícil lembrar qual arquivo conversa com qual s
 - Alterne entre o **Hub Grade** (visão geral com 12 cartões) e a **Tela Principal**.
 - Recolha qualquer lado do espaço de trabalho com a barra de 4 painéis (`Topo [U]`, `Esquerda [L]`, `Direita [R]`, `Inferior [B]`) ou ative o **Modo Zen (`[F]`)**.
 - Dê clique duplo em qualquer cartão ou pressione `[O]` para abrir em uma **janela flutuante** redimensionável.
-- Inclui animação leve `Gr` na abertura e na troca de telas (`Esc` para pular, clique no logo superior esquerdo para repetir).
+- Inclui animação opcional `Gr` na abertura e transições de tela (desativada por padrão para abertura em `0ms`; clique no logo superior esquerdo ou use `?splash=1` para reproduzir).
 
 ### 2. Tela Principal e Mermaid Bidirecional
 - Arraste nós, conecte fios, dê zoom no cursor e use o botão direito para ações rápidas.
@@ -77,7 +81,8 @@ Quando um projeto cresce, fica difícil lembrar qual arquivo conversa com qual s
 
 Para deixar totalmente claro o que o Greepless faz (e não faz) hoje:
 
-- **Sem análise automática AST de código para UML:** Ele lê a árvore real de pastas para você vincular arquivos manualmente a nós, importar Mermaid ou editar `.canvas` do Obsidian; ainda não gera UML automaticamente do código-fonte.
+- **Análise estática leve (não é um compilador/LSP completo):** **Scan Codebase** (`GET /api/scan-codebase`) e **Open Project** analisam arquivos reais JS/TS (`require`/`import`/`export ... from`), HTML `<script>`, Python `import`, C/C++ `#include`, Kotlin/Java `import` e rotas `/api/`, apontam desvios (`POST /api/drift`) e mantêm o Escudo do Sistema. Go/Rust, imports dinâmicos e aliases `@/` ainda não são suportados.
+- **Início sem atrito (`0ms`):** O splash animado `Gr` vem desativado por padrão (clique no logo ou use `?splash=1`).
 - **A prévia no GitHub Pages é somente leitura:** Serve para experimentar a interface no navegador. Salvar arquivos ou usar Ollama local requer rodar `node server.js` localmente.
 - **Projeto em início de jornada:** Desenvolvido principalmente no Windows + Node.js 18+; macOS e Linux ainda precisam de mais testes.
 
@@ -144,7 +149,13 @@ Atalhos de uma tecla pausam automaticamente enquanto você digita em campos de t
 ## Executar Testes
 
 ```bash
+node BlueprintUMLDiagram/tests/test_security_hardening_ic.js
+node BlueprintUMLDiagram/tests/test_offline_icons_and_readme_ic.js
+node BlueprintUMLDiagram/tests/test_code_graph_scanner_ic.js
+node BlueprintUMLDiagram/tests/test_demo_shim_and_crud_ic.js
 node BlueprintUMLDiagram/tests/test_standalone_studio.js
+node BlueprintUMLDiagram/tests/test_order_pipeline_ic.js
+node BlueprintUMLDiagram/tests/test_event_bus_ic.js
 node BlueprintUMLDiagram/tests/obsidian-freeplan.test.js
 node BlueprintUMLDiagram/tests/obsidian-ai-history.test.js
 node BlueprintUMLDiagram/tests/test_doc_reader_ic.js

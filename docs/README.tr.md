@@ -6,6 +6,10 @@
 
 <p align="center"><em>Kod içinde kaybolma. Mimariyi tek ekranda gör.</em></p>
 
+<p align="center">
+  <a href="https://wekterian1.github.io/Greepless/"><strong>▶ Etkileşimli Arayüz Önizlemesini Dene (GitHub Pages · Salt Okunur)</strong></a>
+</p>
+
 > **Diller (Latin Alfabesi):** [English (US)](../README.md) | **Türkçe** | [Español](README.es.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Português](README.pt.md) | [Italiano](README.it.md)
 
 **Greepless (`BlueprintUMLDiagram`)**, doğrudan projenizin klasörüne bırakıp çalıştırabileceğiniz bağımsız bir görsel mimari stüdyosudur. **Scan Codebase** ile diskteki gerçek `import`/`require`/`<script>` ve `/api/` bağlantılarını tarar, kod-diyagram sapmasını (**Drift**) tespit eder, çalışan modülleri **Sistem Kalkanı** ile korur ve Mermaid/Obsidian planlarını yönetir — `npm install` veya derleme (build) adımı gerektirmez.
@@ -36,7 +40,7 @@ Bir proje büyüdükçe hangi dosyanın hangi servise bağlı olduğunu, nelerin
 - Tüm araçları özetleyen **Grid Hub** ile **Ana Kanvas** arasında tek tıkla geçiş yapın.
 - 4 yönlü panel çubuğu (`Üst [U]`, `Sol [L]`, `Sağ [R]`, `Alt [B]`) veya **Zen Modu (`[F]`)** ile çalışma alanını sadeleştirin.
 - Herhangi bir modül kartına çift tıklayarak veya `[O]` tuşuyla sürüklenebilir, boyutlandırılabilir **yüzer pencere** açın.
-- Açılış ve görünüm geçişlerinde hafif `Gr` animasyonu çalışır (`Esc` ile anında geçilebilir, sol üstteki logoya tıklayarak tekrar oynatılabilir).
+- İsteğe bağlı `Gr` açılış animasyonu ve hızlı görünüm geçişleri içerir (`0ms` açılış için varsayılan olarak kapalıdır; sol üst logoya tıklayarak veya `?splash=1` ile oynatılabilir, `Esc` ile geçilebilir).
 
 ### 2. Ana Mimari Kanvas & Çift Yönlü Mermaid
 - Sürükle-bırak düğümler, imleç odaklı yakınlaştırma/kaydırma ve sağ tık menüsüyle hızlı düzenleme yapın.
@@ -77,7 +81,7 @@ Bir proje büyüdükçe hangi dosyanın hangi servise bağlı olduğunu, nelerin
 
 Greepless'in bugün tam olarak ne yaptığını (ve ne yapmadığını) netleştirmek gerekirse:
 
-- **Hafif statik tarama (tam derleyici/LSP değildir):** **Scan Codebase** (`GET /api/scan-codebase`) gerçek JS/TS `require`/`import`, HTML `<script>`, Python `import` ve `/api/` çağrılarını tarar, kod-diyagram sapmasını (`POST /api/drift`) raporlar ve mevcut Çalışan Sistem Kalkanı durumlarınızı korur. Dinamik runtime import'lar, path alias'ları (`@/`) veya derlenen diller (Go/Rust/Java) henüz desteklenmez.
+- **Hafif statik tarama (tam derleyici/LSP değildir):** **Scan Codebase** (`GET /api/scan-codebase`) ve **Open Project** ile gerçek JS/TS `require`/`import`/`export ... from`, HTML `<script>`, Python `import`, C/C++ `#include`, Kotlin/Java `import` ve `/api/` çağrılarını tarar, kod-diyagram sapmasını (`POST /api/drift`) raporlar ve Çalışan Sistem Kalkanı durumlarınızı korur. Go/Rust, dinamik runtime import'lar veya `@/` alias'ları henüz desteklenmez.
 - **Sıfır bekleme ile açılış:** `Gr` açılış animasyonu varsayılan olarak kapalıdır (0 ms açılış; isteğe bağlı sol üst logoya tıklayarak veya `?splash=1` ile oynatılabilir).
 - **GitHub Pages önizlemesi salt okunurdur:** Çevrimiçi demo yalnızca arayüzü tarayıcıda deneyimlemek içindir. Diske kayıt, Obsidian senkronizasyonu ve yerel Ollama kullanımı için yerelde `node server.js` çalıştırılmalıdır.
 - **Erken aşama araç:** Ağırlıklı olarak Windows + Node.js 18+ üzerinde geliştirildi; macOS ve Linux ortamlarında kapsamlı test edilmediği için ufak eksikler veya pürüzler bulunabilir.
@@ -145,7 +149,13 @@ Metin kutularında (`<input>`, `<textarea>`, `<select>`) yazı yazarken tek tuş
 ## Testleri Çalıştırma
 
 ```bash
+node BlueprintUMLDiagram/tests/test_security_hardening_ic.js
+node BlueprintUMLDiagram/tests/test_offline_icons_and_readme_ic.js
+node BlueprintUMLDiagram/tests/test_code_graph_scanner_ic.js
+node BlueprintUMLDiagram/tests/test_demo_shim_and_crud_ic.js
 node BlueprintUMLDiagram/tests/test_standalone_studio.js
+node BlueprintUMLDiagram/tests/test_order_pipeline_ic.js
+node BlueprintUMLDiagram/tests/test_event_bus_ic.js
 node BlueprintUMLDiagram/tests/obsidian-freeplan.test.js
 node BlueprintUMLDiagram/tests/obsidian-ai-history.test.js
 node BlueprintUMLDiagram/tests/test_doc_reader_ic.js
