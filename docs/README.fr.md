@@ -10,6 +10,10 @@
 
 **Greepless (`BlueprintUMLDiagram`)** est un studio visuel d’architecture autonome qui se place directement dans le dossier de votre projet. Il réunit votre code, vos diagrammes Mermaid et vos plans Obsidian `.canvas` sur une seule carte interactive — sans dépendance `npm` ni étape de build.
 
+<p align="center">
+  <img src="../assets/demo-splash-gr.svg" alt="Greepless Intro Animation" width="820" />
+</p>
+
 ---
 
 ## Pourquoi Greepless ?
@@ -39,6 +43,10 @@ Quand un projet grandit, il devient difficile de savoir quel fichier parle à qu
 - Exportez en direct **Mermaid `flowchart LR` / `TD`**, importez un diagramme existant (**Fusionner** ou **Remplacer**) et compilez le tout dans `compiled_blueprint.md`.
 - **Bouclier Système (`🟢`) :** Protège explicitement les composants fonctionnels dans le pack compilé.
 
+<p align="center">
+  <img src="../assets/demo-canvas-mermaid.svg" alt="Main Canvas and Live Mermaid Sync" width="820" />
+</p>
+
 ### 3. Obsidian Freeplan Bidirectionnel (`.canvas` & `.md`)
 - Ouvrez et éditez les fichiers **JSON Canvas 1.0** de votre coffre local en préservant tous les champs Obsidian (`color`, `subpath`, `fromEnd`, `toEnd`).
 - Sauvegardes atomiques (`tmp` + `rename`) et détection de conflits `mtime`/`sha256` (`409 Conflict`).
@@ -49,6 +57,10 @@ Quand un projet grandit, il devient difficile de savoir quel fichier parle à qu
 - **Mode Plan (Lecture seule + Vision) :** Résume localement les images du canevas via Ollama (`qwen2.5vl:7b`) et vérifie la logique sans modifier vos fichiers.
 - **Mode Génération (JSON structuré) :** Utilise un schéma JSON (`qwen2.5-coder:7b`, `qwen3:1.7b`, `qwen3:8b`, `deepseek-r1:8b`) ou `agy` CLI pour créer/relier des cartes et mettre à jour vos notes `.md`.
 - Personnalisez chaque modèle dans les fichiers Markdown du dossier `skills/`.
+
+<p align="center">
+  <img src="../assets/demo-obsidian-ai.svg" alt="Obsidian Freeplan and Local AI" width="820" />
+</p>
 
 ### 5. Recherche Globale & CRUD (`Ctrl+K` / `/`)
 - Recherchez à la fois dans le **Canevas Principal** et **Freeplan (Obsidian)** depuis un seul tiroir.

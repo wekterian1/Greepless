@@ -10,6 +10,10 @@
 
 **Greepless (`BlueprintUMLDiagram`)** ist ein eigenständiges visuelles Architektur-Studio, das direkt in deinem Projektordner läuft. Es verbindet Codebasis, Mermaid-Diagramme und Obsidian-`.canvas`-Pläne in einer interaktiven Ansicht — ohne `npm`-Pakete und ohne Build-Schritt.
 
+<p align="center">
+  <img src="../assets/demo-splash-gr.svg" alt="Greepless Intro Animation" width="820" />
+</p>
+
 ---
 
 ## Warum Greepless?
@@ -39,6 +43,10 @@ Wenn ein Projekt wächst, verliert man schnell den Überblick, welche Datei mit 
 - Exportiere **Mermaid `flowchart LR` / `TD`** live, importiere bestehenden Mermaid-Code (**Zusammenführen** oder **Ersetzen**) und erstelle `compiled_blueprint.md`.
 - **System-Schutzschild (`🟢`):** Schützt laufende Komponenten ausdrücklich im kompilierten Aufgabenpaket.
 
+<p align="center">
+  <img src="../assets/demo-canvas-mermaid.svg" alt="Main Canvas and Live Mermaid Sync" width="820" />
+</p>
+
 ### 3. Bidirektionales Obsidian Freeplan (`.canvas` & `.md`)
 - Öffne und bearbeite **JSON Canvas 1.0**-Dateien aus deinem lokalen Vault inklusive aller Obsidian-Felder (`color`, `subpath`, `fromEnd`, `toEnd`).
 - Atomares Speichern (`tmp` + `rename`) und `mtime`/`sha256`-Konflikterkennung (`409 Conflict`).
@@ -49,6 +57,10 @@ Wenn ein Projekt wächst, verliert man schnell den Überblick, welche Datei mit 
 - **Plan-Modus (Nur Lesen + Vision):** Fasst Canvas-Bilder lokal mit Ollama (`qwen2.5vl:7b`) zusammen und prüft die Logik ohne Dateiänderungen.
 - **Build-Modus (Strukturiertes JSON):** Erstellt/verbindet Karten und aktualisiert `.md`-Notizen über JSON-Schema (`qwen2.5-coder:7b`, `qwen3:1.7b`, `qwen3:8b`, `deepseek-r1:8b`) oder `agy` CLI.
 - Passe jedes Modell über die Markdown-Skill-Dateien unter `skills/` an.
+
+<p align="center">
+  <img src="../assets/demo-obsidian-ai.svg" alt="Obsidian Freeplan and Local AI" width="820" />
+</p>
 
 ### 5. Globale Suche & CRUD (`Ctrl+K` / `/`)
 - Durchsuche **Haupt-Canvas** und **Freeplan (Obsidian)** in einem gemeinsamen Panel.

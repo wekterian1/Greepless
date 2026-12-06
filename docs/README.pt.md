@@ -10,6 +10,10 @@
 
 **Greepless (`BlueprintUMLDiagram`)** é um estúdio visual de arquitetura autônomo que vive dentro da pasta do seu projeto. Ele reúne seu código, diagramas Mermaid e planos `.canvas` do Obsidian em um único mapa interativo — sem pacotes `npm` e sem etapa de build.
 
+<p align="center">
+  <img src="../assets/demo-splash-gr.svg" alt="Greepless Intro Animation" width="820" />
+</p>
+
 ---
 
 ## Por que Greepless?
@@ -39,6 +43,10 @@ Quando um projeto cresce, fica difícil lembrar qual arquivo conversa com qual s
 - Exporte **Mermaid `flowchart LR` / `TD`** ao vivo, importe diagramas existentes (**Mesclar** ou **Substituir**) e compile tudo em `compiled_blueprint.md`.
 - **Escudo do Sistema (`🟢`):** Marca componentes estáveis como protegidos no pacote compilado.
 
+<p align="center">
+  <img src="../assets/demo-canvas-mermaid.svg" alt="Main Canvas and Live Mermaid Sync" width="820" />
+</p>
+
 ### 3. Obsidian Freeplan Bidirecional (`.canvas` e `.md`)
 - Abra e edite arquivos **JSON Canvas 1.0** do seu cofre local preservando todos os campos do Obsidian (`color`, `subpath`, `fromEnd`, `toEnd`).
 - Salvamento atômico (`tmp` + `rename`) e detecção de conflitos `mtime`/`sha256` (`409 Conflict`).
@@ -49,6 +57,10 @@ Quando um projeto cresce, fica difícil lembrar qual arquivo conversa com qual s
 - **Modo Planejar (Somente leitura + Visão):** Resume imagens da tela localmente com Ollama (`qwen2.5vl:7b`) e revisa a arquitetura sem alterar arquivos.
 - **Modo Construir (JSON estruturado):** Usa saída JSON Schema (`qwen2.5-coder:7b`, `qwen3:1.7b`, `qwen3:8b`, `deepseek-r1:8b`) ou `agy` CLI para criar/conectar cartões e atualizar notas `.md`.
 - Personalize cada modelo editando os arquivos Markdown em `skills/`.
+
+<p align="center">
+  <img src="../assets/demo-obsidian-ai.svg" alt="Obsidian Freeplan and Local AI" width="820" />
+</p>
 
 ### 5. Busca Global e CRUD (`Ctrl+K` / `/`)
 - Pesquise na **Tela Principal** e no **Freeplan (Obsidian)** em um único painel.

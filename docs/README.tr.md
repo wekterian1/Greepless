@@ -10,6 +10,10 @@
 
 **Greepless (`BlueprintUMLDiagram`)**, doğrudan projenizin klasörüne bırakıp çalıştırabileceğiniz bağımsız bir görsel mimari stüdyosudur. Kod tabanınızı, Mermaid diyagramlarınızı ve Obsidian `.canvas` planlarınızı tek bir etkileşimli haritada birleştirir — `npm install` veya derleme (build) adımı gerektirmez.
 
+<p align="center">
+  <img src="../assets/demo-splash-gr.svg" alt="Greepless Intro Animation" width="820" />
+</p>
+
 ---
 
 ## Neden Greepless?
@@ -39,6 +43,10 @@ Bir proje büyüdükçe hangi dosyanın hangi servise bağlı olduğunu, nelerin
 - Canlı **Mermaid `flowchart LR` / `TD`** kodu üretin, mevcut Mermaid diyagramlarını içe aktarın (**Birleştir** veya **Değiştir**) ve tek tıkla `compiled_blueprint.md` görev paketi derleyin.
 - **Çalışan Sistem Kalkanı (`🟢`):** Çalışan bileşenleri koruma altına alarak derlenen görev paketinde bu alanlara dokunulmaması kuralını otomatik ekleyin.
 
+<p align="center">
+  <img src="../assets/demo-canvas-mermaid.svg" alt="Main Canvas and Live Mermaid Sync" width="820" />
+</p>
+
 ### 3. Çift Yönlü Obsidian Freeplan (`.canvas` & `.md`)
 - Yerel Obsidian kasanızdaki **JSON Canvas 1.0** dosyalarını tüm özel alanları (`color`, `subpath`, `fromEnd`, `toEnd`) koruyarak açın ve düzenleyin.
 - Atomik kayıt (`tmp` + `rename`) ve `mtime`/`sha256` çakışma kontrolü (`409 Conflict`) ile veri kaybını önleyin.
@@ -49,6 +57,10 @@ Bir proje büyüdükçe hangi dosyanın hangi servise bağlı olduğunu, nelerin
 - **Plan Modu (Salt Okunur + Görsel Analiz):** Kanvastaki görselleri yerel Ollama (`qwen2.5vl:7b`) ile özetler ve dosyalara dokunmadan mantık/mimari incelemesi yapar.
 - **Üretim Modu (Yapısal JSON):** JSON Schema desteğiyle (`qwen2.5-coder:7b`, `qwen3:1.7b`, `qwen3:8b`, `deepseek-r1:8b`) veya `agy` CLI ile kart ekler, bağlar, `.md` notları yazar ve Mermaid grafiğini günceller.
 - `skills/` klasöründeki Markdown beceri dosyalarını düzenleyerek her modelin davranışını özelleştirebilirsiniz.
+
+<p align="center">
+  <img src="../assets/demo-obsidian-ai.svg" alt="Obsidian Freeplan and Local AI" width="820" />
+</p>
 
 ### 5. Birleşik Arama & CRUD (`Ctrl+K` / `/`)
 - Tek çekmeceden hem **Ana Kanvas** hem de **Freeplan (Obsidian)** üzerinde anında arama yapın.

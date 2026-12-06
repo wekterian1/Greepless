@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 300" width="840" height="300" role="img" aria-label="Obsidian Freeplan Canvas Sync with Local AI and Rollback History">
+  <title>Obsidian Freeplan &amp; Local AI Studio</title>
+  <defs>
+    <pattern id="fpGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#8D90A0" fill-opacity="0.16"/>
+    </pattern>
+  </defs>
+
+  <style>
+    .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    .new-card {
+      animation: spawnCard 5s ease-in-out infinite;
+    }
+    @keyframes spawnCard {
+      0%, 28% { opacity: 0; transform: translateY(10px) scale(0.95); }
+      40%, 86%{ opacity: 1; transform: translateY(0px) scale(1); }
+      95%,100%{ opacity: 0; transform: translateY(6px) scale(0.97); }
+    }
+
+    .new-edge {
+      stroke-dasharray: 120;
+      stroke-dashoffset: 120;
+      animation: drawEdge 5s ease-out infinite;
+    }
+    @keyframes drawEdge {
+      0%, 34% { stroke-dashoffset: 120; opacity: 0; }
+      38%     { opacity: 1; }
+      52%, 86%{ stroke-dashoffset: 0; opacity: 1; }
+      95%,100%{ stroke-dashoffset: 120; opacity: 0; }
+    }
+
+    .sync-dot {
+      animation: blinkSync 1.8s ease-in-out infinite;
+    }
+    @keyframes blinkSync {
+      0%, 100% { opacity: 0.4; }
+      50%      { opacity: 1; }
+    }
+
+    .ai-pill-build {
+      animation: buildActive 5s ease infinite;
+    }
+    @keyframes buildActive {
+      0%, 22% { fill: #1D1F27; stroke: #434655; }
+      28%, 84%{ fill: #064E3B; stroke: #10B981; }
+      92%,100%{ fill: #1D1F27; stroke: #434655; }
+    }
+  </style>
+
+  <!-- Outer Frame -->
+  <rect width="840" height="300" rx="16" fill="#11131B"/>
+  <rect width="840" height="300" rx="16" fill="url(#fpGrid)"/>
+  <rect x="1" y="1" width="838" height="298" rx="15" fill="none" stroke="#434655" stroke-width="1.5"/>
+
+  <!-- Top Bar -->
+  <rect x="1" y="1" width="838" height="38" rx="15" fill="#191B23"/>
+  <rect x="1" y="24" width="838" height="15" fill="#191B23"/>
+  <line x1="1" y1="39" x2="839" y2="39" stroke="#282A32"/>
+  <text x="20" y="24" fill="#E1E2ED" font-size="12" font-weight="700" class="sans">Obsidian Freeplan (.canvas &amp; .md)</text>
+  <g transform="translate(262, 10)">
+    <rect width="198" height="20" rx="10" fill="#052E16" stroke="#10B981" stroke-width="1"/>
+    <circle cx="14" cy="10" r="3.5" fill="#10B981" class="sync-dot"/>
+    <text x="24" y="14" fill="#34D399" font-size="10" class="mono">vault/plan.canvas · SYNCED</text>
+  </g>
+  <rect x="698" y="10" width="124" height="20" rx="6" fill="#282A32" stroke="#434655"/>
+  <text x="760" y="24" text-anchor="middle" fill="#C3C6D7" font-size="10" class="mono">↺ Undo / Rollback</text>
+
+  <!-- LEFT: Obsidian JSON Canvas 1.0 Board -->
+  <rect x="20" y="54" width="498" height="230" rx="10" fill="#151822" stroke="#282A32"/>
+
+  <!-- Existing Canvas Card 1 -->
+  <g transform="translate(40, 76)">
+    <rect width="180" height="78" rx="8" fill="#1D1F27" stroke="#2563EB" stroke-width="1.5"/>
+    <text x="12" y="22" fill="#B4C5FF" font-size="11" font-weight="700" class="mono"># architecture.md</text>
+    <text x="12" y="42" fill="#E1E2ED" font-size="11.5" class="sans">Core gameplay &amp; API flow</text>
+    <text x="12" y="60" fill="#8D90A0" font-size="10" class="mono">JSON Canvas 1.0 · color: 5</text>
+  </g>
+
+  <!-- Existing Canvas Card 2 (Image + Vision) -->
+  <g transform="translate(40, 178)">
+    <rect width="180" height="82" rx="8" fill="#1D1F27" stroke="#F59E0B" stroke-width="1.4"/>
+    <text x="12" y="22" fill="#FCD34D" font-size="11" font-weight="700" class="mono">diagram-sketch.png</text>
+    <text x="12" y="42" fill="#E1E2ED" font-size="11" class="sans">Auto-read by qwen2.5vl:7b</text>
+    <rect x="12" y="54" width="122" height="18" rx="4" fill="#451A03"/>
+    <text x="18" y="66" fill="#FDE68A" font-size="9.5" class="mono">Vision Cache Ready ✓</text>
+  </g>
+
+  <!-- Animated New Edge -->
+  <path class="new-edge" d="M 220 115 C 260 115, 260 154, 302 154" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- Animated AI-Spawned Card -->
+  <g class="new-card" transform="translate(302, 114)">
+    <rect width="194" height="92" rx="8" fill="#1D1F27" stroke="#10B981" stroke-width="1.8"/>
+    <rect x="10" y="10" width="82" height="16" rx="4" fill="#064E3B"/>
+    <text x="51" y="21" text-anchor="middle" fill="#34D399" font-size="9.5" font-weight="700" class="mono">AI GENERATED</text>
+    <text x="12" y="44" fill="#E1E2ED" font-size="12" font-weight="700" class="sans">Auth &amp; Session Guard</text>
+    <text x="12" y="62" fill="#C3C6D7" font-size="10.5" class="sans">Added via JSON Schema op</text>
+    <text x="12" y="79" fill="#8D90A0" font-size="9.5" class="mono">Snapshot #4 · 1-click Undo</text>
+  </g>
+
+  <!-- RIGHT: Local AI Chat Panel -->
+  <rect x="534" y="54" width="286" height="230" rx="10" fill="#191B23" stroke="#282A32"/>
+  <text x="548" y="76" fill="#E1E2ED" font-size="12" font-weight="700" class="sans">Local AI Assistant</text>
+
+  <!-- Plan / Build Toggle -->
+  <rect x="548" y="86" width="122" height="24" rx="6" fill="#1D1F27" stroke="#434655"/>
+  <text x="609" y="102" text-anchor="middle" fill="#8D90A0" font-size="10.5" class="mono">Plan (Read-Only)</text>
+  <rect class="ai-pill-build" x="678" y="86" width="128" height="24" rx="6" fill="#064E3B" stroke="#10B981"/>
+  <text x="742" y="102" text-anchor="middle" fill="#34D399" font-size="10.5" font-weight="700" class="mono">Build (JSON Ops)</text>
+
+  <!-- Model Badge -->
+  <rect x="548" y="120" width="258" height="24" rx="6" fill="#11131B" stroke="#282A32"/>
+  <text x="558" y="136" fill="#B4C5FF" font-size="10.5" class="mono">Ollama: qwen2.5-coder:7b · 127.0.0.1</text>
+
+  <!-- Chat Messages -->
+  <rect x="548" y="154" width="258" height="44" rx="8" fill="#282A32"/>
+  <text x="558" y="172" fill="#E1E2ED" font-size="11" class="sans">"Add an Auth &amp; Session Guard card</text>
+  <text x="558" y="188" fill="#E1E2ED" font-size="11" class="sans">linked to architecture.md"</text>
+
+  <rect x="548" y="206" width="258" height="64" rx="8" fill="#0C1F1A" stroke="#10B981" stroke-width="1"/>
+  <text x="558" y="224" fill="#34D399" font-size="10.5" font-weight="700" class="mono">✓ 2 ops applied (Atomic Save)</text>
+  <text x="558" y="241" fill="#C3C6D7" font-size="10" class="mono">+ add_node("Auth &amp; Session Guard")</text>
+  <text x="558" y="257" fill="#C3C6D7" font-size="10" class="mono">+ add_edge(architecture -&gt; auth)</text>
+</svg>

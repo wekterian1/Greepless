@@ -10,6 +10,10 @@
 
 **Greepless (`BlueprintUMLDiagram`)** is a self-contained visual architecture studio that lives right inside your project folder. It turns your codebase, Mermaid diagrams, and Obsidian `.canvas` plans into one interactive map — with zero npm packages and zero build tools.
 
+<p align="center">
+  <img src="assets/demo-splash-gr.svg" alt="Greepless Intro and View Transition Animation" width="820" />
+</p>
+
 ---
 
 ## Why Greepless?
@@ -39,6 +43,10 @@ When a project grows, it gets hard to remember which file talks to which service
 - Export live **Mermaid `flowchart LR` / `TD`** diagrams, import existing Mermaid code (**Merge** or **Replace**), and compile everything into a single `compiled_blueprint.md` task pack.
 - **Working System Shield (`🟢`):** Mark working components as shielded so compiled prompts explicitly instruct AI agents not to break them.
 
+<p align="center">
+  <img src="assets/demo-canvas-mermaid.svg" alt="Main Architecture Canvas, Working System Shield, and Live Mermaid Sync" width="820" />
+</p>
+
 ### 3. Bidirectional Obsidian Freeplan (`.canvas` & `.md`)
 - Open and edit Obsidian **JSON Canvas 1.0** files directly from your local vault while preserving custom fields (`color`, `subpath`, `fromEnd`, `toEnd`).
 - Uses atomic writes (`tmp` + `rename`) and `mtime`/`sha256` conflict detection (`409 Conflict`) to prevent accidental overwrites.
@@ -49,6 +57,10 @@ When a project grows, it gets hard to remember which file talks to which service
 - **Plan Mode (Read-Only + Vision):** Summarizes images on your canvas locally with Ollama vision (`qwen2.5vl:7b`) and runs logic/architecture reviews without modifying files.
 - **Build Mode (Structured Output):** Uses JSON Schema output (`qwen2.5-coder:7b`, `qwen3:1.7b`, `qwen3:8b`, `deepseek-r1:8b`) or `agy` CLI to add/connect cards, update `.md` notes, and refresh Mermaid graphs.
 - Customize each model's behavior by editing the plain Markdown files inside `skills/`.
+
+<p align="center">
+  <img src="assets/demo-obsidian-ai.svg" alt="Obsidian Freeplan Canvas Sync and Local AI Build Mode" width="820" />
+</p>
 
 ### 5. Unified Global Search & CRUD (`Ctrl+K` / `/`)
 - Search across both the **Main Canvas** and **Freeplan (Obsidian)** from one drawer.

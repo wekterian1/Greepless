@@ -1,67 +1,65 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 230" width="512" height="512" role="img" aria-label="Greepless Logo">
-  <title>Greepless — BlueprintUMLDiagram</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Greepless Blueprint Logo">
+  <title>Greepless Blueprint</title>
   <defs>
-    <linearGradient id="grBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#171A26"/>
-      <stop offset="100%" stop-color="#0E1018"/>
-    </linearGradient>
-    <radialGradient id="grAura" cx="50%" cy="48%" r="52%">
-      <stop offset="0%" stop-color="#2563EB" stop-opacity="0.22"/>
-      <stop offset="55%" stop-color="#10B981" stop-opacity="0.08"/>
-      <stop offset="100%" stop-color="#11131B" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="grBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#B4C5FF"/>
-      <stop offset="55%" stop-color="#2563EB"/>
-      <stop offset="100%" stop-color="#004AC6"/>
-    </linearGradient>
-    <linearGradient id="grGreenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#34D399"/>
-      <stop offset="100%" stop-color="#10B981"/>
+    <linearGradient id="gbBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#141925"/>
+      <stop offset="100%" stop-color="#0E121B"/>
     </linearGradient>
   </defs>
 
-  <!-- Rounded dark app badge -->
-  <rect width="230" height="230" rx="48" fill="url(#grBg)"/>
-  <rect width="230" height="230" rx="48" fill="url(#grAura)"/>
-  <rect x="2" y="2" width="226" height="226" rx="46" fill="none" stroke="#434655" stroke-opacity="0.55" stroke-width="2"/>
+  <!-- Rounded dark app badge background -->
+  <rect width="512" height="512" rx="96" fill="url(#gbBg)"/>
 
-  <!-- Centered Gr Monogram (shifted +30 on Y from 230x170 viewBox) -->
-  <g transform="translate(0, 30)">
-    <!-- Smooth geometric G -->
-    <path
-      d="M 122 51 A 47 47 0 1 0 126 119 L 126 86 L 94 86"
-      fill="none"
-      stroke="url(#grBlueGrad)"
-      stroke-width="19"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    />
+  <!-- GB Circuit-Flow Monogram -->
+  <g fill="none" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Outer left G track (Blue) -->
+    <path d="M 128 245 A 102 102 0 0 1 230 154 L 241 154" stroke="#228BE6"/>
+    <path d="M 128 267 A 102 102 0 0 0 230 358 L 236 358" stroke="#228BE6"/>
+    <path d="M 252 165 L 252 204" stroke="#228BE6"/>
+    <path d="M 139 256 L 154 256" stroke="#228BE6"/>
 
-    <!-- Blueprint node chain accents embedded along G -->
-    <g fill="#191B23" stroke="#B4C5FF" stroke-opacity="0.55" stroke-width="1.5">
-      <circle cx="122" cy="51" r="4.6"/>
-      <circle cx="96" cy="39" r="4.4"/>
-      <circle cx="67" cy="43" r="4.4"/>
-      <circle cx="45" cy="63" r="4.4"/>
-      <circle cx="38" cy="91" r="4.4"/>
-      <circle cx="48" cy="118" r="4.4"/>
-      <circle cx="72" cy="133" r="4.4"/>
-      <circle cx="102" cy="133" r="4.4"/>
-      <circle cx="126" cy="119" r="4.8" fill="#38BDF8" stroke="#B4C5FF"/>
-      <circle cx="126" cy="98" r="5.2" fill="#B4C5FF" stroke="#38BDF8"/>
-      <circle cx="116" cy="86" r="5.6" fill="#EEEFFF" stroke="#B4C5FF"/>
-      <circle cx="94" cy="86" r="4.8" fill="#38BDF8" stroke="#B4C5FF"/>
-    </g>
+    <!-- Middle left G track (Blue with top & bottom right-arrows) -->
+    <path d="M 232 172 A 84 84 0 1 0 232 340" stroke="#228BE6"/>
+    <polygon points="244,172 227,162 227,182" fill="#228BE6" stroke="none"/>
+    <polygon points="244,340 227,330 227,350" fill="#228BE6" stroke="none"/>
 
-    <!-- Emerald green r -->
-    <path
-      d="M 154 132 L 154 80 C 154 68 166 64 180 67"
-      fill="none"
-      stroke="url(#grGreenGrad)"
-      stroke-width="17.5"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    />
+    <!-- Inner left G track (Blue) -->
+    <path d="M 236 190 L 222 190 A 66 66 0 1 0 222 322 L 236 322 L 236 300" stroke="#228BE6"/>
+    <path d="M 236 190 L 236 204" stroke="#228BE6"/>
+
+    <!-- Center-left G crossbar arrow (Blue + inner Green L-trace) -->
+    <path d="M 280 288 L 280 238 L 224 238 L 224 224 L 194 256 L 224 288 L 224 274 L 252 274 L 252 288" stroke="#228BE6"/>
+    <path d="M 218 256 L 266 256 L 266 288" stroke="#1AC977"/>
+
+    <!-- Inner Green U-flow with dual right arrows into B -->
+    <path d="M 326 214 L 218 214 A 42 42 0 1 0 218 298 L 326 298" stroke="#1AC977"/>
+    <polygon points="340,214 321,203 321,225" fill="#1AC977" stroke="none"/>
+    <polygon points="340,298 321,287 321,309" fill="#1AC977" stroke="none"/>
+
+    <!-- Bottom Green node stem & outer right B contour (Green) -->
+    <path d="M 252 343 L 252 308" stroke="#1AC977"/>
+    <path d="M 274 154 L 318 154 A 56 50 0 0 1 372 204" stroke="#1AC977"/>
+    <path d="M 372 224 A 52 44 0 0 1 354 256 A 56 48 0 0 1 380 287" stroke="#1AC977"/>
+    <path d="M 380 309 A 56 50 0 0 1 322 358 L 263 358" stroke="#1AC977"/>
+
+    <!-- Upper B inner Blue tracks -->
+    <path d="M 280 204 L 280 190 L 318 190 A 30 24 0 0 1 348 214 A 30 24 0 0 1 318 238 L 296 238" stroke="#228BE6"/>
+    <path d="M 318 154 L 318 172 A 44 38 0 0 1 362 204" stroke="#228BE6"/>
+    <path d="M 362 224 A 42 36 0 0 1 320 256 L 302 256" stroke="#228BE6"/>
+    <polygon points="290,256 307,246 307,266" fill="#228BE6" stroke="none"/>
+
+    <!-- Lower B inner Blue tracks -->
+    <path d="M 296 274 L 322 274 A 30 24 0 0 1 352 298 A 30 24 0 0 1 322 322 L 280 322 L 280 308" stroke="#228BE6"/>
+    <path d="M 320 256 A 46 42 0 0 1 368 298 A 46 42 0 0 1 322 340 L 308 340" stroke="#228BE6"/>
+    <path d="M 354 298 L 370 298" stroke="#228BE6"/>
+    <path d="M 266 308 L 266 340 L 288 340" stroke="#228BE6"/>
+    <polygon points="296,340 313,330 313,350" fill="#228BE6" stroke="none"/>
+
+    <!-- Circuit node rings -->
+    <circle cx="128" cy="256" r="10.5" fill="#121722" stroke="#228BE6" stroke-width="8"/>
+    <circle cx="252" cy="154" r="10.5" fill="#121722" stroke="#228BE6" stroke-width="8"/>
+    <circle cx="252" cy="358" r="10.5" fill="#121722" stroke="#1AC977" stroke-width="8"/>
+    <circle cx="372" cy="214" r="10.5" fill="#121722" stroke="#228BE6" stroke-width="8"/>
+    <circle cx="380" cy="298" r="10.5" fill="#121722" stroke="#1AC977" stroke-width="8"/>
   </g>
 </svg>

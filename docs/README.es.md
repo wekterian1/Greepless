@@ -10,6 +10,10 @@
 
 **Greepless (`BlueprintUMLDiagram`)** es un estudio visual de arquitectura autocontenido que vive dentro de la carpeta de tu proyecto. Une tu código, diagramas Mermaid y planes `.canvas` de Obsidian en un solo mapa interactivo — sin paquetes `npm` ni pasos de compilación.
 
+<p align="center">
+  <img src="../assets/demo-splash-gr.svg" alt="Greepless Intro Animation" width="820" />
+</p>
+
 ---
 
 ## ¿Por qué Greepless?
@@ -39,6 +43,10 @@ Cuando un proyecto crece, cuesta recordar qué archivo conecta con qué servicio
 - Exporta **Mermaid `flowchart LR` / `TD`** en tiempo real, importa diagramas existentes (**Combinar** o **Reemplazar**) y compila todo en `compiled_blueprint.md`.
 - **Escudo del Sistema (`🟢`):** Marca componentes estables como protegidos dentro del paquete compilado.
 
+<p align="center">
+  <img src="../assets/demo-canvas-mermaid.svg" alt="Main Canvas and Live Mermaid Sync" width="820" />
+</p>
+
 ### 3. Obsidian Freeplan Bidireccional (`.canvas` y `.md`)
 - Abre y edita archivos **JSON Canvas 1.0** desde tu bóveda local conservando todos los campos propios de Obsidian (`color`, `subpath`, `fromEnd`, `toEnd`).
 - Guardado atómico (`tmp` + `rename`) y detección de conflictos `mtime`/`sha256` (`409 Conflict`).
@@ -49,6 +57,10 @@ Cuando un proyecto crece, cuesta recordar qué archivo conecta con qué servicio
 - **Modo Plan (Solo lectura + Visión):** Resume imágenes del lienzo localmente con Ollama (`qwen2.5vl:7b`) y audita la arquitectura sin tocar archivos.
 - **Modo Construcción (JSON estructurado):** Usa salida JSON Schema (`qwen2.5-coder:7b`, `qwen3:1.7b`, `qwen3:8b`, `deepseek-r1:8b`) o `agy` CLI para crear tarjetas, conectar nodos y editar notas `.md`.
 - Personaliza cada modelo editando los archivos Markdown en `skills/`.
+
+<p align="center">
+  <img src="../assets/demo-obsidian-ai.svg" alt="Obsidian Freeplan and Local AI" width="820" />
+</p>
 
 ### 5. Búsqueda Global y CRUD (`Ctrl+K` / `/`)
 - Busca simultáneamente en el **Lienzo Principal** y en **Freeplan (Obsidian)** desde un solo panel.

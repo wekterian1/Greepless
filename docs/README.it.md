@@ -10,6 +10,10 @@
 
 **Greepless (`BlueprintUMLDiagram`)** è uno studio visuale di architettura autonomo che vive direttamente nella cartella del tuo progetto. Unisce codice, diagrammi Mermaid e piani `.canvas` di Obsidian in un’unica mappa interattiva — senza pacchetti `npm` né passaggi di build.
 
+<p align="center">
+  <img src="../assets/demo-splash-gr.svg" alt="Greepless Intro Animation" width="820" />
+</p>
+
 ---
 
 ## Perché Greepless?
@@ -39,6 +43,10 @@ Quando un progetto cresce, diventa difficile ricordare quale file comunica con q
 - Esporta **Mermaid `flowchart LR` / `TD`** in tempo reale, importa diagrammi esistenti (**Unisci** o **Sostituisci**) e compila tutto in `compiled_blueprint.md`.
 - **Scudo di Sistema (`🟢`):** Protegge esplicitamente i componenti funzionanti nel pacchetto compilato.
 
+<p align="center">
+  <img src="../assets/demo-canvas-mermaid.svg" alt="Main Canvas and Live Mermaid Sync" width="820" />
+</p>
+
 ### 3. Obsidian Freeplan Bidirezionale (`.canvas` e `.md`)
 - Apri e modifica i file **JSON Canvas 1.0** dal tuo vault locale preservando tutti i campi Obsidian (`color`, `subpath`, `fromEnd`, `toEnd`).
 - Salvataggio atomico (`tmp` + `rename`) e rilevamento conflitti `mtime`/`sha256` (`409 Conflict`).
@@ -49,6 +57,10 @@ Quando un progetto cresce, diventa difficile ricordare quale file comunica con q
 - **Modalità Pianifica (Sola lettura + Visione):** Riassume localmente le immagini sul canvas tramite Ollama (`qwen2.5vl:7b`) ed esegue revisioni logiche senza modificare i file.
 - **Modalità Costruisci (JSON strutturato):** Usa output JSON Schema (`qwen2.5-coder:7b`, `qwen3:1.7b`, `qwen3:8b`, `deepseek-r1:8b`) o `agy` CLI per creare/collegare schede e aggiornare le note `.md`.
 - Personalizza ogni modello modificando i file Markdown in `skills/`.
+
+<p align="center">
+  <img src="../assets/demo-obsidian-ai.svg" alt="Obsidian Freeplan and Local AI" width="820" />
+</p>
 
 ### 5. Ricerca Globale e CRUD (`Ctrl+K` / `/`)
 - Cerca contemporaneamente nell’**Area Principale** e in **Freeplan (Obsidian)** da un unico pannello.
