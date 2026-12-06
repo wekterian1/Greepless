@@ -172,7 +172,7 @@ Single-key shortcuts pause automatically while you are typing in any input, text
 | `C` | Open or close the Area & Comment (`P0–P3`) panel |
 | `Arrow Keys` / `1–9` | Move selection across nodes or Grid Hub modules |
 | `Right-Click` | Open context menu (attach nodes, add comments, jump links) |
-| `Esc` | Close active panel/menu, skip splash, or clear selection |
+| `Esc` | Close active panel/menu or clear selection |
 
 ---
 
@@ -214,8 +214,6 @@ Greepless/
 ---
 
 ## Contributing — Help Wanted!
-
-Greepless is an independent open-source project and contributions are welcome.
 
 Whether you want to fix a small bug, improve the UI, test on macOS or Linux, or suggest a cleaner workflow, every contribution is welcome.
 
