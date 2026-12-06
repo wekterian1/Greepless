@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="275" height="48" viewBox="0 0 275 48" role="img" aria-label="Görsel Üret (ComfyUI)">
+  <defs>
+    <linearGradient id="btnGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7c3aed" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#c084fc" stop-opacity="0.82"/>
+    </linearGradient>
+    <filter id="glow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.4"/></filter>
+  </defs>
+  <g filter="url(#glow)">
+    <rect x="2" y="2" width="271" height="44" rx="12" fill="url(#btnGrad)" stroke="#c084fc" stroke-width="2.2"/>
+    <rect x="3" y="3" width="269" height="21" rx="10" fill="#ffffff" opacity="0.16"/>
+    <g transform="translate(16, 12)" color="#ffffff"><path d="M12 4l1.5 3.5L17 9l-3.5 1.5L12 14l-1.5-3.5L7 9l3.5-1.5L12 4zM5 17l5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+    <text x="151" y="29" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, system-ui, sans-serif" font-size="14.5" font-weight="800" letter-spacing="0.3">Görsel Üret (ComfyUI)</text>
+  </g>
+</svg>

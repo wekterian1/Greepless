@@ -1,0 +1,263 @@
+{
+  "version": "1.0",
+  "projectName": "BlueprintUMLDiagram",
+  "mermaidDirection": "LR",
+  "nodes": [
+    {
+      "id": "FREEPLAN_PLAN1",
+      "title": "🗺️ FREEPLAN: PLAN1-AMACI.CANVAS",
+      "layer": "middleware",
+      "status": "done",
+      "color": "#A855F7",
+      "x": 994,
+      "y": 197,
+      "file": "plan1-amaci.canvas",
+      "summary": "Obsidian Freeplan source plan: Story Core & Why? -> 12 Tense Transformations -> Sentence Structure & Quiz."
+    },
+    {
+      "id": "GREEPLESS_WEB_APP",
+      "title": "🌱 GREEPLESS WEB APPLICATION",
+      "layer": "ui",
+      "status": "done",
+      "color": "#22C55E",
+      "x": 1611,
+      "y": 138,
+      "file": "web-app/index.html",
+      "summary": "Zero-dependency interactive 'Why?'-driven English Story & Grammar web app generated from the plan1-amaci.canvas flow."
+    },
+    {
+      "id": "GAMEPLANI_CANVAS",
+      "title": "🎮 FREEPLAN: GAMEPLANI.CANVAS",
+      "layer": "middleware",
+      "status": "done",
+      "color": "#A855F7",
+      "x": 3,
+      "y": 227,
+      "file": "gameplani.canvas",
+      "summary": "Retro gamification blueprint: Snake, Tetris, Pac-Man, Space Invaders, Breakout, and Platformer."
+    },
+    {
+      "id": "GEMINIPROMPT_CANVAS",
+      "title": "✨ FREEPLAN: GEMINIPROMPT.CANVAS",
+      "layer": "data",
+      "status": "done",
+      "color": "#38BDF8",
+      "x": 0,
+      "y": 844,
+      "file": "geminiprompt.canvas",
+      "summary": "Gemini System Prompt -> JSON Schema -> Validator pipeline."
+    },
+    {
+      "id": "RETRO_GAMES_UI",
+      "title": "🐍 RETRO GAMES (SNAKE & INVADERS)",
+      "layer": "ui",
+      "status": "done",
+      "color": "#22C55E",
+      "x": 421,
+      "y": 166,
+      "file": "web-app/index.html",
+      "summary": "Playable SVO Snake and Space Invaders Time-Marker Reflex mini-games."
+    },
+    {
+      "id": "GEMINI_JSON_LOADER",
+      "title": "✅ GEMINI JSON VALIDATOR & LOADER",
+      "layer": "core",
+      "status": "done",
+      "color": "#F59E0B",
+      "x": 718,
+      "y": 1038,
+      "file": "web-app/index.html",
+      "summary": "Validates Gemini JSON payloads and loads them directly into the Greepless web app."
+    },
+    {
+      "id": "GAME_PLAN_IC",
+      "title": "🧩 IC: GAME_PLAN_IC.JS",
+      "layer": "core",
+      "status": "done",
+      "color": "#A855F7",
+      "x": 536,
+      "y": 510,
+      "file": "web-app/modules/game_plan_ic.js",
+      "summary": "Isolated, deterministic SVO Snake & Space Invaders game logic IC module for GAMEPLANI_CANVAS."
+    },
+    {
+      "id": "GEMINI_VALIDATOR_IC",
+      "title": "🧩 IC: GEMINI_VALIDATOR_IC.JS",
+      "layer": "core",
+      "status": "done",
+      "color": "#38BDF8",
+      "x": 406,
+      "y": 711,
+      "file": "web-app/modules/gemini_json_validator_ic.js",
+      "summary": "Isolated JSON schema validation IC module for GEMINIPROMPT_CANVAS & GEMINI_JSON_LOADER."
+    },
+    {
+      "id": "GREEPLESS_TEST_SUITE",
+      "title": "🧪 TEST: GREEPLESS_MODULES.TEST.JS",
+      "layer": "test",
+      "status": "done",
+      "color": "#22C55E",
+      "x": 1436,
+      "y": 376,
+      "file": "web-app/tests/greepless_modules.test.js",
+      "summary": "Deterministic test suite for SVO, Space Invaders, Gemini JSON Validator, and Blueprint cycle-free DAG verification."
+    },
+    {
+      "id": "GREEPLESS_UI_SMOKE_TEST",
+      "title": "🧪 SMOKE: GREEPLESS_UI_SMOKE.TEST.JS",
+      "layer": "test",
+      "status": "done",
+      "color": "#22C55E",
+      "x": 1617,
+      "y": 679,
+      "file": "web-app/tests/greepless_ui_smoke.test.js",
+      "summary": "Acceptance criteria and IC layering verification test for GREEPLESS_WEB_APP, RETRO_GAMES_UI, GEMINI_JSON_LOADER, and FREEPLAN_PLAN1."
+    },
+    {
+      "id": "MOBILE_DESKTOP_CONTROLS_IC",
+      "title": "📱💻 MIDDLEWARE: INPUT_CONTROLS_IC.JS",
+      "layer": "middleware",
+      "status": "done",
+      "color": "#38BDF8",
+      "x": 0,
+      "y": 485,
+      "file": "web-app/modules/input_controls_ic.js",
+      "summary": "Unified control middleware for mobile touch swipe/D-pad (>=44px) and desktop keyboard (Arrow/WASD, input-safe)."
+    },
+    {
+      "id": "INPUT_CONTROLS_TEST",
+      "title": "🧪 TEST: INPUT_CONTROLS_IC.TEST.JS",
+      "layer": "test",
+      "status": "done",
+      "color": "#22C55E",
+      "x": 1160,
+      "y": 259,
+      "file": "web-app/tests/input_controls_ic.test.js",
+      "summary": "Deterministic unit tests for mobile touch swipe, desktop keyboard, input guard, and responsive profiles."
+    }
+  ],
+  "edges": [
+    {
+      "from": "FREEPLAN_PLAN1",
+      "to": "GREEPLESS_WEB_APP",
+      "color": "#22C55E"
+    },
+    {
+      "from": "RETRO_GAMES_UI",
+      "to": "GREEPLESS_WEB_APP",
+      "color": "#22C55E"
+    },
+    {
+      "from": "GEMINI_JSON_LOADER",
+      "to": "GREEPLESS_WEB_APP",
+      "color": "#F59E0B"
+    },
+    {
+      "from": "GAMEPLANI_CANVAS",
+      "to": "GAME_PLAN_IC",
+      "color": "#A855F7"
+    },
+    {
+      "from": "GAME_PLAN_IC",
+      "to": "RETRO_GAMES_UI",
+      "color": "#A855F7"
+    },
+    {
+      "from": "GEMINIPROMPT_CANVAS",
+      "to": "GEMINI_VALIDATOR_IC",
+      "color": "#38BDF8"
+    },
+    {
+      "from": "GEMINI_VALIDATOR_IC",
+      "to": "GEMINI_JSON_LOADER",
+      "color": "#38BDF8"
+    },
+    {
+      "from": "GAME_PLAN_IC",
+      "to": "GREEPLESS_TEST_SUITE",
+      "color": "#22C55E"
+    },
+    {
+      "from": "GEMINI_VALIDATOR_IC",
+      "to": "GREEPLESS_TEST_SUITE",
+      "color": "#22C55E"
+    },
+    {
+      "from": "FREEPLAN_PLAN1",
+      "to": "GREEPLESS_UI_SMOKE_TEST",
+      "color": "#22C55E"
+    },
+    {
+      "from": "GREEPLESS_WEB_APP",
+      "to": "GREEPLESS_UI_SMOKE_TEST",
+      "color": "#22C55E"
+    },
+    {
+      "from": "RETRO_GAMES_UI",
+      "to": "GREEPLESS_UI_SMOKE_TEST",
+      "color": "#22C55E"
+    },
+    {
+      "from": "GEMINI_JSON_LOADER",
+      "to": "GREEPLESS_UI_SMOKE_TEST",
+      "color": "#22C55E"
+    },
+    {
+      "from": "MOBILE_DESKTOP_CONTROLS_IC",
+      "to": "RETRO_GAMES_UI",
+      "color": "#38BDF8"
+    },
+    {
+      "from": "MOBILE_DESKTOP_CONTROLS_IC",
+      "to": "GREEPLESS_WEB_APP",
+      "color": "#38BDF8"
+    },
+    {
+      "from": "MOBILE_DESKTOP_CONTROLS_IC",
+      "to": "INPUT_CONTROLS_TEST",
+      "color": "#22C55E"
+    }
+  ],
+  "regions": [
+    {
+      "id": "REG_0076",
+      "title": "Area: RETRO_GAMES_UI",
+      "priority": "P0",
+      "order": 1,
+      "included": true,
+      "mode": "additive",
+      "x": 454,
+      "y": 166,
+      "w": 140,
+      "h": 100,
+      "targetNodeIds": [
+        "RETRO_GAMES_UI"
+      ],
+      "comment": "",
+      "attachments": []
+    }
+  ],
+  "priorityLevels": [
+    {
+      "id": "P0",
+      "label": "🔥 P0 CRITICAL",
+      "color": "#EF4444"
+    },
+    {
+      "id": "P1",
+      "label": "⚡ P1 HIGH",
+      "color": "#F97316"
+    },
+    {
+      "id": "P2",
+      "label": "📌 P2 NORMAL",
+      "color": "#38BDF8"
+    },
+    {
+      "id": "P3",
+      "label": "💡 P3 IDEA",
+      "color": "#94A3B8"
+    }
+  ],
+  "updatedAt": "2026-12-06T00:22:51.457Z"
+}

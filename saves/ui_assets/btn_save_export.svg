@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="248" height="48" viewBox="0 0 248 48" role="img" aria-label="Kaydet / SVG İndir">
+  <defs>
+    <linearGradient id="btnGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4338ca" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0.82"/>
+    </linearGradient>
+    <filter id="glow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.4"/></filter>
+  </defs>
+  <g filter="url(#glow)">
+    <rect x="2" y="2" width="244" height="44" rx="12" fill="url(#btnGrad)" stroke="#818cf8" stroke-width="2.2"/>
+    <rect x="3" y="3" width="242" height="21" rx="10" fill="#ffffff" opacity="0.16"/>
+    <g transform="translate(16, 12)" color="#eef2ff"><path d="M5 4h11l3 3v13H5V4z" stroke="currentColor" stroke-width="2" fill="none"/><rect x="8" y="4" width="7" height="5" fill="currentColor" opacity="0.35"/><rect x="8" y="13" width="8" height="6" rx="1" fill="currentColor" opacity="0.45"/></g>
+    <text x="137" y="29" text-anchor="middle" fill="#eef2ff" font-family="Segoe UI, system-ui, sans-serif" font-size="14.5" font-weight="800" letter-spacing="0.3">Kaydet / SVG İndir</text>
+  </g>
+</svg>

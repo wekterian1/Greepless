@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="248" height="48" viewBox="0 0 248 48" role="img" aria-label="Çalıştır / Test Et">
+  <defs>
+    <linearGradient id="btnGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#15803d" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#4ade80" stop-opacity="0.82"/>
+    </linearGradient>
+    <filter id="glow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.4"/></filter>
+  </defs>
+  <g filter="url(#glow)">
+    <rect x="2" y="2" width="244" height="44" rx="12" fill="url(#btnGrad)" stroke="#4ade80" stroke-width="2.2"/>
+    <rect x="3" y="3" width="242" height="21" rx="10" fill="#ffffff" opacity="0.16"/>
+    <g transform="translate(16, 12)" color="#f0fdf4"><polygon points="8,5 19,12 8,19" fill="currentColor"/></g>
+    <text x="137" y="29" text-anchor="middle" fill="#f0fdf4" font-family="Segoe UI, system-ui, sans-serif" font-size="14.5" font-weight="800" letter-spacing="0.3">Çalıştır / Test Et</text>
+  </g>
+</svg>

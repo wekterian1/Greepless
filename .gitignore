@@ -1,0 +1,17 @@
+# Local runtime saves, personal screenshots, and machine-specific paths
+saves/blueprint/attachments/*
+!saves/blueprint/attachments/.gitkeep
+saves/blueprint/obsidian_config.json
+saves/blueprint/obsidian_vision_cache.json
+saves/blueprint/compiled_blueprint.md
+saves/blueprint/file_notes.json
+saves/blueprint/api_profiles.json
+*.tmp
+*.log
+
+# Node & environment secrets
+node_modules/
+.env
+.env.*
+.DS_Store
+Thumbs.db

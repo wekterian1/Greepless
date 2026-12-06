@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Greepless · BlueprintUMLDiagram — Universal UML &amp; Mermaid Flow Studio</title>
+  <link rel="icon" type="image/svg+xml" href="assets/greepless-logo.svg">
+  <link rel="stylesheet" href="ui/blueprint_studio.css?v=10">
+  <link rel="stylesheet" href="ui/obsidian-freeplan.css?v=4">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block">
+  <link rel="stylesheet" href="ui/greepless-stitch-theme.css?v=6">
+</head>
+<body>
+  <!-- Stitch Shared App Shell Header -->
+  <header id="stitchAppHeader" class="st-header">
+    <div class="st-header-left">
+      <div class="st-brand">
+        <div class="st-logo" style="background:transparent;overflow:hidden;"><img src="assets/greepless-logo.svg" alt="Greepless Blueprint Logo" width="32" height="32" style="width:100%;height:100%;display:block;"></div>
+        <div class="st-brand-text">
+          <span class="st-brand-title">BlueprintUMLDiagram</span>
+          <span class="st-brand-sub">Greepless · v2.4</span>
+        </div>
+      </div>
+      <nav class="st-nav" aria-label="Main navigation">
+        <button type="button" id="stNavHub" class="st-nav-btn active">
+          <span class="material-symbols-outlined" aria-hidden="true">grid_view</span>
+          <span>Grid Hub</span>
+        </button>
+        <button type="button" id="stNavCanvas" class="st-nav-btn">
+          <span class="material-symbols-outlined" aria-hidden="true">account_tree</span>
+          <span>Main Canvas</span>
+        </button>
+      </nav>
+    </div>
+    <div class="st-header-right">
+      <span id="stStatusBadge" class="st-badge-success" role="status">12/12 WORKING</span>
+      <button type="button" id="stCompileBtn" class="st-primary-btn">
+        <span class="material-symbols-outlined" aria-hidden="true">bolt</span>
+        <span>COMPILE: Mermaid + AI</span>
+      </button>
+    </div>
+  </header>
+
+  <header class="bp-topbar" id="bpLegacyTopbar">
+    <div class="bp-brand">
+      <h1 id="bpBrandTitle">
+        <svg class="bp-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4M17.5 10v4"/></svg>
+        <span>BlueprintUMLDiagram</span>
+      </h1>
+      <p>Portable Web Studio · Area Annotations · P0–P3 AI Priority Queue · Live Mermaid Import/Export</p>
+    </div>
+    <div class="bp-actions">
+      <button type="button" id="btnGridHub" class="bp-btn" title="12-Module Grid Hub Switcher">⊞ <span class="lbl-full">Grid Hub</span><span class="lbl-short">Hub</span></button>
+      <select id="selTemplate" class="bp-select-top" title="Load Starter UML Template" aria-label="Select Template">
+        <option value="">📐 Template...</option>
+        <option value="fullstack">🌐 Web / Full-Stack</option>
+        <option value="comfy_frontend">🎨 ComfyUI Frontend &amp; UI</option>
+        <option value="microservices">🧩 Microservices</option>
+        <option value="game_app">🎮 Game / Interactive App</option>
+        <option value="blank">📄 Blank Canvas</option>
+      </select>
+      <select id="selMermaidDir" class="bp-select-top" title="Mermaid Flow Direction" aria-label="Mermaid Direction">
+        <option value="LR">LR →</option>
+        <option value="TD">TD ↓</option>
+      </select>
+      <button type="button" id="btnImportMermaid" class="bp-btn cyan">
+        <svg class="bp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+        <span class="lbl-full">Import Mermaid</span><span class="lbl-short">Mermaid</span>
+      </button>
+      <button type="button" id="btnDrawRegion" class="bp-btn purple">
+        <svg class="bp-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="4 3"/></svg>
+        <span class="lbl-full">Draw Area</span><span class="lbl-short">Area</span>
+      </button>
+      <button type="button" id="btnAddNode" class="bp-btn">
+        <svg class="bp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span class="lbl-full">New Node</span><span class="lbl-short">Node</span>
+      </button>
+      <button type="button" id="btnUiBuilder" class="bp-btn amber">
+        <svg class="bp-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M8 10h8M8 14h5"/></svg>
+        <span class="lbl-full">Frontend &amp; ComfyUI CRUD</span><span class="lbl-short">UI CRUD</span>
+      </button>
+      <button type="button" id="btnApiManager" class="bp-btn green">
+        <svg class="bp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v4M15 3v4M7 7h10v4a5 5 0 01-10 0V7zM12 16v5"/></svg>
+        <span class="lbl-full">API &amp; Local AI</span><span class="lbl-short">AI / API</span>
+      </button>
+      <button type="button" id="btnSecSkills" class="bp-btn cyan">
+        <svg class="bp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/></svg>
+        <span class="lbl-full">Security &amp; Skills</span><span class="lbl-short">Security</span>
+      </button>
+      <button type="button" id="btnValidateBp" class="bp-btn purple">
+        <svg class="bp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+        <span class="lbl-full">Consistency &amp; Tests</span><span class="lbl-short">Tests</span>
+      </button>
+      <button type="button" id="btnPriorityCrud" class="bp-btn">
+        <svg class="bp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h12M4 18h8"/></svg>
+        <span class="lbl-full">Priority Queue</span><span class="lbl-short">Priority</span>
+      </button>
+      <button type="button" id="btnDocReader" class="bp-btn green">
+        <svg class="bp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v17H6.5A2.5 2.5 0 014 17.5v-12z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+        <span class="lbl-full">Documents</span><span class="lbl-short">Docs</span>
+      </button>
+      <button type="button" id="btnToggleTree" class="bp-btn cyan">
+        <svg class="bp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+        <span class="lbl-full">Folder Tree</span><span class="lbl-short">Files</span>
+      </button>
+      <button type="button" id="btnFreeplanMode" class="bp-btn purple" title="Obsidian Freeplan Canvas Mode">🗺️ <span class="lbl-full">Freeplan (Obsidian)</span><span class="lbl-short">Freeplan</span></button>
+      <button type="button" id="btnUnifiedSearch" class="bp-btn cyan" title="Global Map Search &amp; CRUD (Ctrl+K)">🔍 <span class="lbl-full">Search / CRUD</span><span class="lbl-short">Search</span></button>
+      <button type="button" id="btnCompile" class="bp-btn amber">
+        <svg class="bp-ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 4 14 11 14 10 22 20 10 13 10 13 2"/></svg>
+        <span class="lbl-full">COMPILE: Mermaid + AI</span><span class="lbl-short">COMPILE</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="bp-layout">
+    <!-- LEFT SIDEBAR (Stitch 02 Left Rail) -->
+    <aside class="bp-sidebar" id="panel-left">
+      <div class="st-left-search" role="search">
+        <input type="search" id="bpSidebarSearch" class="st-left-search-inp" placeholder="Search: Node, API, DB, Comment..." aria-label="Blueprint Search">
+        <span class="material-symbols-outlined st-left-search-ico" aria-hidden="true">search</span>
+      </div>
+      <div id="bpSearchResults" class="queue-list"></div>
+
+      <article class="st-shield-card">
+        <header class="st-shield-head">
+          <div class="st-shield-title">
+            <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+            <span>System Shield</span>
+          </div>
+          <span id="stShieldCount" class="st-shield-num">12</span>
+        </header>
+        <p class="st-shield-desc">Add new middleware layers without modifying components marked as working.</p>
+      </article>
+
+      <div class="st-left-section">
+        <h2 class="st-left-heading">LAYER FILTERS</h2>
+        <div id="layerFilters" class="layer-checks"></div>
+      </div>
+
+      <div class="st-left-section">
+        <h2 class="st-left-heading">AI PRIORITY QUEUE</h2>
+        <div id="priorityQueueList" class="queue-list"></div>
+      </div>
+
+      <article class="st-summary-card">
+        <header class="st-summary-head">
+          <h3>System Summary</h3>
+          <span id="stSummarySub" class="st-summary-sub">12 Nodes · 16 Wires</span>
+        </header>
+        <div id="statusSummary" class="st-summary-body"></div>
+      </article>
+    </aside>
+
+    <!-- CENTER INTERACTIVE BLUEPRINT CANVAS -->
+    <section class="bp-canvas-wrap" id="bpCanvasWrap">
+      <!-- Stitch Floating Canvas Toolbar -->
+      <div class="st-canvas-topbar" id="stCanvasTopbar">
+        <div class="st-canvas-pill-group">
+          <button type="button" id="stBtnAddNode" class="st-tool-primary">
+            <span class="material-symbols-outlined" aria-hidden="true">add</span>
+            <span>New Node</span>
+          </button>
+          <button type="button" id="stBtnAreaComment" class="st-tool-btn">
+            <span class="material-symbols-outlined" aria-hidden="true">edit_square</span>
+            <span>Area &amp; Comment</span>
+          </button>
+          <button type="button" id="stBtnIoOnly" class="st-tool-btn st-tool-outline">
+            <span class="material-symbols-outlined" aria-hidden="true">filter_alt</span>
+            <span>I/O Only</span>
+          </button>
+        </div>
+        <span id="stSelectedPill" class="st-selected-pill">Selected: —</span>
+      </div>
+
+      <div class="bp-world" id="bpWorld">
+        <svg class="bp-wires" id="bpWires"></svg>
+        <div class="bp-draft-rect" id="bpDraftRect"></div>
+      </div>
+
+      <!-- Stitch Inline Area & Comment Panel (toggled via Area & Comment or C key) -->
+      <div id="stAreaCommentPanel" class="st-area-panel" hidden>
+        <div class="st-area-head">
+          <span class="st-area-title">Add Selected Area &amp; Comment (AI Queue)</span>
+          <button type="button" id="stCloseAreaPanel" class="st-win-btn">Close (Esc)</button>
+        </div>
+        <div class="st-area-row">
+          <div class="st-prio-group" id="stAreaPrioGroup">
+            <button type="button" class="st-prio-btn active p0" data-aprio="P0">P0</button>
+            <button type="button" class="st-prio-btn p1" data-aprio="P1">P1</button>
+            <button type="button" class="st-prio-btn p2" data-aprio="P2">P2</button>
+            <button type="button" class="st-prio-btn p3" data-aprio="P3">P3</button>
+          </div>
+          <input type="text" id="stAreaCommentInput" class="obs-input" style="flex:1;" placeholder="Write an AI task comment or file note for this area...">
+        </div>
+        <div class="st-area-foot">
+          <span style="font-family:var(--gb-font-mono);font-size:11px;color:#8D90A0;">Attach a screenshot or file (.png / .md) · or Draw a Box on Canvas</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" id="stAreaDrawBoxBtn" class="st-dock-btn">✏️ Draw Area on Canvas</button>
+            <button type="button" id="stSaveAreaComment" class="st-primary-btn" style="padding:4px 12px;font-size:12px;">Add to Queue</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bp-canvas-hud" id="panel-bottom">
+        <div class="bp-hud-pill st-shortcuts-pill" id="bpModeHint">
+          <kbd>Tab / Arrows</kbd><span>Select</span>
+          <kbd>I</kbd><span>I/O</span>
+          <kbd>C</kbd><span>Comment</span>
+          <kbd>O</kbd><span>Window</span>
+          <span id="stBottomWinStrip" class="st-bottom-win-strip"></span>
+        </div>
+        <div class="bp-hud-pill bp-zoom-bar">
+          <button type="button" id="btnZoomOut" class="bp-btn bp-hud-btn" aria-label="Zoom out">
+            <svg class="bp-ico" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+          </button>
+          <span id="zoomLabel" style="min-width:38px;text-align:center;font-weight:800;">90%</span>
+          <button type="button" id="btnZoomIn" class="bp-btn bp-hud-btn" aria-label="Zoom in">
+            <svg class="bp-ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <button type="button" id="btnFitAll" class="bp-btn cyan bp-hud-btn">
+            <svg class="bp-ico" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+            <span>Fit</span>
+          </button>
+          <button type="button" id="btnResetView" class="bp-btn bp-hud-btn">
+            <svg class="bp-ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 103-6.7L3 8m0-5v5h5"/></svg>
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MARKDOWN & DOCUMENT READER OVERLAY -->
+      <div class="bp-tree-overlay" id="docReaderOverlay">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <h2 class="sec-title green" style="font-size:15px;margin:0;">📖 Project Documents &amp; Markdown Reader</h2>
+          <button type="button" id="btnCloseDocReader" class="bp-btn">✕ Close</button>
+        </div>
+        <div id="docReaderBody">Loading...</div>
+      </div>
+
+      <!-- LIVE PROJECT FOLDER TREE OVERLAY -->
+      <div class="bp-tree-overlay" id="bpTreeOverlay">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2 class="sec-title" style="font-size:15px;">📁 Live Project Folder &amp; File Tree</h2>
+          <button type="button" id="btnCloseTree" class="bp-btn">✕ Close</button>
+        </div>
+        <div class="tree-card" style="margin-top:10px;">
+          <h3 class="sec-title green" id="treeRootLabel">💾 Live Disk File &amp; Folder Tree</h3>
+          <div id="liveFolderTree">Loading...</div>
+        </div>
+      </div>
+
+      <!-- MERMAID IMPORT OVERLAY -->
+      <div class="bp-tree-overlay" id="mermaidImportOverlay">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h2 class="sec-title cyan" style="font-size:15px;margin:0;">📥 Import Mermaid Diagram to Blueprint Canvas</h2>
+          <button type="button" id="btnCloseImport" class="bp-btn">✕ Close</button>
+        </div>
+        <div class="tree-card">
+          <p style="font-size:12px;color:#cbd5e1;margin:0 0 8px;">
+            Paste any <code>flowchart LR</code> or <code>flowchart TD</code> Mermaid diagram below. Nodes and wires will be automatically laid out on the canvas.
+          </p>
+          <textarea id="mermaidImportInput" class="insp-code" style="min-height:240px;" placeholder="flowchart LR&#10;  UI[&quot;Web UI&quot;] --&gt; API[&quot;REST API&quot;]&#10;  API --&gt; DB[&quot;PostgreSQL&quot;]"></textarea>
+          <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end;">
+            <button type="button" id="btnRunImportMerge" class="bp-btn cyan">➕ Merge into Canvas</button>
+            <button type="button" id="btnRunImportReplace" class="bp-btn green">🔄 Replace Canvas &amp; Load</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FRONTEND & COMFYUI UI BUILDER CRUD OVERLAY -->
+      <div class="bp-tree-overlay" id="uiBuilderOverlay">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h2 class="sec-title amber" style="font-size:15px;margin:0;">🎨 Frontend &amp; ComfyUI UI Components CRUD (Buttons, Images, Cards, Forms)</h2>
+          <button type="button" id="btnCloseUiBuilder" class="bp-btn">✕ Close</button>
+        </div>
+        <div id="uiBuilderBody">Loading...</div>
+      </div>
+
+      <!-- CUSTOM API, OLLAMA & COMFYUI RUNNER OVERLAY -->
+      <div class="bp-tree-overlay" id="apiManagerOverlay">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h2 class="sec-title green" style="font-size:15px;margin:0;">🔌 Custom API, Local Ollama &amp; ComfyUI Runner</h2>
+          <button type="button" id="btnCloseApiManager" class="bp-btn">✕ Close</button>
+        </div>
+        <div id="apiManagerBody">Loading...</div>
+      </div>
+
+      <!-- SECURITY, SKILLS & WEB FETCH OVERLAY -->
+      <div class="bp-tree-overlay" id="secSkillsOverlay">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <h2 class="sec-title cyan" style="font-size:15px;margin:0;">🛡️ Security Settings, Skill Downloader &amp; Web Content Editor</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="bp-btn active" data-sec-tab="security">🛡️ Security Policy</button>
+            <button type="button" class="bp-btn" data-sec-tab="skills">📚 Skill Files</button>
+            <button type="button" class="bp-btn" data-sec-tab="web">🌐 Web Fetch &amp; R1 Audit</button>
+            <button type="button" id="btnCloseSecSkills" class="bp-btn">✕ Close</button>
+          </div>
+        </div>
+        <div id="secSkillsBody">Loading...</div>
+      </div>
+
+      <!-- CONSISTENCY & R1 VALIDATION OVERLAY -->
+      <div class="bp-tree-overlay" id="validateOverlay">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h2 class="sec-title purple" style="font-size:15px;margin:0;">🧪 Blueprint Consistency Check &amp; DeepSeek R1 Audit</h2>
+          <button type="button" id="btnCloseValidate" class="bp-btn">✕ Close</button>
+        </div>
+        <div id="validateBody">Loading...</div>
+      </div>
+
+      <!-- PRIORITY TIERS CRUD OVERLAY -->
+      <div class="bp-tree-overlay" id="priorityCrudOverlay">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h2 class="sec-title amber" style="font-size:15px;margin:0;">🔥 AI Priority Tiers CRUD</h2>
+          <button type="button" id="btnClosePrioCrud" class="bp-btn">✕ Close</button>
+        </div>
+        <div id="priorityCrudBody"></div>
+      </div>
+
+      <!-- COMPILE RESULT MODAL -->
+      <div class="bp-tree-overlay" id="compileResultOverlay">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <h2 class="sec-title amber" style="font-size:15px;margin:0;">🤖 Compiled! AI Task Package &amp; Mermaid Ready</h2>
+          <button type="button" id="btnCloseCompileModal" class="bp-btn">✕ Close</button>
+        </div>
+        <div class="tree-card" style="margin-bottom:10px;border-color:#22c55e;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <strong style="color:#86efac;font-size:13px;">✅ 1. Quickest Option (Saved to Disk — Paste This One-Liner into AI Chat!)</strong>
+            <button type="button" id="btnCopyQuickCmd" class="bp-btn green">📋 Copy Quick Command</button>
+          </div>
+          <input id="quickAiCmdInput" class="insp-input" readonly style="color:#fef08a;font-weight:700;">
+          <div id="compileDiskNote" style="font-size:11px;color:#94a3b8;margin-top:5px;"></div>
+        </div>
+        <div class="tree-grid">
+          <div class="tree-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="color:#facc15;font-size:12.5px;">📄 2. Full AI Task Package (compiled_blueprint.md)</strong>
+              <div style="display:flex;gap:5px;">
+                <button type="button" id="btnModalCopyFull" class="bp-btn amber" style="padding:3px 8px;font-size:11px;">📋 Copy All</button>
+                <button type="button" id="btnDownloadMd" class="bp-btn cyan" style="padding:3px 8px;font-size:11px;">💾 Download .md</button>
+              </div>
+            </div>
+            <textarea id="modalCompiledMd" class="insp-code" style="min-height:280px;color:#fef08a;" readonly></textarea>
+          </div>
+          <div class="tree-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong style="color:#4ade80;font-size:12.5px;">🔀 3. Live Mermaid Diagram</strong>
+              <button type="button" id="btnModalCopyMermaid" class="bp-btn green" style="padding:3px 8px;font-size:11px;">📋 Copy Mermaid</button>
+            </div>
+            <textarea id="modalMermaidCode" class="insp-code" style="min-height:280px;color:#86efac;" readonly></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT INSPECTOR & LIVE MERMAID COMPILER -->
+    <aside class="bp-inspector">
+      <div class="st-right-tabs" id="stRightTabs" role="tablist">
+        <button type="button" class="st-right-tab active" data-rtab="node">Node</button>
+        <button type="button" class="st-right-tab" data-rtab="mermaid">Mermaid</button>
+        <button type="button" class="st-right-tab" data-rtab="ai">AI Pack</button>
+      </div>
+
+      <div id="stPaneNode" class="st-right-pane">
+        <div id="inspectorBody"></div>
+      </div>
+
+      <div id="stPaneMermaid" class="st-right-pane" hidden>
+        <div class="insp-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 class="sec-title green" style="margin:0;">🔀 Live Mermaid Diagram</h3>
+            <button type="button" id="btnCopyMermaid" class="bp-btn" style="padding:3px 8px;font-size:11px;">📋 Copy</button>
+          </div>
+          <textarea id="mermaidOutput" class="insp-code" readonly style="min-height:360px;"></textarea>
+        </div>
+      </div>
+
+      <div id="stPaneAi" class="st-right-pane" hidden>
+        <div class="insp-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h3 class="sec-title amber" style="margin:0;">🤖 AI Task Package (compiled_blueprint.md)</h3>
+            <button type="button" id="btnCopyCompiled" class="bp-btn amber" style="padding:3px 8px;font-size:11px;">📋 Copy</button>
+          </div>
+          <textarea id="compiledOutput" class="insp-code" style="color:#fef08a;min-height:360px;" readonly></textarea>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <section id="obsidianFreeplanWrap" class="obs-wrap" hidden></section>
+
+  <nav class="bp-mobile-nav" id="bpMobileNav" aria-label="Mobile View Tabs">
+    <button type="button" class="bp-mnav-btn active" data-mob-tab="canvas">
+      <svg class="bp-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4a3 3 0 013 3V14"/></svg>
+      <span>Canvas</span>
+    </button>
+    <button type="button" class="bp-mnav-btn" data-mob-tab="sidebar">
+      <svg class="bp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h12M4 18h9"/></svg>
+      <span>Queue</span>
+    </button>
+    <button type="button" class="bp-mnav-btn" data-mob-tab="inspector">
+      <svg class="bp-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      <span>Inspector</span>
+    </button>
+  </nav>
+
+  <div id="bpToast" class="bp-toast"></div>
+
+  <script src="config.js?v=9"></script>
+  <script src="engine/mermaid_parser.js?v=9"></script>
+  <script src="engine/api_studio_ui.js?v=9"></script>
+  <script src="engine/ui_builder_ui.js?v=11"></script>
+  <script src="engine/security_skills_ui.js?v=13"></script>
+  <script src="engine/doc_reader_ui.js?v=1"></script>
+  <script src="engine/blueprint_engine.js?v=13"></script>
+  <script src="engine/obsidian-canvas-codec.js"></script>
+  <script src="ui/obsidian-history.js"></script>
+  <script src="ui/obsidian-freeplan.js"></script>
+  <script src="ui/obsidian-ai-chat-ui.js"></script>
+  <script src="ui/unified-map-search-crud.js"></script>
+  <script src="ui/grid-hub.js"></script>
+  <script src="ui/greepless-splash.js"></script>
+  <script src="ui/i18n.js"></script>
+</body>
+</html>
