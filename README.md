@@ -173,3 +173,9 @@ Whether you want to fix a small bug, improve the UI, test on macOS or Linux, or 
 3. Run the test commands above before opening a pull request.
 
 Feel free to open an Issue to share an idea, report a bug, or ask where to start!
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).
