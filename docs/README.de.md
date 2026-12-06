@@ -11,7 +11,7 @@
 **Greepless (`BlueprintUMLDiagram`)** ist ein eigenständiges visuelles Architektur-Studio, das direkt in deinem Projektordner läuft. Es verbindet Codebasis, Mermaid-Diagramme und Obsidian-`.canvas`-Pläne in einer interaktiven Ansicht — ohne `npm`-Pakete und ohne Build-Schritt.
 
 <p align="center">
-  <img src="../assets/demo-splash-gr.svg" alt="Greepless Intro Animation" width="820" />
+  <img src="../assets/demo-intro-hub.gif" alt="Greepless Intro Animation" width="820" />
 </p>
 
 ---
@@ -44,7 +44,7 @@ Wenn ein Projekt wächst, verliert man schnell den Überblick, welche Datei mit 
 - **System-Schutzschild (`🟢`):** Schützt laufende Komponenten ausdrücklich im kompilierten Aufgabenpaket.
 
 <p align="center">
-  <img src="../assets/demo-canvas-mermaid.svg" alt="Main Canvas and Live Mermaid Sync" width="820" />
+  <img src="../assets/demo-canvas-mermaid.gif" alt="Main Canvas and Live Mermaid Sync" width="820" />
 </p>
 
 ### 3. Bidirektionales Obsidian Freeplan (`.canvas` & `.md`)
@@ -59,7 +59,7 @@ Wenn ein Projekt wächst, verliert man schnell den Überblick, welche Datei mit 
 - Passe jedes Modell über die Markdown-Skill-Dateien unter `skills/` an.
 
 <p align="center">
-  <img src="../assets/demo-obsidian-ai.svg" alt="Obsidian Freeplan and Local AI" width="820" />
+  <img src="../assets/demo-obsidian-ai.gif" alt="Obsidian Freeplan and Local AI" width="820" />
 </p>
 
 ### 5. Globale Suche & CRUD (`Ctrl+K` / `/`)

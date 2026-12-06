@@ -11,7 +11,7 @@
 **Greepless (`BlueprintUMLDiagram`)**, doğrudan projenizin klasörüne bırakıp çalıştırabileceğiniz bağımsız bir görsel mimari stüdyosudur. Kod tabanınızı, Mermaid diyagramlarınızı ve Obsidian `.canvas` planlarınızı tek bir etkileşimli haritada birleştirir — `npm install` veya derleme (build) adımı gerektirmez.
 
 <p align="center">
-  <img src="../assets/demo-splash-gr.svg" alt="Greepless Intro Animation" width="820" />
+  <img src="../assets/demo-intro-hub.gif" alt="Greepless Intro Animation" width="820" />
 </p>
 
 ---
@@ -44,7 +44,7 @@ Bir proje büyüdükçe hangi dosyanın hangi servise bağlı olduğunu, nelerin
 - **Çalışan Sistem Kalkanı (`🟢`):** Çalışan bileşenleri koruma altına alarak derlenen görev paketinde bu alanlara dokunulmaması kuralını otomatik ekleyin.
 
 <p align="center">
-  <img src="../assets/demo-canvas-mermaid.svg" alt="Main Canvas and Live Mermaid Sync" width="820" />
+  <img src="../assets/demo-canvas-mermaid.gif" alt="Main Canvas and Live Mermaid Sync" width="820" />
 </p>
 
 ### 3. Çift Yönlü Obsidian Freeplan (`.canvas` & `.md`)
@@ -59,7 +59,7 @@ Bir proje büyüdükçe hangi dosyanın hangi servise bağlı olduğunu, nelerin
 - `skills/` klasöründeki Markdown beceri dosyalarını düzenleyerek her modelin davranışını özelleştirebilirsiniz.
 
 <p align="center">
-  <img src="../assets/demo-obsidian-ai.svg" alt="Obsidian Freeplan and Local AI" width="820" />
+  <img src="../assets/demo-obsidian-ai.gif" alt="Obsidian Freeplan and Local AI" width="820" />
 </p>
 
 ### 5. Birleşik Arama & CRUD (`Ctrl+K` / `/`)

@@ -11,7 +11,7 @@
 **Greepless (`BlueprintUMLDiagram`)** is a self-contained visual architecture studio that lives right inside your project folder. It turns your codebase, Mermaid diagrams, and Obsidian `.canvas` plans into one interactive map — with zero npm packages and zero build tools.
 
 <p align="center">
-  <img src="assets/demo-splash-gr.svg" alt="Greepless Intro and View Transition Animation" width="820" />
+  <img src="assets/demo-intro-hub.gif" alt="Greepless Intro and View Transition Animation" width="820" />
 </p>
 
 ---
@@ -44,7 +44,7 @@ When a project grows, it gets hard to remember which file talks to which service
 - **Working System Shield (`🟢`):** Mark working components as shielded so compiled prompts explicitly instruct AI agents not to break them.
 
 <p align="center">
-  <img src="assets/demo-canvas-mermaid.svg" alt="Main Architecture Canvas, Working System Shield, and Live Mermaid Sync" width="820" />
+  <img src="assets/demo-canvas-mermaid.gif" alt="Main Architecture Canvas, Working System Shield, and Live Mermaid Sync" width="820" />
 </p>
 
 ### 3. Bidirectional Obsidian Freeplan (`.canvas` & `.md`)
@@ -59,7 +59,7 @@ When a project grows, it gets hard to remember which file talks to which service
 - Customize each model's behavior by editing the plain Markdown files inside `skills/`.
 
 <p align="center">
-  <img src="assets/demo-obsidian-ai.svg" alt="Obsidian Freeplan Canvas Sync and Local AI Build Mode" width="820" />
+  <img src="assets/demo-obsidian-ai.gif" alt="Obsidian Freeplan Canvas Sync and Local AI Build Mode" width="820" />
 </p>
 
 ### 5. Unified Global Search & CRUD (`Ctrl+K` / `/`)
