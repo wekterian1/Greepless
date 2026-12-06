@@ -49,7 +49,152 @@
   var zoom = 0.9, panX = 20, panY = 20;
   var selectedType = state.regions.length ? "region" : (state.nodes.length ? "node" : null);
   var selectedId = state.regions.length ? state.regions[0].id : (state.nodes.length ? state.nodes[0].id : null);
+  var selectedNodeIds = new Set(selectedType === "node" && selectedId ? [selectedId] : []);
   var drawRegionMode = false;
+
+  function syncSelectionPillAndClasses() {
+    var world = document.getElementById("bpWorld");
+    if (world) {
+      world.querySelectorAll(".bp-node").forEach(function (el) {
+        var nid = el.getAttribute("data-node-id");
+        el.classList.toggle("selected", selectedType === "node" && selectedNodeIds.has(nid));
+      });
+      world.querySelectorAll(".bp-region").forEach(function (el) {
+        el.classList.toggle("selected", selectedType === "region" && el.getAttribute("data-region-id") === selectedId);
+      });
+    }
+    var pill = document.getElementById("stSelectedPill");
+    if (pill) {
+      if (selectedType === "node" && selectedNodeIds.size > 1) {
+        pill.textContent = "Selected: " + selectedNodeIds.size + " nodes";
+      } else if (selectedType === "node" && selectedId) {
+        var sn = (state.nodes || []).find(function (x) { return x.id === selectedId; });
+        pill.textContent = "Selected: " + (sn ? sn.title : selectedId);
+      } else if (selectedType === "region" && selectedId) {
+        pill.textContent = "Selected: " + selectedId;
+      } else {
+        pill.textContent = "Selected: —";
+      }
+    }
+  }
+
+  function setSingleNodeSelection(id) {
+    selectedType = id ? "node" : null;
+    selectedId = id || null;
+    selectedNodeIds = new Set(id ? [id] : []);
+    syncSelectionPillAndClasses();
+    renderInspector();
+  }
+
+  function toggleNodeInSelection(id) {
+    if (!id) return;
+    selectedType = "node";
+    if (selectedNodeIds.has(id)) {
+      selectedNodeIds.delete(id);
+      selectedId = selectedNodeIds.size ? Array.from(selectedNodeIds)[selectedNodeIds.size - 1] : null;
+      if (!selectedId) selectedType = null;
+    } else {
+      selectedNodeIds.add(id);
+      selectedId = id;
+    }
+    syncSelectionPillAndClasses();
+    renderInspector();
+  }
+
+  function clearSelection() {
+    selectedType = null;
+    selectedId = null;
+    selectedNodeIds.clear();
+    syncSelectionPillAndClasses();
+    renderInspector();
+  }
+
+  function getActiveSelectedNodeIds() {
+    if (selectedType === "node" && selectedNodeIds.size > 0) return Array.from(selectedNodeIds);
+    if (selectedType === "node" && selectedId) return [selectedId];
+    return [];
+  }
+
+  function createQuickNode() {
+    var id = "NODE_" + Date.now().toString().slice(-4);
+    var offset = (state.nodes.length % 8) * 28;
+    state.nodes.push({
+      id: id,
+      title: "New Component",
+      layer: "core",
+      status: "planned",
+      x: Math.round(140 + offset),
+      y: Math.round(110 + offset),
+      color: "#38bdf8",
+      file: "",
+      summary: "Created via keyboard shortcut (N)."
+    });
+    selectedType = "node";
+    selectedId = id;
+    selectedNodeIds = new Set([id]);
+    renderAll();
+    persistState(false);
+    showToast("➕ New node created (" + id + ")");
+    setTimeout(function () {
+      var inp = document.getElementById("nodeTitle");
+      if (inp) { inp.focus(); inp.select(); }
+    }, 20);
+  }
+
+  function duplicateSelectedNodes() {
+    var ids = getActiveSelectedNodeIds();
+    if (!ids.length) return;
+    var created = [];
+    ids.forEach(function (nid, idx) {
+      var orig = state.nodes.find(function (x) { return x.id === nid; });
+      if (!orig) return;
+      var copyId = orig.id + "_COPY_" + (Date.now().toString().slice(-3)) + (idx ? ("_" + idx) : "");
+      var copy = Object.assign({}, orig, {
+        id: copyId,
+        title: orig.title + " (Copy)",
+        x: orig.x + 36,
+        y: orig.y + 36
+      });
+      state.nodes.push(copy);
+      created.push(copyId);
+    });
+    if (created.length) {
+      selectedType = "node";
+      selectedId = created[created.length - 1];
+      selectedNodeIds = new Set(created);
+      renderAll();
+      persistState(false);
+      showToast("📄 Duplicated " + created.length + " node(s)");
+    }
+  }
+
+  function deleteSelectedNodes() {
+    var ids = getActiveSelectedNodeIds();
+    if (!ids.length) return;
+    var delSet = new Set(ids);
+    state.nodes = state.nodes.filter(function (x) { return !delSet.has(x.id); });
+    state.edges = state.edges.filter(function (e) { return !delSet.has(e.from) && !delSet.has(e.to); });
+    clearSelection();
+    renderAll();
+    persistState(false);
+    showToast("🗑️ Deleted " + ids.length + " node(s)");
+  }
+
+  function cycleSelectedNodesStatus() {
+    var ids = getActiveSelectedNodeIds();
+    if (!ids.length) return;
+    var order = ["done", "partial", "broken", "planned"];
+    var first = state.nodes.find(function (x) { return x.id === ids[0]; });
+    var curIdx = order.indexOf(first ? first.status : "planned");
+    var nextStatus = order[(curIdx + 1) % order.length];
+    var idSet = new Set(ids);
+    state.nodes.forEach(function (x) {
+      if (idSet.has(x.id)) x.status = nextStatus;
+    });
+    renderAll();
+    persistState(false);
+    showToast("Status -> " + (STATUS_LABEL[nextStatus] || nextStatus) + " (" + ids.length + " node(s))");
+  }
   var apiBase = (typeof location !== "undefined" && location.protocol === "file:") ? "http://127.0.0.1:4173" : "";
 
   function esc(s) {
@@ -411,6 +556,7 @@
 
     (state.regions || []).forEach(function (r) {
       var el = document.createElement("div");
+      el.setAttribute("data-region-id", r.id);
       el.className = "bp-region " + String(r.priority || "P2").toLowerCase() + (selectedType === "region" && selectedId === r.id ? " selected" : "");
       el.style.left = r.x + "px"; el.style.top = r.y + "px";
       el.style.width = r.w + "px"; el.style.height = r.h + "px";
@@ -442,7 +588,10 @@
     (state.nodes || []).forEach(function (n) {
       if (hiddenLayers[n.layer]) return;
       var el = document.createElement("div");
-      el.className = "bp-node" + (selectedType === "node" && selectedId === n.id ? " selected" : "");
+      el.setAttribute("data-node-id", n.id);
+      el.setAttribute("data-id", n.id);
+      var isSel = selectedType === "node" && (selectedNodeIds.has(n.id) || selectedId === n.id);
+      el.className = "bp-node" + (isSel ? " selected" : "");
       el.style.left = n.x + "px"; el.style.top = n.y + "px";
       el.style.borderColor = n.color || "#38bdf8";
       var uiMiniHtml = "";
@@ -470,22 +619,72 @@
       el.addEventListener("pointerdown", function (ev) {
         if (drawRegionMode) return;
         ev.stopPropagation();
-        selectedType = "node"; selectedId = n.id;
-        world.querySelectorAll(".bp-node.selected,.bp-region.selected").forEach(function (x) { x.classList.remove("selected"); });
-        el.classList.add("selected");
-        renderInspector();
-        var sx = ev.clientX, sy = ev.clientY, ox = n.x, oy = n.y;
+
+        // Right-click (button 2): select node cleanly without starting a drag
+        if (ev.button === 2) {
+          if (!selectedNodeIds.has(n.id)) {
+            setSingleNodeSelection(n.id);
+          } else {
+            selectedType = "node";
+            selectedId = n.id;
+            syncSelectionPillAndClasses();
+            renderInspector();
+          }
+          return;
+        }
+
+        // Only left-click (button 0) selects / drags
+        if (ev.button !== 0) return;
+
+        // Ctrl / Cmd / Shift + Click toggles multi-selection
+        if (ev.ctrlKey || ev.metaKey || ev.shiftKey) {
+          toggleNodeInSelection(n.id);
+          return;
+        }
+
+        var wasMulti = selectedNodeIds.size > 1 && selectedNodeIds.has(n.id);
+        if (!wasMulti) {
+          setSingleNodeSelection(n.id);
+        } else {
+          selectedType = "node";
+          selectedId = n.id;
+          syncSelectionPillAndClasses();
+          renderInspector();
+        }
+
+        // Group drag for all selected nodes (or single node)
+        var dragIds = selectedNodeIds.size > 0 ? Array.from(selectedNodeIds) : [n.id];
+        var origins = dragIds.map(function (id) {
+          var nodeObj = state.nodes.find(function (x) { return x.id === id; });
+          var nodeEl = world.querySelector('.bp-node[data-node-id="' + id + '"]');
+          return nodeObj ? { node: nodeObj, el: nodeEl, ox: nodeObj.x, oy: nodeObj.y } : null;
+        }).filter(Boolean);
+
+        var sx = ev.clientX, sy = ev.clientY, moved = false;
         function onMove(mv) {
-          n.x = Math.max(0, Math.round(ox + (mv.clientX - sx) / zoom));
-          n.y = Math.max(0, Math.round(oy + (mv.clientY - sy) / zoom));
-          el.style.left = n.x + "px"; el.style.top = n.y + "px";
+          var dx = (mv.clientX - sx) / zoom;
+          var dy = (mv.clientY - sy) / zoom;
+          if (!moved && Math.hypot(mv.clientX - sx, mv.clientY - sy) > 3) moved = true;
+          if (!moved) return;
+          origins.forEach(function (item) {
+            item.node.x = Math.max(0, Math.round(item.ox + dx));
+            item.node.y = Math.max(0, Math.round(item.oy + dy));
+            if (item.el) {
+              item.el.style.left = item.node.x + "px";
+              item.el.style.top = item.node.y + "px";
+            }
+          });
           renderWires();
         }
         function onUp() {
           window.removeEventListener("pointermove", onMove);
           window.removeEventListener("pointerup", onUp);
           window.removeEventListener("pointercancel", onUp);
-          persistState(false);
+          if (moved) {
+            persistState(false);
+          } else if (wasMulti) {
+            setSingleNodeSelection(n.id);
+          }
         }
         window.addEventListener("pointermove", onMove);
         window.addEventListener("pointerup", onUp);
@@ -494,6 +693,7 @@
       world.appendChild(el);
     });
 
+    syncSelectionPillAndClasses();
     renderWires();
   }
 
@@ -1148,7 +1348,53 @@
         return;
       }
 
-      var px0 = ev.clientX, py0 = ev.clientY, ox = panX, oy = panY;
+      // Shift + Left-Drag on empty canvas = Marquee Multi-Select Box
+      if (ev.button === 0 && ev.shiftKey && !drawRegionMode) {
+        var mRect = wrap.getBoundingClientRect();
+        var mDraft = document.getElementById("bpDraftRect");
+        var msx = (ev.clientX - mRect.left - panX) / zoom;
+        var msy = (ev.clientY - mRect.top - panY) / zoom;
+        mDraft.style.display = "block";
+        mDraft.style.left = msx + "px"; mDraft.style.top = msy + "px";
+        mDraft.style.width = "4px"; mDraft.style.height = "4px";
+        function onMarqueeMove(mv) {
+          var mcx = (mv.clientX - mRect.left - panX) / zoom;
+          var mcy = (mv.clientY - mRect.top - panY) / zoom;
+          mDraft.style.left = Math.min(msx, mcx) + "px";
+          mDraft.style.top = Math.min(msy, mcy) + "px";
+          mDraft.style.width = Math.abs(mcx - msx) + "px";
+          mDraft.style.height = Math.abs(mcy - msy) + "px";
+        }
+        function onMarqueeEnd(up) {
+          window.removeEventListener("pointermove", onMarqueeMove);
+          window.removeEventListener("pointerup", onMarqueeEnd);
+          window.removeEventListener("pointercancel", onMarqueeEnd);
+          delete activePointers[up.pointerId];
+          mDraft.style.display = "none";
+          var mcx = (up.clientX - mRect.left - panX) / zoom;
+          var mcy = (up.clientY - mRect.top - panY) / zoom;
+          var rx = Math.min(msx, mcx), ry = Math.min(msy, mcy);
+          var rw = Math.abs(mcx - msx), rh = Math.abs(mcy - msy);
+          var picked = state.nodes.filter(function (n) {
+            return !hiddenLayers[n.layer] && n.x < rx + rw && (n.x + 224) > rx && n.y < ry + rh && (n.y + 120) > ry;
+          }).map(function (n) { return n.id; });
+          selectedNodeIds = new Set(picked);
+          selectedType = picked.length ? "node" : null;
+          selectedId = picked.length ? picked[picked.length - 1] : null;
+          syncSelectionPillAndClasses();
+          renderInspector();
+          if (picked.length) showToast("Selected " + picked.length + " node(s)");
+        }
+        window.addEventListener("pointermove", onMarqueeMove);
+        window.addEventListener("pointerup", onMarqueeEnd);
+        window.addEventListener("pointercancel", onMarqueeEnd);
+        return;
+      }
+
+      // Only pan with left or middle mouse button (never right-click!)
+      if (ev.button === 2) return;
+
+      var px0 = ev.clientX, py0 = ev.clientY, ox = panX, oy = panY, panned = false;
       function onPan(mv) {
         if (activePointers[mv.pointerId]) activePointers[mv.pointerId] = { x: mv.clientX, y: mv.clientY };
         var keys = Object.keys(activePointers);
@@ -1157,8 +1403,10 @@
           var dist = Math.hypot(b.x - a.x, b.y - a.y);
           zoom = Math.max(0.32, Math.min(1.6, pinchStartZoom * (dist / pinchStartDist)));
           applyWorldTransform();
+          panned = true;
           return;
         }
+        if (Math.hypot(mv.clientX - px0, mv.clientY - py0) > 4) panned = true;
         panX = ox + (mv.clientX - px0);
         panY = oy + (mv.clientY - py0);
         applyWorldTransform();
@@ -1170,6 +1418,9 @@
           window.removeEventListener("pointermove", onPan);
           window.removeEventListener("pointerup", onPanEnd);
           window.removeEventListener("pointercancel", onPanEnd);
+          if (!panned && up.button === 0) {
+            clearSelection();
+          }
         }
       }
       window.addEventListener("pointermove", onPan);
@@ -1359,10 +1610,111 @@
         scanBtn.addEventListener("click", scanCodebaseIntoCanvas);
       }
       bindOpenProjectBar();
+      bindCanvasKeyboardCrud();
     }).catch(function () {
       renderAll();
       fitAllNodes();
       bindOpenProjectBar();
+      bindCanvasKeyboardCrud();
+    });
+  }
+
+  function bindCanvasKeyboardCrud() {
+    if (global.__bpKeyboardCrudBound) return;
+    global.__bpKeyboardCrudBound = true;
+    document.addEventListener("keydown", function (e) {
+      var tag = document.activeElement ? document.activeElement.tagName : "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (document.activeElement && document.activeElement.isContentEditable)) return;
+      if (document.body.classList.contains("hub-open")) return;
+      if (global.ObsidianFreeplan && global.ObsidianFreeplan.isActive && global.ObsidianFreeplan.isActive()) return;
+      if (document.querySelector(".bp-tree-overlay.open")) return;
+
+      var k = (e.key || "").toLowerCase();
+
+      // Ctrl+A: Select all visible nodes
+      if ((e.ctrlKey || e.metaKey) && k === "a") {
+        e.preventDefault();
+        var vis = (state.nodes || []).filter(function (n) { return !hiddenLayers[n.layer]; }).map(function (n) { return n.id; });
+        selectedNodeIds = new Set(vis);
+        selectedType = vis.length ? "node" : null;
+        selectedId = vis.length ? vis[vis.length - 1] : null;
+        syncSelectionPillAndClasses();
+        renderInspector();
+        showToast("Selected all " + vis.length + " visible nodes");
+        return;
+      }
+
+      // Ctrl+D or D: Duplicate selected node(s)
+      if (((e.ctrlKey || e.metaKey) && k === "d") || (!e.ctrlKey && !e.metaKey && !e.altKey && k === "d")) {
+        if (getActiveSelectedNodeIds().length) {
+          e.preventDefault();
+          duplicateSelectedNodes();
+        }
+        return;
+      }
+
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      // N: Create new node
+      if (k === "n") {
+        e.preventDefault();
+        createQuickNode();
+        return;
+      }
+
+      // Delete / Backspace: Delete selected node(s)
+      if (e.key === "Delete" || e.key === "Backspace") {
+        if (getActiveSelectedNodeIds().length) {
+          e.preventDefault();
+          deleteSelectedNodes();
+        }
+        return;
+      }
+
+      // F2 or Enter: Edit selected node title
+      if (e.key === "F2" || e.key === "Enter") {
+        if (selectedType === "node" && selectedId) {
+          e.preventDefault();
+          var titleInp = document.getElementById("nodeTitle");
+          if (titleInp) { titleInp.focus(); titleInp.select(); }
+        }
+        return;
+      }
+
+      // W: Cycle Working/Partial/Broken/Planned status on selected node(s)
+      if (k === "w") {
+        if (getActiveSelectedNodeIds().length) {
+          e.preventDefault();
+          cycleSelectedNodesStatus();
+        }
+        return;
+      }
+
+      // Tab / Arrows: Navigate nodes (Shift+Arrow extends multi-selection!)
+      if (e.key === "Tab" || e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        var visibleNodes = (state.nodes || []).filter(function (n) { return !hiddenLayers[n.layer]; });
+        if (!visibleNodes.length) return;
+        e.preventDefault();
+        var curIdx = selectedId ? visibleNodes.findIndex(function (n) { return n.id === selectedId; }) : -1;
+        var delta = (e.key === "ArrowLeft" || e.key === "ArrowUp" || (e.key === "Tab" && e.shiftKey)) ? -1 : 1;
+        var nextIdx = curIdx === -1 ? 0 : (curIdx + delta + visibleNodes.length) % visibleNodes.length;
+        var nextId = visibleNodes[nextIdx].id;
+        if (e.shiftKey && e.key !== "Tab") {
+          selectedType = "node";
+          selectedNodeIds.add(nextId);
+          selectedId = nextId;
+          syncSelectionPillAndClasses();
+          renderInspector();
+        } else {
+          setSingleNodeSelection(nextId);
+        }
+        return;
+      }
+
+      // Esc: Clear selection
+      if (e.key === "Escape") {
+        if (selectedNodeIds.size || selectedId) clearSelection();
+      }
     });
   }
 
@@ -1515,6 +1867,20 @@
   global.BP_UML_STUDIO = {
     getState: function () { return state; },
     setState: function (s) { state = s; renderAll(); persistState(false); },
+    getSelectedIds: getActiveSelectedNodeIds,
+    setSelectedIds: function (ids) {
+      var list = Array.isArray(ids) ? ids : [];
+      selectedNodeIds = new Set(list);
+      selectedType = list.length ? "node" : null;
+      selectedId = list.length ? list[list.length - 1] : null;
+      syncSelectionPillAndClasses();
+      renderInspector();
+    },
+    clearSelection: clearSelection,
+    createQuickNode: createQuickNode,
+    duplicateSelected: duplicateSelectedNodes,
+    deleteSelected: deleteSelectedNodes,
+    cycleSelectedStatus: cycleSelectedNodesStatus,
     persistState: persistState,
     loadTemplate: function (k) { state = makeStateFromTemplate(k); renderAll(); persistState(false); },
     scanCodebase: scanCodebaseIntoCanvas,

@@ -1289,16 +1289,6 @@
       } else {
         if (k === 'i' && stIoBtn) stIoBtn.click();
         else if (k === 'c' && stAreaBtn) stAreaBtn.click();
-        else if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-          const nodeEls = Array.from(document.querySelectorAll('.bp-node'));
-          if (!nodeEls.length) return;
-          e.preventDefault();
-          const curIdx = nodeEls.findIndex(function (el) { return el.classList.contains('selected'); });
-          const delta = (e.key === 'ArrowRight' || e.key === 'ArrowDown') ? 1 : -1;
-          const nextIdx = curIdx === -1 ? 0 : (curIdx + delta + nodeEls.length) % nodeEls.length;
-          nodeEls[nextIdx].click();
-          setTimeout(syncSelectedPill, 20);
-        }
       }
     });
 
