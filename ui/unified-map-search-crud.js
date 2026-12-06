@@ -34,7 +34,7 @@
             id: n.id,
             kind: 'node',
             type: n.layer || 'node',
-            title: n.label || n.id,
+            title: n.title || n.label || n.id,
             detail: (n.layer || 'no layer') + ' · ' + (n.status || 'planned') + (n.file ? (' · ' + n.file) : ''),
             status: n.status || 'planned'
           });
@@ -55,7 +55,8 @@
             kind: 'md',
             type: r.priority || 'P1',
             title: (r.priority ? ('[' + r.priority + '] ') : '') + (r.title || r.id),
-            detail: r.note || ''
+            rawTitle: r.title || r.id,
+            detail: r.comment || r.note || ''
           });
         });
         return items;
@@ -81,7 +82,7 @@
         if (!title) return null;
         const node = {
           id: 'NODE_' + String(Date.now()).slice(-4),
-          label: title.trim(),
+          title: title.trim(),
           layer: (data && data.layer) || 'core',
           status: (data && data.status) || 'planned',
           x: 160 + Math.floor(Math.random() * 180),
@@ -97,7 +98,7 @@
         const st = window.BP_UML_STUDIO.getState();
         const node = (st.nodes || []).find(function (n) { return n.id === id; });
         if (node) {
-          if (patch.title != null) node.label = patch.title;
+          if (patch.title != null) node.title = patch.title;
           if (patch.status != null) node.status = patch.status;
           window.BP_UML_STUDIO.setState(st);
           return true;
@@ -105,7 +106,8 @@
         const region = (st.regions || []).find(function (r) { return r.id === id; });
         if (region) {
           if (patch.title != null) region.title = patch.title;
-          if (patch.detail != null) region.note = patch.detail;
+          if (patch.comment != null) region.comment = patch.comment;
+          else if (patch.detail != null) region.comment = patch.detail;
           window.BP_UML_STUDIO.setState(st);
           return true;
         }
@@ -129,7 +131,7 @@
         }
       },
       fitView: function () {
-        const btn = document.getElementById('btnFitView');
+        const btn = document.getElementById('btnFitAll');
         if (btn) btn.click();
       }
     };
@@ -277,9 +279,10 @@
 
       if (uiState.editingId === item.id) {
         const isBpNode = getMode() === 'blueprint' && item.kind === 'node';
+        const isBpRegion = getMode() === 'blueprint' && item.kind === 'md';
         li.innerHTML =
           '<div class="ucd-edit-form">' +
-          '  <input type="text" class="obs-input ucd-edit-title" value="' + esc(item.title) + '">' +
+          '  <input type="text" class="obs-input ucd-edit-title" value="' + esc(item.rawTitle != null ? item.rawTitle : item.title) + '">' +
           (isBpNode
             ? '<select class="obs-select ucd-edit-status">' +
               '<option value="working"' + (item.status === 'working' ? ' selected' : '') + '>🟢 Working</option>' +
@@ -287,6 +290,9 @@
               '<option value="broken"' + (item.status === 'broken' ? ' selected' : '') + '>🔴 Broken</option>' +
               '<option value="planned"' + (item.status === 'planned' ? ' selected' : '') + '>⚪ Planned</option>' +
               '</select>'
+            : '') +
+          (isBpRegion
+            ? '<input type="text" class="obs-input ucd-edit-comment" placeholder="Region comment..." value="' + esc(item.detail || '') + '">'
             : '') +
           '  <div class="ucd-edit-actions">' +
           '    <button type="button" class="bp-btn green ucd-save-edit">Save</button>' +
@@ -297,8 +303,13 @@
         li.querySelector('.ucd-save-edit').addEventListener('click', function () {
           const newTitle = li.querySelector('.ucd-edit-title').value;
           const stSel = li.querySelector('.ucd-edit-status');
+          const commentInput = li.querySelector('.ucd-edit-comment');
           const patch = { title: newTitle };
           if (stSel) patch.status = stSel.value;
+          if (commentInput) {
+            patch.comment = commentInput.value;
+            patch.detail = commentInput.value;
+          }
           adapter.updateItem(item.id, patch);
           uiState.editingId = null;
           refresh();
@@ -440,6 +451,7 @@
     closeDrawer: closeDrawer,
     toggleDrawer: toggleDrawer,
     refresh: refresh,
-    getMode: getMode
+    getMode: getMode,
+    getActiveAdapter: getActiveAdapter
   };
 })(window, document);

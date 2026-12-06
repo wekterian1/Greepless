@@ -128,7 +128,7 @@ async function runTests() {
     assert.strictEqual(getAssetRes.status, 200);
     assert(String(getAssetRes.headers['content-type']).includes('image/png'));
     const postAssetRes = await httpRequest(port, 'POST', '/api/obsidian/asset', { path: 'uploaded.png', base64: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' });
-    assert.strictEqual(postAssetRes.status, 200 || postAssetRes.status === 201);
+    assert.ok(postAssetRes.status === 200 || postAssetRes.status === 201);
     assert.strictEqual(postAssetRes.json.ok, true);
 
     // (6) Path-traversal security guard

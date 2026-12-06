@@ -65,8 +65,6 @@ function createObsidianVaultStore(configFilePath, defaultVaultRoot) {
 
   const writeFileAtomic = (relPath, content, expectedMtime) => {
     const absPath = resolveSafePath(relPath);
-    const tmpPath = absPath + '.tmp';
-    fs.writeFileSync(tmpPath, content, 'utf8');
     if (expectedMtime != null && fs.existsSync(absPath)) {
       const curStat = fs.statSync(absPath);
       if (Math.abs(curStat.mtimeMs - expectedMtime) > 5) {
@@ -79,9 +77,16 @@ function createObsidianVaultStore(configFilePath, defaultVaultRoot) {
         };
       }
     }
-    const stat = fs.statSync(tmpPath);
-    fs.renameSync(tmpPath, absPath);
-    return { conflict: false, path: relPath, mtime: stat.mtimeMs, hash: crypto.createHash('sha256').update(content).digest('hex'), size: stat.size };
+    const tmpPath = absPath + '.tmp';
+    try {
+      fs.writeFileSync(tmpPath, content, 'utf8');
+      const stat = fs.statSync(tmpPath);
+      fs.renameSync(tmpPath, absPath);
+      return { conflict: false, path: relPath, mtime: stat.mtimeMs, hash: crypto.createHash('sha256').update(content).digest('hex'), size: stat.size };
+    } catch (err) {
+      try { if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath); } catch (e) {}
+      throw err;
+    }
   };
 
   const deleteFileSafe = (relPath) => {
@@ -96,10 +101,15 @@ function createObsidianVaultStore(configFilePath, defaultVaultRoot) {
   const writeBinaryAsset = (relPath, buffer) => {
     const absPath = resolveSafePath(relPath);
     const tmpPath = absPath + '.tmp';
-    fs.writeFileSync(tmpPath, buffer);
-    const stat = fs.statSync(tmpPath);
-    fs.renameSync(tmpPath, absPath);
-    return { path: relPath, mtime: stat.mtimeMs, hash: crypto.createHash('sha256').update(buffer).digest('hex'), size: stat.size };
+    try {
+      fs.writeFileSync(tmpPath, buffer);
+      const stat = fs.statSync(tmpPath);
+      fs.renameSync(tmpPath, absPath);
+      return { path: relPath, mtime: stat.mtimeMs, hash: crypto.createHash('sha256').update(buffer).digest('hex'), size: stat.size };
+    } catch (err) {
+      try { if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath); } catch (e) {}
+      throw err;
+    }
   };
 
   return {

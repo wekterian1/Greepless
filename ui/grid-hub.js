@@ -308,7 +308,7 @@
     const kanvasStripEl = document.getElementById('stBottomWinStrip');
     if (countEl) countEl.textContent = 'Open Windows: ' + wins.length;
     const pillsHtml = wins.map(function (w) {
-      return '<button type="button" class="gh-jump-btn" data-focus-win="' + w.dataset.winId + '">' + w.dataset.winLabel + '</button>';
+      return '<button type="button" class="gh-jump-btn" data-focus-win="' + escHtml(w.dataset.winId) + '">' + escHtml(w.dataset.winLabel) + '</button>';
     }).join(' ');
     if (stripEl) {
       stripEl.innerHTML = wins.length ? pillsHtml : 'No open windows yet (double-click a card or press [O])';
@@ -379,7 +379,7 @@
       '    <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">',
       '      <span style="color:#8D90A0;">CASCADE NEXT:</span>',
       (outEdges.length
-        ? outEdges.map(function (e) { return '<button type="button" class="gh-jump-btn" data-next-node="' + e.to + '">+ ' + e.to + '</button>'; }).join('')
+        ? outEdges.map(function (e) { return '<button type="button" class="gh-jump-btn" data-next-node="' + escHtml(e.to) + '">+ ' + escHtml(e.to) + '</button>'; }).join('')
         : '<span style="color:#8D90A0;">End node</span>'),
       '    </div>',
       '  </div>',
@@ -1128,8 +1128,8 @@
       const inEdges = node ? (st.edges || []).filter(function (e) { return e.to === node.id; }) : [];
       const outEdges = node ? (st.edges || []).filter(function (e) { return e.from === node.id; }) : [];
       const jumpHtml = [].concat(
-        inEdges.map(function (e) { return '<button type="button" class="gh-jump-btn" data-bp-jump="' + e.from + '">&lt;- ' + e.from + '</button>'; }),
-        outEdges.map(function (e) { return '<button type="button" class="gh-jump-btn" style="border-color:#38BDF8;color:#38BDF8;" data-bp-jump="' + e.to + '">-&gt; ' + e.to + '</button>'; })
+        inEdges.map(function (e) { return '<button type="button" class="gh-jump-btn" data-bp-jump="' + escHtml(e.from) + '">&lt;- ' + escHtml(e.from) + '</button>'; }),
+        outEdges.map(function (e) { return '<button type="button" class="gh-jump-btn" style="border-color:#38BDF8;color:#38BDF8;" data-bp-jump="' + escHtml(e.to) + '">-&gt; ' + escHtml(e.to) + '</button>'; })
       ).join(' ');
 
       el.innerHTML = [
@@ -1302,6 +1302,7 @@
         }
         return;
       }
+      if (document.querySelector('.bp-tree-overlay.open')) return;
       if (k === 'u') { togglePanel('top'); return; }
       if (k === 'l') { togglePanel('left'); return; }
       if (k === 'r') { togglePanel('right'); return; }
@@ -1309,7 +1310,10 @@
       if (k === 'f') { toggleZen(); return; }
       if (k === 'o') {
         if (hubState.open) openPageWindow(hubState.selectedId || 'p02');
-        else openIdeNodeWindow(lastSelectedNodeId);
+        else {
+          const activeId = (window.BP_UML_STUDIO && window.BP_UML_STUDIO.getSelectedIds && window.BP_UML_STUDIO.getSelectedIds()[0]) || lastSelectedNodeId;
+          openIdeNodeWindow(activeId);
+        }
         return;
       }
 

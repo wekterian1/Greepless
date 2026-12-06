@@ -535,9 +535,11 @@
       });
     }
 
+    var done = state.nodes.filter(function (n) { return n.status === "done"; }).length;
+    var total = state.nodes.length;
+    var edges = state.edges.length;
     var sum = document.getElementById("statusSummary");
     if (sum) {
-      var done = state.nodes.filter(function (n) { return n.status === "done"; }).length;
       var partial = state.nodes.filter(function (n) { return n.status === "partial"; }).length;
       var planned = state.nodes.filter(function (n) { return n.status === "planned"; }).length;
       var broken = state.nodes.filter(function (n) { return n.status === "broken"; }).length;
@@ -545,8 +547,14 @@
         "🟢 Working (Shield): <strong>" + done + "</strong><br>" +
         "🟡 Partial: <strong>" + partial + "</strong> · 🔴 Broken: <strong>" + broken + "</strong><br>" +
         "⚪ Planned: <strong>" + planned + "</strong><br>" +
-        "🔷 Total: <strong>" + state.nodes.length + " Nodes</strong> · <strong>" + state.edges.length + " Wires</strong>";
+        "🔷 Total: <strong>" + total + " Nodes</strong> · <strong>" + edges + " Wires</strong>";
     }
+    var stBadge = document.getElementById("stStatusBadge");
+    if (stBadge) stBadge.textContent = done + "/" + total + " WORKING";
+    var stShield = document.getElementById("stShieldCount");
+    if (stShield) stShield.textContent = String(done);
+    var stSub = document.getElementById("stSummarySub");
+    if (stSub) stSub.textContent = total + " Nodes · " + edges + " Wires";
   }
 
   function renderCanvas() {
@@ -1797,7 +1805,13 @@
         updateDriftBadgeUI(d.drift || { synced: true, driftCount: 0, freshnessScore: 100 });
         if (bar) bar.hidden = true;
         var st = d.stats || {};
-        showToast("Opened " + d.projectName + " (" + (st.filesScanned || 0) + " files, " + (st.edgesCount || 0) + " real dependencies)");
+        if (st.truncated) {
+          var totalFound = st.totalFiles || st.totalDiscovered || st.filesFound || st.filesScanned || 0;
+          var capLimit = st.maxFiles || st.filesScanned || 150;
+          showToast("Warning: Scanned " + (st.filesScanned || 0) + " of " + totalFound + " files (capped at " + capLimit + ") — opened " + d.projectName + " (" + (st.edgesCount || 0) + " real dependencies)");
+        } else {
+          showToast("Opened " + d.projectName + " (" + (st.filesScanned || 0) + " files, " + (st.edgesCount || 0) + " real dependencies)");
+        }
       })
       .catch(function (e) { showToast("Error opening project: " + (e && e.message ? e.message : e)); })
       .finally(function () { if (applyBtn) applyBtn.disabled = false; });
@@ -1850,7 +1864,13 @@
         persistState(false);
         updateDriftBadgeUI({ synced: true, driftCount: 0, freshnessScore: 100 });
         var st = d.stats || {};
-        showToast("Scanned " + (st.filesScanned || 0) + " files -> " + (st.nodesCount || 0) + " nodes, " + (st.edgesCount || 0) + " real dependencies!");
+        if (st.truncated) {
+          var totalFound = st.totalFiles || st.totalDiscovered || st.filesFound || st.filesScanned || 0;
+          var capLimit = st.maxFiles || st.filesScanned || 150;
+          showToast("Warning: Scanned " + (st.filesScanned || 0) + " of " + totalFound + " files (capped at " + capLimit + ") — " + (st.nodesCount || 0) + " nodes, " + (st.edgesCount || 0) + " real dependencies");
+        } else {
+          showToast("Scanned " + (st.filesScanned || 0) + " files -> " + (st.nodesCount || 0) + " nodes, " + (st.edgesCount || 0) + " real dependencies!");
+        }
       })
       .catch(function (e) {
         showToast("Codebase scan failed: " + (e && e.message ? e.message : e));

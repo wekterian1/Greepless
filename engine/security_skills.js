@@ -213,9 +213,10 @@ function createSecuritySkillsStore(saveDir) {
 
   function deleteSkill(name) {
     ensureDirs();
+    const skillsAbs = path.resolve(SKILLS_DIR);
     const safe = path.basename(String(name || ""));
-    const full = path.resolve(SKILLS_DIR, safe);
-    if (!full.startsWith(path.resolve(SKILLS_DIR))) throw new Error("Forbidden");
+    const full = path.resolve(skillsAbs, safe);
+    if (full !== skillsAbs && !full.startsWith(skillsAbs + path.sep)) throw new Error("Forbidden");
     if (fs.existsSync(full) && fs.statSync(full).isFile()) fs.unlinkSync(full);
     return listSkills();
   }

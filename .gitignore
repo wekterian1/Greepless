@@ -6,6 +6,8 @@ saves/blueprint/obsidian_vision_cache.json
 saves/blueprint/compiled_blueprint.md
 saves/blueprint/file_notes.json
 saves/blueprint/api_profiles.json
+saves/blueprint/project_state_*.json
+saves/blueprint/last_project.json
 *.tmp
 *.log
 

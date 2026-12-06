@@ -8,8 +8,24 @@ const https = require('https');
 const DEFAULT_OLLAMA_URL = process.env.OLLAMA_URL || 'http://127.0.0.1:11434';
 const DEFAULT_VISION_MODEL = process.env.OBSIDIAN_VISION_MODEL || 'qwen2.5vl:7b';
 
+function isLocalhostUrl(rawUrl) {
+  if (typeof rawUrl !== 'string' || !rawUrl.trim()) return false;
+  let parsed;
+  try {
+    parsed = new URL(rawUrl.trim());
+  } catch (e) {
+    return false;
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+  const host = parsed.hostname.toLowerCase();
+  return host === '127.0.0.1' || host === 'localhost' || host === '[::1]' || host === '::1';
+}
+
 function postJson(urlStr, payload, timeoutMs) {
   return new Promise(function (resolve, reject) {
+    if (!isLocalhostUrl(urlStr)) {
+      return reject(new Error('SSRF Guard: Ollama Vision URL must be localhost (127.0.0.1, localhost, or ::1): ' + urlStr));
+    }
     const parsed = new URL(urlStr);
     const lib = parsed.protocol === 'https:' ? https : http;
     const body = Buffer.from(JSON.stringify(payload), 'utf8');
@@ -68,6 +84,9 @@ function createObsidianVisionCache(cacheFilePath) {
   async function scanImages(vaultStore, imagePaths, opts) {
     const o = opts || {};
     const ollamaUrl = String(o.ollamaUrl || DEFAULT_OLLAMA_URL).replace(/\/+$/, '');
+    if (!isLocalhostUrl(ollamaUrl)) {
+      throw new Error('SSRF Guard: Ollama Vision URL must be localhost (127.0.0.1, localhost, or ::1): ' + ollamaUrl);
+    }
     const model = String(o.model || DEFAULT_VISION_MODEL);
     const force = !!o.force;
     const cache = readCache();
@@ -114,4 +133,4 @@ function createObsidianVisionCache(cacheFilePath) {
   return { getSummaries: getSummaries, scanImages: scanImages };
 }
 
-module.exports = { createObsidianVisionCache: createObsidianVisionCache, DEFAULT_VISION_MODEL: DEFAULT_VISION_MODEL };
+module.exports = { createObsidianVisionCache: createObsidianVisionCache, DEFAULT_VISION_MODEL: DEFAULT_VISION_MODEL, isLocalhostUrl: isLocalhostUrl };

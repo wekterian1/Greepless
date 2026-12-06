@@ -54,6 +54,7 @@
   ];
 
   const origFetch = window.fetch.bind(window);
+  const DEMO_MTIME = Date.now();
   let cachedState = null;
 
   function jsonRes(obj, status) {
@@ -84,6 +85,22 @@
     const apiUrl = new URL(rawUrl.slice(apiIdx), 'http://demo.local');
     const p = apiUrl.pathname;
 
+    // Allow read-only POST /api/drift before write-blocker so Code Sync works on GitHub Pages
+    if (p === '/api/drift' && (method === 'GET' || method === 'POST')) {
+      const st = await loadStaticState();
+      return jsonRes({
+        ok: true,
+        drift: { synced: true, driftCount: 0, freshnessScore: 100, missingFiles: [], unmappedFiles: [], missingEdges: [] },
+        stats: {
+          filesScanned: (st.nodes || []).length,
+          nodesCount: (st.nodes || []).length,
+          edgesCount: (st.edges || []).length,
+          apiRoutesDetected: 2
+        },
+        readOnlyDemo: true
+      });
+    }
+
     // Read-only guard for write operations
     if (method !== 'GET' && p !== '/api/obsidian/ai-chat') {
       return jsonRes({
@@ -106,16 +123,16 @@
         readOnlyDemo: true
       });
     }
-    if (p === '/api/drift') {
-      return jsonRes({
-        ok: true,
-        drift: { synced: true, driftCount: 0, freshnessScore: 100, missingFiles: [], unmappedFiles: [], missingEdges: [] },
-        readOnlyDemo: true
-      });
-    }
     if (p === '/api/blueprint') {
       const st = await loadStaticState();
-      return jsonRes({ ok: true, state: st, readOnlyDemo: true });
+      return jsonRes({
+        ok: true,
+        projectName: 'Greepless (Live Preview)',
+        compiledRelPath: 'BlueprintUMLDiagram/saves/blueprint/compiled_blueprint.md',
+        state: st,
+        tree: DEMO_TREE,
+        readOnlyDemo: true
+      });
     }
     if (p === '/api/fs/tree') {
       return jsonRes({ ok: true, root: '~/Greepless', tree: DEMO_TREE, notes: {} });
@@ -143,29 +160,44 @@
       } catch (e) {}
       return jsonRes({ ok: true, path: target, content: DEMO_MD, size: DEMO_MD.length, truncated: false });
     }
-    if (p === '/api/obsidian/vault') {
+    if (p === '/api/obsidian/config') {
       return jsonRes({
         ok: true,
         vaultRoot: '~/Documents/obsidian/demo-vault',
-        files: [
-          { path: 'architecture-plan.canvas', type: 'canvas', size: 1024, mtimeMs: Date.now() },
-          { path: 'overview.md', type: 'md', size: DEMO_MD.length, mtimeMs: Date.now() }
-        ]
+        exists: true
       });
     }
-    if (p === '/api/obsidian/file') {
+    if (p === '/api/obsidian/list') {
+      return jsonRes({
+        ok: true,
+        vaultRoot: '~/Documents/obsidian/demo-vault',
+        canvas: [{ path: 'architecture-plan.canvas', name: 'architecture-plan.canvas', mtime: DEMO_MTIME, size: JSON.stringify(DEMO_CANVAS).length }],
+        markdown: [{ path: 'overview.md', name: 'overview.md', mtime: DEMO_MTIME, size: DEMO_MD.length }],
+        assets: []
+      });
+    }
+    if (p === '/api/obsidian/canvas') {
       const fp = apiUrl.searchParams.get('path') || 'architecture-plan.canvas';
-      const isCanvas = fp.endsWith('.canvas');
-      const content = isCanvas ? JSON.stringify(DEMO_CANVAS, null, 2) : DEMO_MD;
       return jsonRes({
         ok: true,
         path: fp,
-        type: isCanvas ? 'canvas' : 'md',
-        content: content,
-        parsed: isCanvas ? DEMO_CANVAS : null,
-        mtimeMs: Date.now(),
-        sha256: 'demo-static-sha256'
+        canvas: DEMO_CANVAS,
+        mtime: DEMO_MTIME,
+        hash: 'demo-static-sha256'
       });
+    }
+    if (p === '/api/obsidian/markdown') {
+      const fp = apiUrl.searchParams.get('path') || 'overview.md';
+      return jsonRes({
+        ok: true,
+        path: fp,
+        content: DEMO_MD,
+        mtime: DEMO_MTIME,
+        hash: 'demo-md-sha256'
+      });
+    }
+    if (p === '/api/obsidian/vision-cache') {
+      return jsonRes({ ok: true, summaries: {} });
     }
     if (p === '/api/obsidian/ai-chat') {
       return jsonRes({
@@ -175,17 +207,27 @@
         reply: 'Interactive preview mode on GitHub Pages does not connect to a local Ollama server. Clone the repo and run `node server.js` locally to chat with Ollama or Antigravity CLI.'
       });
     }
-    if (p === '/api/apis') {
-      return jsonRes({ ok: true, profiles: [], presets: [] });
+    if (p === '/api/runners') {
+      return jsonRes({ ok: true, apis: [], presets: [] });
     }
-    if (p === '/api/security/policy') {
-      return jsonRes({ ok: true, policy: { allowInternet: false, allowSkillDownload: false, allowlist: ['127.0.0.1', 'localhost'] } });
+    if (p === '/api/security') {
+      return jsonRes({
+        ok: true,
+        policy: {
+          allowInternet: false,
+          allowSkillDownload: false,
+          allowedDomains: ['raw.githubusercontent.com', 'github.com', 'gist.githubusercontent.com', 'docs.mermaidchart.com'],
+          maxResponseKb: 256,
+          timeoutMs: 15000,
+          maskSecretsInLogs: true
+        }
+      });
     }
     if (p === '/api/skills') {
       return jsonRes({ ok: true, skills: [] });
     }
     if (p === '/api/ui-builder') {
-      return jsonRes({ ok: true, items: [] });
+      return jsonRes({ ok: true, components: [], assets: [] });
     }
 
     return jsonRes({ ok: true, readOnlyDemo: true });

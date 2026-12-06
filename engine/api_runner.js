@@ -181,6 +181,28 @@ function makeDefaultApis(presetId) {
   ];
 }
 
+function isLocalhostUrl(rawUrl) {
+  if (typeof rawUrl !== "string" || !rawUrl.trim()) return false;
+  let parsed;
+  try {
+    parsed = new URL(rawUrl.trim());
+  } catch (e) {
+    return false;
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return false;
+  const host = parsed.hostname.toLowerCase();
+  return host === "127.0.0.1" || host === "localhost" || host === "[::1]" || host === "::1";
+}
+
+function assertAllowedRunnerUrl(rawUrl, apiCfg) {
+  const kind = apiCfg && apiCfg.kind;
+  const isLocalOnlyKind = kind === "ollama" || kind === "comfyui";
+  const allowRemote = !isLocalOnlyKind && Boolean(apiCfg && apiCfg.allowRemote === true);
+  if (!allowRemote && !isLocalhostUrl(rawUrl)) {
+    throw new Error("SSRF Guard: Only localhost URLs (127.0.0.1, localhost, ::1) are allowed: " + rawUrl);
+  }
+}
+
 function httpRequestJson(fullUrl, method, headers, bodyObj, timeoutMs) {
   return new Promise(function (resolve, reject) {
     let parsed;
@@ -295,9 +317,12 @@ function createApiRunnerStore(saveDir) {
   async function pingApi(apiCfg) {
     const base = String(apiCfg.baseUrl || "").replace(/\/+$/, "");
     if (!base) throw new Error("baseUrl cannot be empty.");
+    assertAllowedRunnerUrl(base, apiCfg);
 
     if (apiCfg.kind === "ollama") {
-      const r = await httpRequestJson(base + "/api/tags", "GET", apiCfg.headers, null, 5000);
+      const targetUrl = base + "/api/tags";
+      assertAllowedRunnerUrl(targetUrl, apiCfg);
+      const r = await httpRequestJson(targetUrl, "GET", apiCfg.headers, null, 5000);
       const models = (r.json && Array.isArray(r.json.models)) ? r.json.models.map(function (m) { return m.name; }) : [];
       const installed = apiCfg.model ? models.includes(apiCfg.model) : true;
       return {
@@ -306,27 +331,37 @@ function createApiRunnerStore(saveDir) {
       };
     }
     if (apiCfg.kind === "comfyui") {
-      const r = await httpRequestJson(base + "/system_stats", "GET", apiCfg.headers, null, 5000);
+      const targetUrl = base + "/system_stats";
+      assertAllowedRunnerUrl(targetUrl, apiCfg);
+      const r = await httpRequestJson(targetUrl, "GET", apiCfg.headers, null, 5000);
       const dev = r.json && Array.isArray(r.json.devices) && r.json.devices[0] ? r.json.devices[0].name : "GPU";
       return { ok: r.ok, status: r.status, latencyMs: r.latencyMs, detail: "ComfyUI online (" + dev + ")", stats: r.json };
     }
     if (apiCfg.kind === "openai_compat") {
-      const r = await httpRequestJson(base + "/v1/models", "GET", apiCfg.headers, null, 6000);
+      const targetUrl = base + "/v1/models";
+      assertAllowedRunnerUrl(targetUrl, apiCfg);
+      const r = await httpRequestJson(targetUrl, "GET", apiCfg.headers, null, 6000);
       return { ok: r.ok, status: r.status, latencyMs: r.latencyMs, detail: "OpenAI-compatible API responded (HTTP " + r.status + ")" };
     }
     const ep = apiCfg.endpoint || "/";
-    const r = await httpRequestJson(base + (ep.startsWith("/") ? ep : ("/" + ep)), "GET", apiCfg.headers, null, 6000);
+    const targetUrl = base + (ep.startsWith("/") ? ep : ("/" + ep));
+    assertAllowedRunnerUrl(targetUrl, apiCfg);
+    const r = await httpRequestJson(targetUrl, "GET", apiCfg.headers, null, 6000);
     return { ok: r.ok, status: r.status, latencyMs: r.latencyMs, detail: "HTTP " + r.status };
   }
 
   async function runApi(apiCfg, input) {
     const base = String(apiCfg.baseUrl || "").replace(/\/+$/, "");
+    if (!base) throw new Error("baseUrl cannot be empty.");
+    assertAllowedRunnerUrl(base, apiCfg);
     const prompt = String((input && input.prompt) != null ? input.prompt : (apiCfg.defaultPrompt || ""));
     const customBody = input && input.bodyJson;
     const timeoutMs = Number((input && input.timeoutMs) || 60000);
 
     if (apiCfg.kind === "ollama") {
       const ep = apiCfg.endpoint || "/api/generate";
+      const targetUrl = base + (ep.startsWith("/") ? ep : ("/" + ep));
+      assertAllowedRunnerUrl(targetUrl, apiCfg);
       const payload = customBody || {
         model: (input && input.model) || apiCfg.model || "qwen2.5-coder:7b",
         prompt: prompt,
@@ -335,7 +370,7 @@ function createApiRunnerStore(saveDir) {
         stream: false,
         options: Object.assign({ temperature: 0, seed: 42, num_ctx: 8192 }, apiCfg.options || {})
       };
-      const r = await httpRequestJson(base + ep, "POST", apiCfg.headers, payload, timeoutMs);
+      const r = await httpRequestJson(targetUrl, "POST", apiCfg.headers, payload, timeoutMs);
       let thinking = "";
       let finalAnswer = "";
       if (r.json && typeof r.json === "object" && ("response" in r.json || "thinking" in r.json || "message" in r.json)) {
@@ -373,8 +408,11 @@ function createApiRunnerStore(saveDir) {
         try { wf = JSON.parse(prompt); } catch (e) {}
       }
       if (wf && typeof wf === "object") {
+        const ep = apiCfg.endpoint || "/prompt";
+        const targetUrl = base + (ep.startsWith("/") ? ep : ("/" + ep));
+        assertAllowedRunnerUrl(targetUrl, apiCfg);
         const payload = wf.prompt ? wf : { prompt: wf };
-        const r = await httpRequestJson(base + (apiCfg.endpoint || "/prompt"), "POST", apiCfg.headers, payload, timeoutMs);
+        const r = await httpRequestJson(targetUrl, "POST", apiCfg.headers, payload, timeoutMs);
         return {
           ok: r.ok, status: r.status, latencyMs: r.latencyMs,
           outputText: r.json && r.json.prompt_id ? ("🎨 ComfyUI job queued! prompt_id: " + r.json.prompt_id) : r.raw,
@@ -391,6 +429,8 @@ function createApiRunnerStore(saveDir) {
 
     if (apiCfg.kind === "openai_compat") {
       const ep = apiCfg.endpoint || "/v1/chat/completions";
+      const targetUrl = base + (ep.startsWith("/") ? ep : ("/" + ep));
+      assertAllowedRunnerUrl(targetUrl, apiCfg);
       const msgs = [];
       if (apiCfg.systemPrompt) msgs.push({ role: "system", content: apiCfg.systemPrompt });
       msgs.push({ role: "user", content: prompt });
@@ -399,7 +439,7 @@ function createApiRunnerStore(saveDir) {
         messages: msgs,
         temperature: (apiCfg.options && apiCfg.options.temperature != null) ? apiCfg.options.temperature : 0
       };
-      const r = await httpRequestJson(base + ep, "POST", apiCfg.headers, payload, timeoutMs);
+      const r = await httpRequestJson(targetUrl, "POST", apiCfg.headers, payload, timeoutMs);
       const txt = r.json && r.json.choices && r.json.choices[0] && r.json.choices[0].message
         ? r.json.choices[0].message.content
         : r.raw;
@@ -408,6 +448,7 @@ function createApiRunnerStore(saveDir) {
 
     const ep = apiCfg.endpoint || "/";
     const url = base + (ep.startsWith("/") ? ep : ("/" + ep));
+    assertAllowedRunnerUrl(url, apiCfg);
     const method = (apiCfg.method || "POST").toUpperCase();
     const payload = (method === "GET" || method === "HEAD") ? null : (customBody || (prompt ? { prompt: prompt } : {}));
     const r = await httpRequestJson(url, method, apiCfg.headers, payload, timeoutMs);
@@ -420,11 +461,18 @@ function createApiRunnerStore(saveDir) {
 
   async function unloadOllamaModel(baseUrl, model) {
     const base = String(baseUrl || "http://127.0.0.1:11434").replace(/\/+$/, "");
-    const r = await httpRequestJson(base + "/api/generate", "POST", {}, { model: model, keep_alive: 0 }, 10000);
+    if (!isLocalhostUrl(base)) {
+      throw new Error("SSRF Guard: Ollama unload is restricted to localhost URLs only: " + base);
+    }
+    const targetUrl = base + "/api/generate";
+    if (!isLocalhostUrl(targetUrl)) {
+      throw new Error("SSRF Guard: Ollama unload is restricted to localhost URLs only: " + targetUrl);
+    }
+    const r = await httpRequestJson(targetUrl, "POST", {}, { model: model, keep_alive: 0 }, 10000);
     return { ok: r.ok, status: r.status, latencyMs: r.latencyMs };
   }
 
   return { loadApis, saveApis, applyProjectPreset, upsertApi, deleteApi, pingApi, runApi, unloadOllamaModel, APIS_FILE, PROJECT_PRESETS };
 }
 
-module.exports = { createApiRunnerStore, makeDefaultApis, PROJECT_PRESETS };
+module.exports = { createApiRunnerStore, makeDefaultApis, PROJECT_PRESETS, isLocalhostUrl };

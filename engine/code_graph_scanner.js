@@ -51,18 +51,18 @@ function classifyLayer(relPath) {
 
 function collectCodeFiles(rootDir, opts) {
   const o = opts || {};
-  const maxDepth = typeof o.maxDepth === "number" ? o.maxDepth : 5;
-  const maxFiles = typeof o.maxFiles === "number" ? o.maxFiles : 80;
+  const maxDepth = typeof o.maxDepth === "number" ? o.maxDepth : 6;
+  const maxFiles = typeof o.maxFiles === "number" ? o.maxFiles : 150;
   const ignoreDirs = o.ignoreDirs || DEFAULT_IGNORE_DIRS;
   const files = [];
+  let totalFilesFound = 0;
 
   function walk(dir, depth) {
-    if (depth > maxDepth || files.length >= maxFiles) return;
+    if (depth > maxDepth) return;
     let entries = [];
     try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
     entries.sort((a, b) => a.name.localeCompare(b.name));
     for (const ent of entries) {
-      if (files.length >= maxFiles) break;
       if (ent.name.startsWith(".")) continue;
       if (ent.isDirectory()) {
         if (ignoreDirs.has(ent.name)) continue;
@@ -70,15 +70,115 @@ function collectCodeFiles(rootDir, opts) {
       } else {
         const ext = path.extname(ent.name).toLowerCase();
         if (!CODE_EXTS.has(ext)) continue;
-        const full = path.join(dir, ent.name);
-        const rel = toPosix(path.relative(rootDir, full));
-        files.push({ full, rel, ext, name: ent.name });
+        totalFilesFound++;
+        if (files.length < maxFiles) {
+          const full = path.join(dir, ent.name);
+          const rel = toPosix(path.relative(rootDir, full));
+          files.push({ full, rel, ext, name: ent.name });
+        }
       }
     }
   }
 
   walk(rootDir, 0);
-  return files;
+  return { files, totalFilesFound };
+}
+
+function stripComments(code, style) {
+  if (!code) return "";
+  if (style === "html") {
+    return code.replace(/<!--[\s\S]*?-->/g, "");
+  }
+  const len = code.length;
+  let out = "";
+  let i = 0;
+
+  if (style === "python") {
+    while (i < len) {
+      const ch = code[i];
+      if ((ch === "'" || ch === '"') && code[i + 1] === ch && code[i + 2] === ch) {
+        const q3 = ch + ch + ch;
+        out += q3;
+        i += 3;
+        while (i < len) {
+          if (code[i] === "\\" && i + 1 < len) {
+            out += code[i] + code[i + 1];
+            i += 2;
+          } else if (code.slice(i, i + 3) === q3) {
+            out += q3;
+            i += 3;
+            break;
+          } else {
+            out += code[i++];
+          }
+        }
+      } else if (ch === "'" || ch === '"') {
+        out += ch;
+        i++;
+        while (i < len) {
+          if (code[i] === "\\" && i + 1 < len) {
+            out += code[i] + code[i + 1];
+            i += 2;
+          } else if (code[i] === ch) {
+            out += ch;
+            i++;
+            break;
+          } else if (code[i] === "\n") {
+            out += "\n";
+            i++;
+            break;
+          } else {
+            out += code[i++];
+          }
+        }
+      } else if (ch === "#") {
+        while (i < len && code[i] !== "\n") i++;
+      } else {
+        out += code[i++];
+      }
+    }
+    return out;
+  }
+
+  // C-style comments: JS, TS, C, C++, Java, Kotlin
+  while (i < len) {
+    const ch = code[i];
+    const next = i + 1 < len ? code[i + 1] : "";
+    if (ch === "'" || ch === '"' || ch === "`") {
+      out += ch;
+      i++;
+      while (i < len) {
+        if (code[i] === "\\" && i + 1 < len) {
+          out += code[i] + code[i + 1];
+          i += 2;
+        } else if (code[i] === ch) {
+          out += ch;
+          i++;
+          break;
+        } else if (ch !== "`" && code[i] === "\n") {
+          out += "\n";
+          i++;
+          break;
+        } else {
+          out += code[i++];
+        }
+      }
+    } else if (ch === "/" && next === "/") {
+      i += 2;
+      while (i < len && code[i] !== "\n") i++;
+    } else if (ch === "/" && next === "*") {
+      i += 2;
+      while (i < len && !(code[i] === "*" && code[i + 1] === "/")) {
+        if (code[i] === "\n") out += "\n";
+        i++;
+      }
+      if (i < len) i += 2;
+      out += " ";
+    } else {
+      out += code[i++];
+    }
+  }
+  return out;
 }
 
 function resolveLocalTarget(fromRel, rawSpec, fileSet) {
@@ -89,7 +189,15 @@ function resolveLocalTarget(fromRel, rawSpec, fileSet) {
   const baseDir = path.posix.dirname(fromRel);
   const candidates = [];
 
-  if (spec.startsWith(".") || spec.startsWith("/")) {
+  const pyRelMatch = /^(\.+)([A-Za-z_][A-Za-z0-9_.]*)$/.exec(spec);
+  if (pyRelMatch) {
+    const dots = pyRelMatch[1].length;
+    const modPath = pyRelMatch[2].replace(/\./g, "/");
+    const up = dots > 1 ? "../".repeat(dots - 1) : "./";
+    const joined = path.posix.normalize(path.posix.join(baseDir, up + modPath));
+    candidates.push(joined);
+    candidates.push(joined + "/__init__.py");
+  } else if (spec.startsWith(".") || spec.startsWith("/")) {
     const joined = spec.startsWith("/")
       ? spec.replace(/^\/+/, "")
       : path.posix.normalize(path.posix.join(baseDir, spec));
@@ -98,7 +206,9 @@ function resolveLocalTarget(fromRel, rawSpec, fileSet) {
     // Support relative HTML script/link paths (e.g. "ui/grid-hub.js") or Python dotted modules
     candidates.push(path.posix.normalize(path.posix.join(baseDir, spec)));
     if (spec.includes(".") && !/\.[a-z0-9]{1,5}$/i.test(spec)) {
-      candidates.push(spec.replace(/\./g, "/") + ".py");
+      const dotted = spec.replace(/\./g, "/");
+      candidates.push(dotted + ".py");
+      candidates.push(dotted + "/__init__.py");
     }
   }
 
@@ -119,23 +229,26 @@ function extractDependencies(fileInfo, content, fileSet) {
   const ext = fileInfo.ext;
 
   if (ext === ".html") {
+    const clean = stripComments(content, "html");
     const scriptRe = /<script[^>]+src=["']([^"']+)["']/gi;
     let m;
-    while ((m = scriptRe.exec(content)) !== null) {
+    while ((m = scriptRe.exec(clean)) !== null) {
       const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet);
       if (target && target !== fileInfo.rel) deps.push({ to: target, label: "script" });
     }
   } else if (ext === ".c" || ext === ".cc" || ext === ".cpp" || ext === ".cxx" || ext === ".h" || ext === ".hpp" || ext === ".hh") {
+    const clean = stripComments(content, "c");
     const incRe = /^\s*#\s*include\s*"([^"]+)"/gm;
     let m;
-    while ((m = incRe.exec(content)) !== null) {
+    while ((m = incRe.exec(clean)) !== null) {
       const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet);
       if (target && target !== fileInfo.rel) deps.push({ to: target, label: "include" });
     }
   } else if (ext === ".kt" || ext === ".java") {
+    const clean = stripComments(content, "c");
     const jvmImpRe = /^\s*import\s+([A-Za-z0-9_.]+)/gm;
     let m;
-    while ((m = jvmImpRe.exec(content)) !== null) {
+    while ((m = jvmImpRe.exec(clean)) !== null) {
       const cls = m[1].split(".").pop();
       if (!cls || cls === "*") continue;
       for (const cand of fileSet) {
@@ -146,43 +259,57 @@ function extractDependencies(fileInfo, content, fileSet) {
       }
     }
   } else if (ext === ".py") {
-    const pyFromRe = /^\s*from\s+([A-Za-z0-9_.]+)\s+import\b/gm;
+    const clean = stripComments(content, "python");
+    const pyFromRe = /^\s*from\s+([A-Za-z0-9_.]+)\s+import\s+([A-Za-z0-9_,\s*]+)/gm;
     const pyImpRe = /^\s*import\s+([A-Za-z0-9_.]+)/gm;
     let m;
-    while ((m = pyFromRe.exec(content)) !== null) {
-      const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet);
-      if (target && target !== fileInfo.rel) deps.push({ to: target, label: "import" });
+    while ((m = pyFromRe.exec(clean)) !== null) {
+      const modSpec = m[1];
+      if (/^\.+$/.test(modSpec)) {
+        const names = m[2].split(",").map(s => s.trim().split(/\s+/)[0]).filter(Boolean);
+        for (const nm of names) {
+          if (nm === "*") continue;
+          const target = resolveLocalTarget(fileInfo.rel, modSpec + nm, fileSet);
+          if (target && target !== fileInfo.rel) deps.push({ to: target, label: "import" });
+        }
+      } else {
+        const target = resolveLocalTarget(fileInfo.rel, modSpec, fileSet);
+        if (target && target !== fileInfo.rel) deps.push({ to: target, label: "import" });
+      }
     }
-    while ((m = pyImpRe.exec(content)) !== null) {
+    while ((m = pyImpRe.exec(clean)) !== null) {
       const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet);
       if (target && target !== fileInfo.rel) deps.push({ to: target, label: "import" });
     }
   } else {
+    const clean = stripComments(content, "c");
     // JS / TS: require('...'), import ... from '...', import('...')
     const reqRe = /\brequire\s*\(\s*["']([^"']+)["']\s*\)/g;
     const impRe = /\bimport\s+(?:[^"']*?\s+from\s+)?["']([^"']+)["']/g;
     const dynRe = /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g;
     let m;
-    while ((m = reqRe.exec(content)) !== null) {
+    while ((m = reqRe.exec(clean)) !== null) {
       const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet);
       if (target && target !== fileInfo.rel) deps.push({ to: target, label: "require" });
     }
-    while ((m = impRe.exec(content)) !== null) {
+    while ((m = impRe.exec(clean)) !== null) {
       const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet);
       if (target && target !== fileInfo.rel) deps.push({ to: target, label: "import" });
     }
-    while ((m = dynRe.exec(content)) !== null) {
+    while ((m = dynRe.exec(clean)) !== null) {
       const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet);
       if (target && target !== fileInfo.rel) deps.push({ to: target, label: "import" });
     }
 
-    // Detect API calls (fetch('/api/...')) and API route definitions ('/api/...')
-    const fetchApiRe = /fetch\s*\(\s*["'`](\/api\/[A-Za-z0-9_\-/]+)/g;
-    while ((m = fetchApiRe.exec(content)) !== null) apiCalls.push(m[1]);
+    // Detect API calls: fetch('/api/...'), fetch(`${apiBase}/api/...`), fetch((apiBase || "") + "/api/...")
+    const fetchDirectRe = /\bfetch\s*\(\s*["'`](?:[^"'`\r\n]{0,120}?)(\/api\/[A-Za-z0-9_\-/]+)/g;
+    const fetchConcatRe = /\bfetch\s*\(\s*(?:[^;{}\r\n]{1,120}?)\+\s*["'`](?:[^"'`\r\n]{0,120}?)(\/api\/[A-Za-z0-9_\-/]+)/g;
+    while ((m = fetchDirectRe.exec(clean)) !== null) apiCalls.push(m[1]);
+    while ((m = fetchConcatRe.exec(clean)) !== null) apiCalls.push(m[1]);
 
-    if (/(rawUrl|pathname|app\.(get|post|put|delete)|router\.)/.test(content)) {
+    if (/(rawUrl|pathname|app\.(get|post|put|delete)|router\.)/.test(clean)) {
       const routeDefRe = /["'](\/api\/[A-Za-z0-9_\-/]+)["']/g;
-      while ((m = routeDefRe.exec(content)) !== null) apiDefs.push(m[1]);
+      while ((m = routeDefRe.exec(clean)) !== null) apiDefs.push(m[1]);
     }
   }
 
@@ -192,7 +319,9 @@ function extractDependencies(fileInfo, content, fileSet) {
 function scanCodebase(rootDir, opts) {
   const o = opts || {};
   const absRoot = path.resolve(rootDir);
-  const files = collectCodeFiles(absRoot, o);
+  const collected = collectCodeFiles(absRoot, o);
+  const files = collected.files;
+  const totalFilesFound = collected.totalFilesFound;
   const fileSet = new Set(files.map(f => f.rel));
 
   const idByRel = new Map();
@@ -272,11 +401,13 @@ function scanCodebase(rootDir, opts) {
 
   return {
     projectName: o.projectName || path.basename(absRoot),
-    mermaidDir: "LR",
+    mermaidDirection: "LR",
     nodes,
     edges,
     stats: {
       filesScanned: files.length,
+      totalFilesFound,
+      truncated: totalFilesFound > files.length,
       nodesCount: nodes.length,
       edgesCount: edges.length,
       apiRoutesDetected: apiProviders.size
@@ -287,29 +418,88 @@ function scanCodebase(rootDir, opts) {
 function mergeWithExistingState(existingState, scannedGraph) {
   const prev = existingState || {};
   const prevNodes = Array.isArray(prev.nodes) ? prev.nodes : [];
+  const prevEdges = Array.isArray(prev.edges) ? prev.edges : [];
   const prevByFile = new Map();
+  const customNodes = [];
+
   for (const n of prevNodes) {
-    if (n && n.file) prevByFile.set(toPosix(n.file), n);
+    if (!n) continue;
+    const f = typeof n.file === "string" ? toPosix(n.file).trim() : "";
+    if (f) {
+      prevByFile.set(f, n);
+    } else {
+      customNodes.push(n);
+    }
   }
 
-  const mergedNodes = scannedGraph.nodes.map(sn => {
-    const old = prevByFile.get(toPosix(sn.file));
+  const idRemap = new Map();
+  const usedIds = new Set();
+
+  const mergedFileNodes = scannedGraph.nodes.map(sn => {
+    usedIds.add(sn.id);
+    const old = prevByFile.get(toPosix(sn.file).trim());
     if (!old) return sn;
-    // Preserve user's Working System Shield status, custom title, and summary!
-    return Object.assign({}, sn, {
+    if (old.id) idRemap.set(old.id, sn.id);
+    // Non-destructively preserve user layout, Working System Shield status, styling, and metadata
+    const merged = Object.assign({}, sn, {
+      x: typeof old.x === "number" ? old.x : sn.x,
+      y: typeof old.y === "number" ? old.y : sn.y,
       status: old.status || sn.status,
+      color: old.color || sn.color,
       title: old.title || sn.title,
       summary: (old.summary && !old.summary.startsWith("Auto-scanned")) ? old.summary : sn.summary
     });
+    if (old.thumbUrl !== undefined) merged.thumbUrl = old.thumbUrl;
+    if (old.apiId !== undefined) merged.apiId = old.apiId;
+    if (old.uiComponentId !== undefined) merged.uiComponentId = old.uiComponentId;
+    return merged;
   });
+
+  // Preserve custom non-file architecture nodes (e.g., external DB, Redis, SaaS services)
+  const customIdSet = new Set();
+  const preservedCustomNodes = customNodes.map(cn => {
+    let cid = cn.id || "CUSTOM_NODE";
+    if (usedIds.has(cid)) {
+      let idx = 2;
+      while (usedIds.has(cid + "_" + idx)) idx++;
+      cid = cid + "_" + idx;
+    }
+    usedIds.add(cid);
+    customIdSet.add(cid);
+    if (cn.id) idRemap.set(cn.id, cid);
+    return Object.assign({}, cn, { id: cid });
+  });
+
+  const mergedNodes = mergedFileNodes.concat(preservedCustomNodes);
+  const allNodeIds = new Set(mergedNodes.map(n => n.id));
+
+  // Preserve manual edges connected to preserved custom non-file nodes (deduplicated)
+  const mergedEdges = scannedGraph.edges.slice();
+  const edgeKeys = new Set(mergedEdges.map(e => e.from + "->" + e.to));
+  for (const e of prevEdges) {
+    if (!e || !e.from || !e.to) continue;
+    const from = idRemap.get(e.from) || e.from;
+    const to = idRemap.get(e.to) || e.to;
+    if (from === to) continue;
+    if (!customIdSet.has(from) && !customIdSet.has(to)) continue;
+    if (!allNodeIds.has(from) || !allNodeIds.has(to)) continue;
+    const key = from + "->" + to;
+    if (edgeKeys.has(key)) continue;
+    edgeKeys.add(key);
+    mergedEdges.push(Object.assign({}, e, { from, to }));
+  }
+
+  const priorityLevels = Array.isArray(prev.priorityLevels)
+    ? prev.priorityLevels
+    : (Array.isArray(prev.priorities) ? prev.priorities : undefined);
 
   return {
     projectName: prev.projectName || scannedGraph.projectName,
-    mermaidDir: prev.mermaidDir || "LR",
+    mermaidDirection: prev.mermaidDirection || prev.mermaidDir || scannedGraph.mermaidDirection || "LR",
     nodes: mergedNodes,
-    edges: scannedGraph.edges,
+    edges: mergedEdges,
     regions: Array.isArray(prev.regions) ? prev.regions : [],
-    priorities: Array.isArray(prev.priorities) ? prev.priorities : undefined
+    priorityLevels
   };
 }
 

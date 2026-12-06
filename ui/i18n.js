@@ -80,7 +80,13 @@
       'Change Log': 'Değişiklik Logu',
       'Search: Node, API, DB, Comment...': 'Ara: Node, API, DB, Yorum...',
       'Search modules or tools...': 'Modül veya araç ara...',
-      'Write an AI task comment or file note for this area...': 'Bu alan için AI görev yorumu veya dosya notu yazın...'
+      'Write an AI task comment or file note for this area...': 'Bu alan için AI görev yorumu veya dosya notu yazın...',
+      'Open Project': 'Proje Aç',
+      'Scan Codebase': 'Kod Tabanını Tara',
+      'Browse...': 'Gözat...',
+      'Open & Scan': 'Aç & Tara',
+      'Open Local Project Folder & Auto-Scan Codebase': 'Yerel Proje Klasörünü Aç & Kod Tabanını Otomatik Tara',
+      'Close': 'Kapat'
     },
     es: {
       'Grid Hub': 'Centro Grid',
@@ -148,7 +154,13 @@
       'Change Log': 'Historial',
       'Search: Node, API, DB, Comment...': 'Buscar: Nodo, API, BD, Comentario...',
       'Search modules or tools...': 'Buscar módulos o herramientas...',
-      'Write an AI task comment or file note for this area...': 'Escribe un comentario o nota IA para esta área...'
+      'Write an AI task comment or file note for this area...': 'Escribe un comentario o nota IA para esta área...',
+      'Open Project': 'Abrir Proyecto',
+      'Scan Codebase': 'Escanear Código',
+      'Browse...': 'Explorar...',
+      'Open & Scan': 'Abrir y Escanear',
+      'Open Local Project Folder & Auto-Scan Codebase': 'Abrir Carpeta de Proyecto Local y Auto-Escanear Código',
+      'Close': 'Cerrar'
     },
     de: {
       'Grid Hub': 'Grid-Hub',
@@ -216,7 +228,13 @@
       'Change Log': 'Änderungsprotokoll',
       'Search: Node, API, DB, Comment...': 'Suchen: Knoten, API, DB, Kommentar...',
       'Search modules or tools...': 'Module oder Werkzeuge suchen...',
-      'Write an AI task comment or file note for this area...': 'KI-Aufgabenkommentar oder Dateinotiz eingeben...'
+      'Write an AI task comment or file note for this area...': 'KI-Aufgabenkommentar oder Dateinotiz eingeben...',
+      'Open Project': 'Projekt öffnen',
+      'Scan Codebase': 'Codebasis scannen',
+      'Browse...': 'Durchsuchen...',
+      'Open & Scan': 'Öffnen & Scannen',
+      'Open Local Project Folder & Auto-Scan Codebase': 'Lokalen Projektordner öffnen & Codebasis automatisch scannen',
+      'Close': 'Schließen'
     },
     fr: {
       'Grid Hub': 'Hub Grille',
@@ -284,7 +302,13 @@
       'Change Log': 'Journal',
       'Search: Node, API, DB, Comment...': 'Rechercher : Nœud, API, BD, Commentaire...',
       'Search modules or tools...': 'Rechercher modules ou outils...',
-      'Write an AI task comment or file note for this area...': 'Écrire une note ou tâche IA pour cette zone...'
+      'Write an AI task comment or file note for this area...': 'Écrire une note ou tâche IA pour cette zone...',
+      'Open Project': 'Ouvrir Projet',
+      'Scan Codebase': 'Scanner le Code',
+      'Browse...': 'Parcourir...',
+      'Open & Scan': 'Ouvrir & Scanner',
+      'Open Local Project Folder & Auto-Scan Codebase': 'Ouvrir le Dossier de Projet Local & Auto-Scanner le Code',
+      'Close': 'Fermer'
     },
     pt: {
       'Grid Hub': 'Hub Grade',
@@ -352,7 +376,13 @@
       'Change Log': 'Histórico',
       'Search: Node, API, DB, Comment...': 'Buscar: Nó, API, BD, Comentário...',
       'Search modules or tools...': 'Buscar módulos ou ferramentas...',
-      'Write an AI task comment or file note for this area...': 'Escreva uma nota ou tarefa IA para esta área...'
+      'Write an AI task comment or file note for this area...': 'Escreva uma nota ou tarefa IA para esta área...',
+      'Open Project': 'Abrir Projeto',
+      'Scan Codebase': 'Escanear Código',
+      'Browse...': 'Procurar...',
+      'Open & Scan': 'Abrir e Escanear',
+      'Open Local Project Folder & Auto-Scan Codebase': 'Abrir Pasta de Projeto Local e Auto-Escanear Código',
+      'Close': 'Fechar'
     },
     it: {
       'Grid Hub': 'Hub Griglia',
@@ -420,7 +450,13 @@
       'Change Log': 'Cronologia',
       'Search: Node, API, DB, Comment...': 'Cerca: Nodo, API, DB, Commento...',
       'Search modules or tools...': 'Cerca moduli o strumenti...',
-      'Write an AI task comment or file note for this area...': 'Scrivi un commento o nota IA per questa area...'
+      'Write an AI task comment or file note for this area...': 'Scrivi un commento o nota IA per questa area...',
+      'Open Project': 'Apri Progetto',
+      'Scan Codebase': 'Scansiona Codice',
+      'Browse...': 'Sfoglia...',
+      'Open & Scan': 'Apri e Scansiona',
+      'Open Local Project Folder & Auto-Scan Codebase': 'Apri Cartella Progetto Locale e Auto-Scansiona Codice',
+      'Close': 'Chiudi'
     }
   };
 
@@ -455,7 +491,7 @@
         el.textContent = translateText(el.dataset.i18nEn, currentLang);
       }
     });
-    const inputs = scope.querySelectorAll('input[placeholder]');
+    const inputs = scope.querySelectorAll('input[placeholder], textarea[placeholder]');
     inputs.forEach(function (inp) {
       if (!inp.dataset.i18nPhEn) {
         const ph = (inp.getAttribute('placeholder') || '').trim();

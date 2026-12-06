@@ -30,17 +30,91 @@ async function run() {
     fs.mkdirSync(path.join(tmpDir, "core"), { recursive: true });
     fs.mkdirSync(path.join(tmpDir, "data"), { recursive: true });
     fs.mkdirSync(path.join(tmpDir, "tests"), { recursive: true });
+    fs.mkdirSync(path.join(tmpDir, "pypkg", "sub"), { recursive: true });
 
-    fs.writeFileSync(path.join(tmpDir, "index.html"), '<script src="ui/app.js"></script>', "utf8");
-    fs.writeFileSync(path.join(tmpDir, "ui", "app.js"), 'fetch("/api/orders");\n', "utf8");
-    fs.writeFileSync(path.join(tmpDir, "api", "server.js"), 'const eng = require("../core/engine");\nif (rawUrl === "/api/orders") {}\n', "utf8");
+    fs.writeFileSync(path.join(tmpDir, "index.html"), '<script src="ui/app.js"></script>\n<!-- <script src="data/store.js"></script> -->\n', "utf8");
+    fs.writeFileSync(
+      path.join(tmpDir, "ui", "app.js"),
+      [
+        '// const fake = require("../data/store.js");',
+        '/* import ghost from "../core/engine.js"; */',
+        'fetch((apiBase || "") + "/api/orders");',
+        'fetch(`${apiBase}/api/health`);'
+      ].join("\n") + "\n",
+      "utf8"
+    );
+    fs.writeFileSync(
+      path.join(tmpDir, "api", "server.js"),
+      'const eng = require("../core/engine");\nif (rawUrl === "/api/orders" || rawUrl === "/api/health") {}\n',
+      "utf8"
+    );
     fs.writeFileSync(path.join(tmpDir, "core", "engine.js"), 'import store from "../data/store.js";\n', "utf8");
     fs.writeFileSync(path.join(tmpDir, "data", "store.js"), "module.exports = {};\n", "utf8");
     fs.writeFileSync(path.join(tmpDir, "tests", "smoke.test.js"), 'require("../core/engine");\n', "utf8");
+    fs.writeFileSync(
+      path.join(tmpDir, "pypkg", "helper.py"),
+      "# from .ghost import nope\ndef run():\n    return 1\n",
+      "utf8"
+    );
+    fs.writeFileSync(
+      path.join(tmpDir, "pypkg", "main.py"),
+      "from .helper import run\n# from .sub.worker import unused\n",
+      "utf8"
+    );
+    fs.writeFileSync(
+      path.join(tmpDir, "pypkg", "sub", "worker.py"),
+      "from ..helper import run\n",
+      "utf8"
+    );
 
     const scanned = scanCodebase(tmpDir, { projectName: "DemoApp" });
-    assert.strictEqual(scanned.stats.filesScanned, 6, "Should scan all 6 files");
-    assert.ok(scanned.edges.length >= 5, "Should detect HTML script, fetch /api/, require, ESM import, and test edges");
+    assert.strictEqual(scanned.stats.filesScanned, 9, "Should scan all 9 files");
+    assert.strictEqual(scanned.stats.totalFilesFound, 9, "Should report totalFilesFound === 9");
+    assert.strictEqual(scanned.stats.truncated, false, "Should not be truncated under default maxFiles");
+    assert.strictEqual(scanned.mermaidDirection, "LR", "scanCodebase must output mermaidDirection");
+    assert.strictEqual(scanned.mermaidDir, undefined, "scanCodebase must not output legacy mermaidDir");
+    assert.ok(scanned.edges.length >= 7, "Should detect HTML script, concatenated/template fetch /api/, require, ESM import, Python relative imports, and test edges");
+
+    // Verify commented-out imports are ignored
+    const uiAppNode = scanned.nodes.find((n) => n.file === "ui/app.js");
+    const apiServerNode = scanned.nodes.find((n) => n.file === "api/server.js");
+    const coreEngineNode = scanned.nodes.find((n) => n.file === "core/engine.js");
+    const dataStoreNode = scanned.nodes.find((n) => n.file === "data/store.js");
+    assert.ok(
+      scanned.edges.some((e) => e.from === uiAppNode.id && e.to === apiServerNode.id),
+      "Concatenated fetch((apiBase || \"\") + \"/api/orders\") must wire ui/app.js -> api/server.js"
+    );
+    assert.ok(
+      !scanned.edges.some((e) => e.from === uiAppNode.id && e.to === dataStoreNode.id),
+      "Commented-out // require in ui/app.js must NOT be wired"
+    );
+    assert.ok(
+      !scanned.edges.some((e) => e.from === uiAppNode.id && e.to === coreEngineNode.id),
+      "Commented-out /* import */ in ui/app.js must NOT be wired"
+    );
+
+    // Verify Python relative imports (from .helper import run & from ..helper import run) and ignored # comment
+    const pyMainNode = scanned.nodes.find((n) => n.file === "pypkg/main.py");
+    const pyHelperNode = scanned.nodes.find((n) => n.file === "pypkg/helper.py");
+    const pyWorkerNode = scanned.nodes.find((n) => n.file === "pypkg/sub/worker.py");
+    assert.ok(
+      scanned.edges.some((e) => e.from === pyMainNode.id && e.to === pyHelperNode.id),
+      "Python relative import `from .helper import run` must be wired"
+    );
+    assert.ok(
+      scanned.edges.some((e) => e.from === pyWorkerNode.id && e.to === pyHelperNode.id),
+      "Python parent relative import `from ..helper import run` must be wired"
+    );
+    assert.ok(
+      !scanned.edges.some((e) => e.from === pyMainNode.id && e.to === pyWorkerNode.id),
+      "Commented-out Python `# from .sub.worker import unused` must NOT be wired"
+    );
+
+    // Verify truncation reporting when maxFiles is exceeded
+    const truncatedScan = scanCodebase(tmpDir, { projectName: "DemoApp", maxFiles: 2 });
+    assert.strictEqual(truncatedScan.stats.filesScanned, 2, "Should cap filesScanned at maxFiles=2");
+    assert.strictEqual(truncatedScan.stats.totalFilesFound, 9, "Should still report totalFilesFound=9");
+    assert.strictEqual(truncatedScan.stats.truncated, true, "Should report truncated=true when maxFiles is exceeded");
 
     // Verify layer classification
     assert.strictEqual(classifyLayer("index.html"), "ui");
@@ -49,27 +123,73 @@ async function run() {
     assert.strictEqual(classifyLayer("data/store.js"), "data");
     assert.strictEqual(classifyLayer("tests/smoke.test.js"), "infra");
 
-    // Verify merge preserves Working System Shield ("done") status
+    // Verify non-destructive merge: schema, (x, y), status, color, title, summary, metadata, custom non-file nodes & manual edges
     const existing = {
       projectName: "DemoApp",
+      mermaidDirection: "TB",
+      priorityLevels: [{ id: "P0", label: "CRITICAL", color: "#EF4444" }],
       nodes: [
-        { id: "CORE_ENGINE", title: "Shielded Core", file: "core/engine.js", status: "done" },
-        { id: "DELETED_OLD", title: "Removed Module", file: "core/deleted.js", status: "done" }
+        {
+          id: "OLD_CORE_ID",
+          title: "Shielded Core",
+          file: "core/engine.js",
+          status: "done",
+          x: 420,
+          y: 275,
+          color: "#FF00AA",
+          summary: "Custom architect summary",
+          thumbUrl: "assets/core.png",
+          apiId: "API_CORE_1",
+          uiComponentId: "UI_CORE_1"
+        },
+        { id: "DELETED_OLD", title: "Removed Module", file: "core/deleted.js", status: "done" },
+        { id: "REDIS_EXT", title: "External Redis", layer: "data", status: "done", x: 910, y: 120, color: "#DC2626", file: "", summary: "Manual infra box" }
       ],
-      edges: []
+      edges: [
+        { id: "MAN_E1", from: "OLD_CORE_ID", to: "REDIS_EXT", label: "cache" },
+        { id: "MAN_E2_DUP", from: "OLD_CORE_ID", to: "REDIS_EXT", label: "cache-dup" }
+      ]
     };
     const merged = mergeWithExistingState(existing, scanned);
+    assert.strictEqual(merged.mermaidDirection, "TB", "Merge must preserve mermaidDirection");
+    assert.strictEqual(merged.mermaidDir, undefined, "Merge must not emit legacy mermaidDir");
+    assert.ok(Array.isArray(merged.priorityLevels) && merged.priorityLevels.length === 1, "Merge must output priorityLevels");
+    assert.strictEqual(merged.priorities, undefined, "Merge must not emit legacy priorities");
+
     const coreNode = merged.nodes.find((n) => n.file === "core/engine.js");
     assert.strictEqual(coreNode.status, "done", "Merge must preserve Working System Shield status");
+    assert.strictEqual(coreNode.x, 420, "Merge must preserve user x coordinate");
+    assert.strictEqual(coreNode.y, 275, "Merge must preserve user y coordinate");
+    assert.strictEqual(coreNode.color, "#FF00AA", "Merge must preserve user color");
+    assert.strictEqual(coreNode.title, "Shielded Core", "Merge must preserve user title");
+    assert.strictEqual(coreNode.summary, "Custom architect summary", "Merge must preserve user summary");
+    assert.strictEqual(coreNode.thumbUrl, "assets/core.png", "Merge must preserve thumbUrl");
+    assert.strictEqual(coreNode.apiId, "API_CORE_1", "Merge must preserve apiId");
+    assert.strictEqual(coreNode.uiComponentId, "UI_CORE_1", "Merge must preserve uiComponentId");
+
+    const redisNode = merged.nodes.find((n) => n.id === "REDIS_EXT");
+    assert.ok(redisNode, "Merge must preserve custom non-file architecture nodes");
+    assert.strictEqual(redisNode.x, 910, "Custom non-file node position must be preserved");
+    const redisEdges = merged.edges.filter((e) => e.to === "REDIS_EXT");
+    assert.strictEqual(redisEdges.length, 1, "Merge must preserve and deduplicate manual edges to custom non-file nodes");
+    assert.strictEqual(redisEdges[0].from, coreNode.id, "Manual edge endpoint must remap to scanned file node ID");
+
+    // Verify legacy prev.priorities + prev.mermaidDir fallback migration
+    const legacyMerged = mergeWithExistingState(
+      { mermaidDir: "TD", priorities: [{ id: "P1", label: "HIGH", color: "#F97316" }], nodes: [], edges: [] },
+      scanned
+    );
+    assert.strictEqual(legacyMerged.mermaidDirection, "TD", "Legacy mermaidDir must migrate to mermaidDirection");
+    assert.strictEqual(legacyMerged.priorityLevels.length, 1, "Legacy priorities must migrate to priorityLevels");
 
     // Verify drift detection catches missing file + unmapped files
     const drift = detectDrift(existing, scanned);
     assert.strictEqual(drift.synced, false, "Drift should be detected");
     assert.strictEqual(drift.missingFiles.length, 1, "Should flag deleted.js as missing");
     assert.strictEqual(drift.missingFiles[0].file, "core/deleted.js");
-    assert.strictEqual(drift.unmappedFiles.length, 5, "Should flag 5 unmapped disk files");
+    assert.strictEqual(drift.unmappedFiles.length, 8, "Should flag 8 unmapped disk files");
 
-    // Verify 0 drift after syncing with scanned graph
+    // Verify 0 drift after syncing with scanned graph (even with preserved custom non-file node!)
     const syncedDrift = detectDrift(merged, scanned);
     assert.strictEqual(syncedDrift.synced, true, "Merged scanned graph should have 0 drift");
     assert.strictEqual(syncedDrift.freshnessScore, 100);
@@ -84,6 +204,8 @@ async function run() {
       assert.strictEqual(rScan.body.ok, true);
       assert.ok(rScan.body.stats.filesScanned >= 20, "Self-scan should find 20+ real source files");
       assert.ok(rScan.body.stats.edgesCount >= 15, "Self-scan should find 15+ real dependency edges");
+      assert.strictEqual(typeof rScan.body.stats.truncated, "boolean", "Self-scan stats must include truncated boolean");
+      assert.strictEqual(typeof rScan.body.stats.totalFilesFound, "number", "Self-scan stats must include totalFilesFound");
 
       const rDrift = await getJson(port, "/api/drift");
       assert.strictEqual(rDrift.status, 200);
@@ -112,7 +234,7 @@ async function run() {
       const rSwitch = await postJson("/api/project-root", { rootPath: tmpDir });
       assert.strictEqual(rSwitch.status, 200);
       assert.strictEqual(rSwitch.body.ok, true);
-      assert.strictEqual(rSwitch.body.stats.filesScanned, 6, "Switched project must scan the new folder live");
+      assert.strictEqual(rSwitch.body.stats.filesScanned, 9, "Switched project must scan the new folder live");
 
       console.log("CODE_GRAPH_SCANNER_IC_PASS", {
         syntheticFiles: scanned.stats.filesScanned,

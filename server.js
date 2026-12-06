@@ -8,6 +8,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
+const crypto = require("crypto");
 const { spawn } = require("child_process");
 const { createApiRunnerStore } = require("./engine/api_runner");
 const { createSecuritySkillsStore } = require("./engine/security_skills");
@@ -47,16 +48,56 @@ const IGNORE_DIRS = new Set(["node_modules", ".git", ".next", "dist", "build", "
 function createStudioServer(opts) {
   const o = opts || {};
   const STUDIO_ROOT = o.studioRoot || __dirname;
+  const SAVE_DIR = path.join(STUDIO_ROOT, "saves", "blueprint");
+  const ATTACH_DIR = path.join(SAVE_DIR, "attachments");
+  const LEGACY_STATE_FILE = path.join(SAVE_DIR, "blueprint_state.json");
+  const LAST_PROJECT_FILE = path.join(SAVE_DIR, "last_project.json");
+  const COMPILED_FILE = path.join(SAVE_DIR, "compiled_blueprint.md");
+  const FILE_NOTES_FILE = path.join(SAVE_DIR, "file_notes.json");
   const defaultProjectRoot = (path.basename(STUDIO_ROOT) === "BlueprintUMLDiagram")
     ? path.resolve(STUDIO_ROOT, "..")
     : STUDIO_ROOT;
   let PROJECT_ROOT = o.projectRoot || process.env.BLUEPRINT_PROJECT_ROOT || defaultProjectRoot;
   let PROJECT_NAME = o.projectName || process.env.BLUEPRINT_PROJECT_NAME || path.basename(PROJECT_ROOT);
-  const SAVE_DIR = path.join(STUDIO_ROOT, "saves", "blueprint");
-  const ATTACH_DIR = path.join(SAVE_DIR, "attachments");
-  const STATE_FILE = path.join(SAVE_DIR, "blueprint_state.json");
-  const COMPILED_FILE = path.join(SAVE_DIR, "compiled_blueprint.md");
-  const FILE_NOTES_FILE = path.join(SAVE_DIR, "file_notes.json");
+  if (!o.projectRoot && !process.env.BLUEPRINT_PROJECT_ROOT) {
+    try {
+      if (fs.existsSync(LAST_PROJECT_FILE)) {
+        const savedProj = JSON.parse(fs.readFileSync(LAST_PROJECT_FILE, "utf8"));
+        if (savedProj && typeof savedProj.projectRoot === "string" && savedProj.projectRoot.trim()) {
+          const restoredRoot = path.resolve(savedProj.projectRoot.trim());
+          if (fs.existsSync(restoredRoot) && fs.statSync(restoredRoot).isDirectory()) {
+            PROJECT_ROOT = restoredRoot;
+            if (!o.projectName && !process.env.BLUEPRINT_PROJECT_NAME) {
+              PROJECT_NAME = (savedProj.projectName && String(savedProj.projectName).trim()) || path.basename(restoredRoot);
+            }
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  function getProjectStateFile(projectRoot) {
+    const normalized = path.resolve(projectRoot || defaultProjectRoot);
+    const hash8 = crypto.createHash("sha256").update(normalized).digest("hex").slice(0, 8);
+    return path.join(SAVE_DIR, "project_state_" + hash8 + ".json");
+  }
+
+  function readProjectState() {
+    const perProjectFile = getProjectStateFile(PROJECT_ROOT);
+    if (fs.existsSync(perProjectFile)) {
+      return readJsonSafe(perProjectFile, null);
+    }
+    return readJsonSafe(LEGACY_STATE_FILE, null);
+  }
+
+  function isLoopbackRequest(req) {
+    const addr = String(
+      (req && req.socket && req.socket.remoteAddress) ||
+      (req && req.connection && req.connection.remoteAddress) ||
+      ""
+    ).trim();
+    return addr === "127.0.0.1" || addr === "::1" || addr === "::ffff:127.0.0.1";
+  }
   const apiStore = createApiRunnerStore(SAVE_DIR);
   const secStore = createSecuritySkillsStore(SAVE_DIR);
   const uiStore = createUiBuilderStore(SAVE_DIR);
@@ -170,6 +211,9 @@ function createStudioServer(opts) {
     }
 
     if (rawUrl === "/api/project-root" && req.method === "POST") {
+      if (!isLoopbackRequest(req)) {
+        return sendJson(res, 403, { ok: false, error: "Forbidden: Changing project root is restricted to localhost clients." });
+      }
       return readBody(req, function (err, body) {
         if (err || !body || !body.rootPath) return sendJson(res, 400, { ok: false, error: "rootPath is required." });
         const resolved = path.resolve(String(body.rootPath).trim());
@@ -182,6 +226,7 @@ function createStudioServer(opts) {
         }
         PROJECT_ROOT = resolved;
         PROJECT_NAME = (body.projectName && String(body.projectName).trim()) || path.basename(resolved);
+        writeJsonAtomic(LAST_PROJECT_FILE, { projectRoot: PROJECT_ROOT, projectName: PROJECT_NAME });
         const scanned = scanCodebase(PROJECT_ROOT, { projectName: PROJECT_NAME });
         const tree = scanTree(PROJECT_ROOT, "", 0);
         return sendJson(res, 200, {
@@ -197,6 +242,9 @@ function createStudioServer(opts) {
     }
 
     if (rawUrl === "/api/pick-folder" && req.method === "POST") {
+      if (!isLoopbackRequest(req)) {
+        return sendJson(res, 403, { ok: false, error: "Forbidden: Folder picker is restricted to localhost clients." });
+      }
       if (process.platform !== "win32") {
         return sendJson(res, 200, { ok: false, unsupported: true, error: "Paste a folder path directly on this OS." });
       }
@@ -209,19 +257,25 @@ function createStudioServer(opts) {
       ].join(" ");
       const child = spawn("powershell.exe", ["-NoProfile", "-STA", "-Command", psScript], { windowsHide: false, shell: false });
       let out = "";
+      let replied = false;
+      function replyOnce(status, payload) {
+        if (replied) return;
+        replied = true;
+        sendJson(res, status, payload);
+      }
       child.stdout.on("data", function (d) { out += d.toString("utf8"); });
-      child.on("error", function () { sendJson(res, 200, { ok: false, error: "Could not open folder picker." }); });
+      child.on("error", function () { replyOnce(200, { ok: false, error: "Could not open folder picker." }); });
       child.on("close", function () {
         const picked = out.trim();
-        if (!picked) return sendJson(res, 200, { ok: false, cancelled: true });
-        return sendJson(res, 200, { ok: true, path: picked });
+        if (!picked) return replyOnce(200, { ok: false, cancelled: true });
+        return replyOnce(200, { ok: true, path: picked });
       });
       return;
     }
 
     if (rawUrl === "/api/scan-codebase" && (req.method === "GET" || req.method === "POST")) {
       const scanned = scanCodebase(PROJECT_ROOT, { projectName: PROJECT_NAME });
-      const current = readJsonSafe(STATE_FILE, null);
+      const current = readProjectState();
       const merged = mergeWithExistingState(current, scanned);
       const drift = detectDrift(current, scanned);
       return sendJson(res, 200, { ok: true, graph: merged, rawScan: scanned, stats: scanned.stats, drift: drift });
@@ -229,7 +283,7 @@ function createStudioServer(opts) {
 
     if (rawUrl === "/api/drift" && req.method === "GET") {
       const scanned = scanCodebase(PROJECT_ROOT, { projectName: PROJECT_NAME });
-      const current = readJsonSafe(STATE_FILE, null);
+      const current = readProjectState();
       const drift = detectDrift(current, scanned);
       return sendJson(res, 200, { ok: true, drift: drift, stats: scanned.stats });
     }
@@ -237,7 +291,7 @@ function createStudioServer(opts) {
     if (rawUrl === "/api/drift" && req.method === "POST") {
       return readBody(req, function (err, body) {
         const scanned = scanCodebase(PROJECT_ROOT, { projectName: PROJECT_NAME });
-        const targetState = (body && body.state) ? body.state : readJsonSafe(STATE_FILE, null);
+        const targetState = (body && body.state) ? body.state : readProjectState();
         const drift = detectDrift(targetState, scanned);
         return sendJson(res, 200, { ok: true, drift: drift, stats: scanned.stats });
       });
@@ -423,8 +477,12 @@ function createStudioServer(opts) {
       const qs = (req.url || "").split("?")[1] || "";
       const pm = qs.match(/(?:^|&)path=([^&]+)/);
       const reqRel = pm ? decodeURIComponent(pm[1]).replace(/^\/+/, "") : "";
-      const safeFull = path.resolve(PROJECT_ROOT, reqRel);
-      if (!safeFull.startsWith(path.resolve(PROJECT_ROOT))) {
+      if (reqRel.includes("\0")) {
+        return sendJson(res, 403, { ok: false, error: "Forbidden" });
+      }
+      const rootAbs = path.resolve(PROJECT_ROOT);
+      const safeFull = path.resolve(rootAbs, reqRel);
+      if (safeFull !== rootAbs && !safeFull.startsWith(rootAbs + path.sep)) {
         return sendJson(res, 403, { ok: false, error: "Forbidden" });
       }
       if (!fs.existsSync(safeFull) || !fs.statSync(safeFull).isFile()) {
@@ -446,7 +504,7 @@ function createStudioServer(opts) {
 
     if (rawUrl === "/api/blueprint" && req.method === "GET") {
       ensureDirs();
-      const state = readJsonSafe(STATE_FILE, null);
+      const state = readProjectState();
       const tree = scanTree(PROJECT_ROOT, "", 0);
       return sendJson(res, 200, {
         ok: true,
@@ -465,13 +523,14 @@ function createStudioServer(opts) {
         ensureDirs();
         const stateObj = body.state || body;
         stateObj.updatedAt = new Date().toISOString();
-        writeJsonAtomic(STATE_FILE, stateObj);
+        const stateFile = getProjectStateFile(PROJECT_ROOT);
+        writeJsonAtomic(stateFile, stateObj);
         if (typeof body.compiledMarkdown === "string" && body.compiledMarkdown.trim()) {
           fs.writeFileSync(COMPILED_FILE, body.compiledMarkdown, "utf8");
         }
         return sendJson(res, 200, {
           ok: true,
-          savedState: "saves/blueprint/blueprint_state.json",
+          savedState: "saves/blueprint/" + path.basename(stateFile),
           savedCompiled: "saves/blueprint/compiled_blueprint.md",
           updatedAt: stateObj.updatedAt
         });
@@ -519,26 +578,40 @@ function createStudioServer(opts) {
     // Static file serving inside STUDIO_ROOT
     let relPath = rawUrl === "/" ? "/index.html" : rawUrl;
     try { relPath = decodeURIComponent(relPath); } catch (e) {
-      res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
+      res.writeHead(400, { "Content-Type": "text/plain; charset=utf-8", "X-Content-Type-Options": "nosniff" });
       return res.end("Bad Request");
     }
-    const targetPath = path.resolve(STUDIO_ROOT, "." + relPath);
-    if (!targetPath.startsWith(STUDIO_ROOT)) {
-      res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
+    const studioAbs = path.resolve(STUDIO_ROOT);
+    const targetPath = path.resolve(studioAbs, "." + relPath);
+    if (targetPath !== studioAbs && !targetPath.startsWith(studioAbs + path.sep)) {
+      res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8", "X-Content-Type-Options": "nosniff" });
       return res.end("Forbidden");
     }
     fs.stat(targetPath, function (err, stat) {
       if (err || !stat.isFile()) {
-        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", "X-Content-Type-Options": "nosniff" });
         return res.end("Not Found");
       }
       const ext = path.extname(targetPath).toLowerCase();
-      res.writeHead(200, { "Content-Type": MIME[ext] || "application/octet-stream", "Cache-Control": "no-cache" });
+      res.writeHead(200, {
+        "Content-Type": MIME[ext] || "application/octet-stream",
+        "Cache-Control": "no-cache",
+        "X-Content-Type-Options": "nosniff"
+      });
       fs.createReadStream(targetPath).pipe(res);
     });
   });
 
-  return { server, SAVE_DIR, STATE_FILE, COMPILED_FILE, ATTACH_DIR };
+  return {
+    server,
+    SAVE_DIR,
+    get STATE_FILE() { return getProjectStateFile(PROJECT_ROOT); },
+    LEGACY_STATE_FILE,
+    LAST_PROJECT_FILE,
+    COMPILED_FILE,
+    ATTACH_DIR,
+    getProjectStateFile
+  };
 }
 
 if (require.main === module) {
