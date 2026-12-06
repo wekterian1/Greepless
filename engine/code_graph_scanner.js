@@ -9,7 +9,10 @@ const DEFAULT_IGNORE_DIRS = new Set([
   "coverage", ".cache", ".turbo", ".idea", ".vscode", "saves", "assets", "docs"
 ]);
 
-const CODE_EXTS = new Set([".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".py", ".html"]);
+const CODE_EXTS = new Set([
+  ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".py", ".html",
+  ".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".hh", ".kt", ".java"
+]);
 
 const LAYER_ORDER = { ui: 0, api: 1, middleware: 2, core: 3, data: 4, infra: 5 };
 const LAYER_COLORS = {
@@ -121,6 +124,26 @@ function extractDependencies(fileInfo, content, fileSet) {
     while ((m = scriptRe.exec(content)) !== null) {
       const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet);
       if (target && target !== fileInfo.rel) deps.push({ to: target, label: "script" });
+    }
+  } else if (ext === ".c" || ext === ".cc" || ext === ".cpp" || ext === ".cxx" || ext === ".h" || ext === ".hpp" || ext === ".hh") {
+    const incRe = /^\s*#\s*include\s*"([^"]+)"/gm;
+    let m;
+    while ((m = incRe.exec(content)) !== null) {
+      const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet);
+      if (target && target !== fileInfo.rel) deps.push({ to: target, label: "include" });
+    }
+  } else if (ext === ".kt" || ext === ".java") {
+    const jvmImpRe = /^\s*import\s+([A-Za-z0-9_.]+)/gm;
+    let m;
+    while ((m = jvmImpRe.exec(content)) !== null) {
+      const cls = m[1].split(".").pop();
+      if (!cls || cls === "*") continue;
+      for (const cand of fileSet) {
+        if (cand !== fileInfo.rel && (cand.endsWith("/" + cls + ".kt") || cand.endsWith("/" + cls + ".java"))) {
+          deps.push({ to: cand, label: "import" });
+          break;
+        }
+      }
     }
   } else if (ext === ".py") {
     const pyFromRe = /^\s*from\s+([A-Za-z0-9_.]+)\s+import\b/gm;
