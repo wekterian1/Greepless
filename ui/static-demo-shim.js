@@ -100,6 +100,23 @@
         readOnlyDemo: true
       });
     }
+    if (p === '/api/blueprint/validate' && method === 'POST') {
+      const st = await loadStaticState();
+      const nodes = st.nodes || [];
+      const edges = st.edges || [];
+      const shieldLocked = nodes.filter(function (n) { return n.status === 'done'; }).length;
+      return jsonRes({
+        ok: true,
+        report: {
+          ok: true,
+          score: 100,
+          issues: [],
+          warnings: [],
+          stats: { nodes: nodes.length, edges: edges.length, shieldLocked: shieldLocked }
+        },
+        readOnlyDemo: true
+      });
+    }
 
     // Read-only guard for write operations
     if (method !== 'GET' && p !== '/api/obsidian/ai-chat') {
