@@ -56,7 +56,7 @@ flowchart LR
 | `ui/grid-hub.js` | 12-module Grid Hub, 4-panel collapsible dockbar (`U/L/R/B/F`), and draggable/resizable floating windows. |
 | `ui/unified-map-search-crud.js` | Dual-mode (`All Maps` / `Active Map`) search & inline CRUD with status filters (`Working/Partial/Broken/Planned`). |
 | `ui/static-demo-shim.js` | Activates only on `*.github.io` or `?demo=1` to provide a read-only interactive preview with zero backend. |
-| `ui/i18n.js` | Chrome-only Latin-script UI localization (`EN/TR/ES/DE/FR/PT/IT`); codebase stays in English. |
+| `ui/i18n.js` | Lightweight local UI chrome toggle (`EN` / `TR`); codebase and docs stay in English. |
 | `tests/run_all.js` | Single-command deterministic runner executing syntax checks, 12 unit/E2E suites, and 2 engine self-tests. |
 
 ---

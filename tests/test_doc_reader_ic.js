@@ -51,7 +51,7 @@ async function run() {
     assert.strictEqual(rDocs.status, 200);
     assert.strictEqual(rDocs.body.ok, true);
     assert.ok(rDocs.body.docs.some((d) => d.path === "README.md"), "README.md listed");
-    assert.ok(rDocs.body.docs.some((d) => d.path === "docs/README.es.md"), "Localized README listed");
+    assert.ok(rDocs.body.docs.some((d) => d.path === "ARCHITECTURE.md"), "ARCHITECTURE.md listed");
 
     const rPrev = await getJson(port, "/api/fs/preview?path=" + encodeURIComponent("README.md"));
     assert.strictEqual(rPrev.status, 200);

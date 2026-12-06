@@ -23,10 +23,6 @@
   <a href="#security--privacy"><strong>Security</strong></a>
 </p>
 
-<p align="center">
-  <sub><strong>English (US)</strong> · <a href="docs/README.tr.md">Türkçe</a> · <a href="docs/README.es.md">Español</a> · <a href="docs/README.de.md">Deutsch</a> · <a href="docs/README.fr.md">Français</a> · <a href="docs/README.pt.md">Português</a> · <a href="docs/README.it.md">Italiano</a></sub>
-</p>
-
 - **Scan real code in 1 click:** Extracts JS/TS, HTML, Python, C/C++, Kotlin/Java imports & `/api/` routes directly from disk and flags **code-to-diagram drift**.
 - **Protected AI context:** Mark stable modules as `Working (🟢)` to inject `DO NOT MODIFY` guardrails and prioritized `P0–P3` tasks into a single `compiled_blueprint.md` prompt pack.
 - **Zero lock-in, zero build step:** Standalone Node.js HTTP server (`127.0.0.1` default) with two-way **Mermaid** & **Obsidian `.canvas`** sync and local **Ollama** support.
@@ -114,8 +110,8 @@ flowchart LR
 - Search across both the **Main Canvas** and **Freeplan (Obsidian)** from one drawer.
 - Filter by status (`Working`, `Partial`, `Broken`, `Planned`), edit titles/notes inline, delete items, or jump straight to any node (`panTo`).
 
-### 6. UI Language Switcher (Latin Script)
-- Switch the main interface chrome (top bar, sidebars, Grid Hub, primary buttons, and placeholders) between **English (US)**, **Türkçe**, **Español**, **Deutsch**, **Français**, **Português**, and **Italiano** (`localStorage` persisted). Deeper tool modals and the entire source codebase remain in **English**.
+### 6. Local UI Language Toggle (`EN` / `TR`)
+- Switch the main local interface chrome (top bar, sidebars, Grid Hub, primary buttons, and placeholders) between **English** and **Türkçe** (`localStorage` persisted). The codebase and documentation remain in **English**.
 
 ---
 
@@ -208,7 +204,6 @@ Greepless/
 ├── index.html                   # Single-page IDE shell
 ├── config.js                    # Layers, priority tiers, and starter UML templates
 ├── assets/                      # Brand SVG logo and demo GIFs
-├── docs/                        # Localized Latin-script READMEs
 ├── engine/                      # Parsers, code scanner, vault store, canvas codec & local AI
 ├── ui/                          # Dark theme, Grid Hub, Freeplan, Search/CRUD & i18n
 ├── skills/                      # Editable per-model AI skill prompts (.md)
@@ -229,7 +224,6 @@ Whether you want to fix a small bug, improve the UI, test on macOS or Linux, or 
 - **Starter templates:** Add clean starter architecture templates in `config.js` (e.g., mobile apps, event-driven backends, AI pipelines).
 - **Canvas UX & accessibility:** Improve keyboard navigation, zoom/pan feel, touch gestures, and screen-reader labels.
 - **Mermaid & JSON Canvas edge cases:** Help harden parsing for complex subgraphs, labels, and nested Obsidian groups.
-- **UI translations:** Refine the Latin-script UI strings in `ui/i18n.js` and `docs/README.*.md`.
 
 ### Simple Guidelines
 1. Keep **zero external runtime dependencies** (plain Node.js + browser JS/CSS).
