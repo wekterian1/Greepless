@@ -103,7 +103,7 @@ function createStudioServer(opts) {
   const uiStore = createUiBuilderStore(SAVE_DIR);
   const defaultObsidianVault = process.env.OBSIDIAN_VAULT_ROOT || path.join(os.homedir(), "Documents", "obsidian");
   const obsidianStore = createObsidianVaultStore(path.join(SAVE_DIR, "obsidian_config.json"), defaultObsidianVault);
-  const obsidianApi = createObsidianApiHandler(obsidianStore, sendJson, readBody);
+  const obsidianApi = createObsidianApiHandler(obsidianStore, sendJson, readBody, isLoopbackRequest);
 
   function ensureDirs() {
     fs.mkdirSync(ATTACH_DIR, { recursive: true });
@@ -354,6 +354,9 @@ function createStudioServer(opts) {
       return sendJson(res, 200, { ok: true, policy: secStore.loadPolicy() });
     }
     if (rawUrl === "/api/security" && (req.method === "PUT" || req.method === "POST")) {
+      if (!isLoopbackRequest(req)) {
+        return sendJson(res, 403, { ok: false, error: "Forbidden: Changing security policy is restricted to localhost clients." });
+      }
       return readBody(req, function (err, body) {
         if (err || !body) return sendJson(res, 400, { ok: false, error: "Invalid security policy." });
         return sendJson(res, 200, { ok: true, policy: secStore.savePolicy(body) });
@@ -490,6 +493,15 @@ function createStudioServer(opts) {
       if (!fs.existsSync(safeFull) || !fs.statSync(safeFull).isFile()) {
         return sendJson(res, 404, { ok: false, error: "File not found." });
       }
+      try {
+        const realRoot = fs.realpathSync(rootAbs);
+        const realTarget = fs.realpathSync(safeFull);
+        if (realTarget !== realRoot && !realTarget.startsWith(realRoot + path.sep)) {
+          return sendJson(res, 403, { ok: false, error: "Forbidden" });
+        }
+      } catch (e) {
+        return sendJson(res, 403, { ok: false, error: "Forbidden" });
+      }
       const st = fs.statSync(safeFull);
       const ext = path.extname(safeFull).toLowerCase();
       const isImg = [".png", ".jpg", ".jpeg", ".webp", ".svg", ".gif"].includes(ext);
@@ -593,6 +605,17 @@ function createStudioServer(opts) {
       if (err || !stat.isFile()) {
         res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8", "X-Content-Type-Options": "nosniff" });
         return res.end("Not Found");
+      }
+      try {
+        const realStudio = fs.realpathSync(studioAbs);
+        const realTarget = fs.realpathSync(targetPath);
+        if (realTarget !== realStudio && !realTarget.startsWith(realStudio + path.sep)) {
+          res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8", "X-Content-Type-Options": "nosniff" });
+          return res.end("Forbidden");
+        }
+      } catch (e) {
+        res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8", "X-Content-Type-Options": "nosniff" });
+        return res.end("Forbidden");
       }
       const ext = path.extname(targetPath).toLowerCase();
       res.writeHead(200, {

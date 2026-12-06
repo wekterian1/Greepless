@@ -1,6 +1,6 @@
 {
   "projectName": "Greepless",
-  "mermaidDir": "LR",
+  "mermaidDirection": "LR",
   "nodes": [
     {
       "id": "WEB_DASHBOARD",
@@ -158,20 +158,21 @@
       "id": "R1",
       "title": "Area: API_GATEWAY",
       "priority": "P0",
-      "mode": "add",
+      "mode": "additive",
+      "order": 1,
       "x": 320,
       "y": 48,
       "w": 270,
       "h": 145,
       "comment": "Add request rate limiting and structured error metrics without modifying shielded downstream core modules.",
-      "targetNodes": [
+      "targetNodeIds": [
         "API_GATEWAY"
       ],
-      "enabled": true,
+      "included": true,
       "attachments": []
     }
   ],
-  "priorities": [
+  "priorityLevels": [
     { "id": "P0", "label": "P0 · Critical (Urgent / First)", "color": "#ef4444", "order": 1 },
     { "id": "P1", "label": "P1 · High Priority", "color": "#f59e0b", "order": 2 },
     { "id": "P2", "label": "P2 · Medium / Enhancement", "color": "#38bdf8", "order": 3 },

@@ -189,13 +189,24 @@ function parseAiResponse(rawText) {
   }
 }
 
+function isLocalhostUrl(rawUrl) {
+  try {
+    const u = new URL(String(rawUrl || ''));
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
+    const host = u.hostname.replace(/^\[|\]$/g, '').toLowerCase();
+    return host === '127.0.0.1' || host === 'localhost' || host === '::1';
+  } catch (e) {
+    return false;
+  }
+}
+
 function postJson(urlStr, payload, timeoutMs) {
   return new Promise(function (resolve, reject) {
     const parsed = new URL(urlStr);
     const lib = parsed.protocol === 'https:' ? https : http;
     const body = Buffer.from(JSON.stringify(payload), 'utf8');
     const req = lib.request({
-      hostname: parsed.hostname,
+      hostname: parsed.hostname.replace(/^\[|\]$/g, ''),
       port: parsed.port || (parsed.protocol === 'https:' ? 443 : 80),
       path: parsed.pathname + parsed.search,
       method: 'POST',
@@ -279,8 +290,7 @@ async function runCanvasAiChat(params) {
 
   const model = String(p.model || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
   const rawOllamaUrl = String(p.ollamaUrl || DEFAULT_OLLAMA_URL).replace(/\/+$/, '');
-  const parsedOllama = new URL(rawOllamaUrl);
-  if (!['127.0.0.1', 'localhost', '::1'].includes(parsedOllama.hostname)) {
+  if (!isLocalhostUrl(rawOllamaUrl)) {
     throw new Error('SSRF guard: ollamaUrl must target localhost/127.0.0.1 only');
   }
   const ollamaUrl = rawOllamaUrl;
@@ -422,5 +432,6 @@ module.exports = {
   buildSystemPrompt: buildSystemPrompt,
   parseAiResponse: parseAiResponse,
   runCanvasAiChat: runCanvasAiChat,
+  isLocalhostUrl: isLocalhostUrl,
   DEFAULT_MODEL: DEFAULT_MODEL
 };

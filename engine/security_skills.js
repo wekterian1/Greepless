@@ -25,8 +25,24 @@ function makeDefaultPolicy() {
 }
 
 function isPrivateOrLocalHost(hostname) {
-  const h = String(hostname || "").toLowerCase();
-  return h === "localhost" || h === "127.0.0.1" || h === "::1" || h.startsWith("10.") || h.startsWith("192.168.") || /^172\.(1[6-9]|2\d|3[0-1])\./.test(h);
+  const h = String(hostname || "").replace(/^\[|\]$/g, "").toLowerCase().trim();
+  if (!h) return true;
+  return (
+    h === "localhost" ||
+    h === "127.0.0.1" ||
+    h.startsWith("127.") ||
+    h === "0.0.0.0" ||
+    h === "::1" ||
+    h === "::" ||
+    h.startsWith("10.") ||
+    h.startsWith("169.254.") ||
+    h.startsWith("192.168.") ||
+    /^172\.(1[6-9]|2\d|3[0-1])\./.test(h) ||
+    h.startsWith("fe80:") ||
+    h.startsWith("fc00:") ||
+    h.startsWith("fd00:") ||
+    /^f[cd][0-9a-f]{2}:/i.test(h)
+  );
 }
 
 function fetchUrlGuarded(rawUrl, policy) {
@@ -242,4 +258,4 @@ function createSecuritySkillsStore(saveDir) {
   };
 }
 
-module.exports = { createSecuritySkillsStore, validateBlueprintState, makeDefaultPolicy };
+module.exports = { createSecuritySkillsStore, validateBlueprintState, makeDefaultPolicy, isPrivateOrLocalHost };

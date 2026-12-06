@@ -5,9 +5,12 @@ saves/blueprint/obsidian_config.json
 saves/blueprint/obsidian_vision_cache.json
 saves/blueprint/compiled_blueprint.md
 saves/blueprint/file_notes.json
-saves/blueprint/api_profiles.json
+saves/blueprint/custom_apis.json
+saves/blueprint/security_policy.json
+saves/blueprint/ui_components.json
 saves/blueprint/project_state_*.json
 saves/blueprint/last_project.json
+saves/skills/
 *.tmp
 *.log
 

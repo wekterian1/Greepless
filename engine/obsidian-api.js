@@ -4,7 +4,17 @@ const ObsidianCanvasCodec = require('./obsidian-canvas-codec');
 const { runCanvasAiChat } = require('./obsidian-ai-chat');
 const { createObsidianVisionCache } = require('./obsidian-vision');
 
-function createObsidianApiHandler(vaultStore, sendJson, readBody) {
+function defaultIsLoopbackRequest(req) {
+  const addr = String(
+    (req && req.socket && req.socket.remoteAddress) ||
+    (req && req.connection && req.connection.remoteAddress) ||
+    ''
+  ).trim();
+  return addr === '127.0.0.1' || addr === '::1' || addr === '::ffff:127.0.0.1';
+}
+
+function createObsidianApiHandler(vaultStore, sendJson, readBody, isLoopbackRequest) {
+  const checkLoopback = typeof isLoopbackRequest === 'function' ? isLoopbackRequest : defaultIsLoopbackRequest;
   const visionCachePath = path.join(__dirname, '..', 'saves', 'blueprint', 'obsidian_vision_cache.json');
   const visionCache = createObsidianVisionCache(visionCachePath);
   function handleError(res, err) {
@@ -31,6 +41,10 @@ function createObsidianApiHandler(vaultStore, sendJson, readBody) {
             const cfg = vaultStore.getConfig();
             sendJson(res, 200, { vaultRoot: cfg.vaultRoot, exists: fs.existsSync(cfg.vaultRoot) });
           } else if (req.method === 'POST') {
+            if (!checkLoopback(req)) {
+              sendJson(res, 403, { ok: false, error: 'Forbidden: Changing Obsidian vault root is restricted to localhost clients.' });
+              break;
+            }
             readBody(req, (err, body) => {
               if (err || !body.vaultRoot) {
                 sendJson(res, 400, { ok: false, error: 'Invalid request body' });
@@ -68,7 +82,7 @@ function createObsidianApiHandler(vaultStore, sendJson, readBody) {
                 sendJson(res, 400, { ok: false, error: 'Invalid request body' });
               } else {
                 const serialized = ObsidianCanvasCodec.serializeCanvas(body.canvas);
-                const result = vaultStore.writeFileAtomic(body.path, JSON.stringify(serialized, null, 2), body.expectedMtime);
+                const result = vaultStore.writeFileAtomic(body.path, JSON.stringify(serialized, null, 2), body.expectedMtime, body.expectedHash);
                 if (result.conflict) {
                   let currentCanvas = null;
                   try {
@@ -98,7 +112,7 @@ function createObsidianApiHandler(vaultStore, sendJson, readBody) {
               if (err || !body.path || typeof body.content !== 'string') {
                 sendJson(res, 400, { ok: false, error: 'Invalid request body' });
               } else {
-                const result = vaultStore.writeFileAtomic(body.path, body.content, body.expectedMtime);
+                const result = vaultStore.writeFileAtomic(body.path, body.content, body.expectedMtime, body.expectedHash);
                 if (result.conflict) {
                   sendJson(res, 409, result);
                 } else {
@@ -144,6 +158,10 @@ function createObsidianApiHandler(vaultStore, sendJson, readBody) {
               }
             }
           } else if (req.method === 'POST') {
+            if (!checkLoopback(req)) {
+              sendJson(res, 403, { ok: false, error: 'Forbidden: Changing Obsidian vault root is restricted to localhost clients.' });
+              break;
+            }
             readBody(req, (err, body) => {
               if (err || !body.path || typeof body.base64 !== 'string') {
                 sendJson(res, 400, { ok: false, error: 'Invalid request body' });

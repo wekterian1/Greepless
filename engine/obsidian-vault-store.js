@@ -30,6 +30,15 @@ function createObsidianVaultStore(configFilePath, defaultVaultRoot) {
       err.code = 'PATH_TRAVERSAL';
       throw err;
     }
+    if (fs.existsSync(absPath) && fs.existsSync(root)) {
+      const realRoot = fs.realpathSync(root);
+      const realTarget = fs.realpathSync(absPath);
+      if (realTarget !== realRoot && !realTarget.startsWith(realRoot + path.sep)) {
+        const err = new Error('Invalid symlink escape attempt');
+        err.code = 'PATH_TRAVERSAL';
+        throw err;
+      }
+    }
     return absPath;
   };
 
@@ -63,16 +72,20 @@ function createObsidianVaultStore(configFilePath, defaultVaultRoot) {
     return { path: relPath, content, mtime: fs.statSync(absPath).mtimeMs, hash, size: fs.statSync(absPath).size };
   };
 
-  const writeFileAtomic = (relPath, content, expectedMtime) => {
+  const writeFileAtomic = (relPath, content, expectedMtime, expectedHash) => {
     const absPath = resolveSafePath(relPath);
-    if (expectedMtime != null && fs.existsSync(absPath)) {
+    if ((expectedMtime != null || expectedHash != null) && fs.existsSync(absPath)) {
       const curStat = fs.statSync(absPath);
-      if (Math.abs(curStat.mtimeMs - expectedMtime) > 5) {
-        const currentContent = fs.readFileSync(absPath, 'utf8');
+      const currentContent = fs.readFileSync(absPath, 'utf8');
+      const currentHash = crypto.createHash('sha256').update(currentContent).digest('hex');
+      const mtimeMismatch = expectedMtime != null && Math.abs(curStat.mtimeMs - expectedMtime) > 5;
+      const hashMismatch = expectedHash != null && String(expectedHash) !== currentHash;
+      if (mtimeMismatch || hashMismatch) {
         return {
           conflict: true,
+          status: 409,
           currentMtime: curStat.mtimeMs,
-          currentHash: crypto.createHash('sha256').update(currentContent).digest('hex'),
+          currentHash,
           currentContent
         };
       }

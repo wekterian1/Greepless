@@ -194,6 +194,44 @@ async function run() {
     assert.strictEqual(syncedDrift.synced, true, "Merged scanned graph should have 0 drift");
     assert.strictEqual(syncedDrift.freshnessScore, 100);
 
+    // 1b. Unit test for v2.1 features: regex-literal-safe stripComments & ES re-exports (`export ... from`)
+    const tmpDir2 = fs.mkdtempSync(path.join(os.tmpdir(), "greepless-scan-v21-"));
+    try {
+      fs.writeFileSync(path.join(tmpDir2, "helper.js"), "export function helper() { return 1; }\n", "utf8");
+      fs.writeFileSync(path.join(tmpDir2, "star.js"), "export const STAR = 42;\n", "utf8");
+      fs.writeFileSync(path.join(tmpDir2, "target.js"), "module.exports = { ok: true };\n", "utf8");
+      fs.writeFileSync(
+        path.join(tmpDir2, "barrel.js"),
+        [
+          'export { helper } from "./helper.js";',
+          'export * from "./star.js";',
+          'const re = /https?:\\/\\//i; require("./target");'
+        ].join("\n") + "\n",
+        "utf8"
+      );
+
+      const scanV21 = scanCodebase(tmpDir2, { projectName: "V21Checks" });
+      const barrelNode = scanV21.nodes.find((n) => n.file === "barrel.js");
+      const helperNode = scanV21.nodes.find((n) => n.file === "helper.js");
+      const starNode = scanV21.nodes.find((n) => n.file === "star.js");
+      const targetNode = scanV21.nodes.find((n) => n.file === "target.js");
+      assert.ok(barrelNode && helperNode && starNode && targetNode, "All v2.1 synthetic nodes must exist");
+
+      const reExportHelperEdge = scanV21.edges.find((e) => e.from === barrelNode.id && e.to === helperNode.id);
+      assert.ok(reExportHelperEdge, 'export { helper } from "./helper.js" must create a dependency edge');
+      assert.strictEqual(reExportHelperEdge.label, "export", 'Re-export edge must be labeled "export"');
+
+      const reExportStarEdge = scanV21.edges.find((e) => e.from === barrelNode.id && e.to === starNode.id);
+      assert.ok(reExportStarEdge, 'export * from "./star.js" must create a dependency edge');
+      assert.strictEqual(reExportStarEdge.label, "export", 'Star re-export edge must be labeled "export"');
+
+      const regexNextRequireEdge = scanV21.edges.find((e) => e.from === barrelNode.id && e.to === targetNode.id);
+      assert.ok(regexNextRequireEdge, 'Regex literal /https?:\\/\\//i must NOT eat subsequent require("./target")');
+      assert.strictEqual(regexNextRequireEdge.label, "require", 'Subsequent require() edge must be labeled "require"');
+    } finally {
+      fs.rmSync(tmpDir2, { recursive: true, force: true });
+    }
+
     // 2. Integration test: live HTTP /api/scan-codebase and /api/drift on BlueprintUMLDiagram itself
     const inst = createStudioServer({ studioRoot: ROOT, projectRoot: ROOT, projectName: "Greepless" });
     await new Promise((resolve) => inst.server.listen(0, "127.0.0.1", resolve));
@@ -206,6 +244,21 @@ async function run() {
       assert.ok(rScan.body.stats.edgesCount >= 15, "Self-scan should find 15+ real dependency edges");
       assert.strictEqual(typeof rScan.body.stats.truncated, "boolean", "Self-scan stats must include truncated boolean");
       assert.strictEqual(typeof rScan.body.stats.totalFilesFound, "number", "Self-scan stats must include totalFilesFound");
+
+      // Verify strict backend API route provider heuristic on self-scan:
+      // /api/blueprint edges must target server.js, NEVER ui/static-demo-shim.js
+      const selfScan = scanCodebase(ROOT, { projectName: "Greepless" });
+      const serverNode = selfScan.nodes.find((n) => n.file === "server.js");
+      const shimNode = selfScan.nodes.find((n) => n.file === "ui/static-demo-shim.js");
+      assert.ok(serverNode, "Self-scan must include server.js");
+      const bpEdges = selfScan.edges.filter((e) => e.label === "/api/blueprint");
+      assert.ok(bpEdges.length > 0, "Self-scan must detect at least one /api/blueprint edge");
+      for (const e of bpEdges) {
+        assert.strictEqual(e.to, serverNode.id, "/api/blueprint edge must target server.js");
+        if (shimNode) {
+          assert.notStrictEqual(e.to, shimNode.id, "ui/static-demo-shim.js must NOT be classified as /api/blueprint provider");
+        }
+      }
 
       const rDrift = await getJson(port, "/api/drift");
       assert.strictEqual(rDrift.status, 200);

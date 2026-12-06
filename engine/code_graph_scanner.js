@@ -140,7 +140,12 @@ function stripComments(code, style) {
     return out;
   }
 
-  // C-style comments: JS, TS, C, C++, Java, Kotlin
+  // C-style comments: JS, TS, C, C++, Java, Kotlin (regex-literal-safe for JS/TS)
+  const REGEX_PREFIX_KEYWORDS = new Set([
+    "return", "case", "throw", "in", "of", "typeof", "void", "delete", "new", "else", "do", "yield", "await"
+  ]);
+  let canStartRegex = true;
+
   while (i < len) {
     const ch = code[i];
     const next = i + 1 < len ? code[i + 1] : "";
@@ -163,6 +168,7 @@ function stripComments(code, style) {
           out += code[i++];
         }
       }
+      canStartRegex = false;
     } else if (ch === "/" && next === "/") {
       i += 2;
       while (i < len && code[i] !== "\n") i++;
@@ -174,8 +180,62 @@ function stripComments(code, style) {
       }
       if (i < len) i += 2;
       out += " ";
+    } else if (ch === "/" && canStartRegex && next !== "" && next !== "\n" && next !== "\r") {
+      // JS/TS regex literal: /pattern/flags
+      out += ch;
+      i++;
+      let inCharClass = false;
+      while (i < len) {
+        if (code[i] === "\\" && i + 1 < len && code[i + 1] !== "\n" && code[i + 1] !== "\r") {
+          out += code[i] + code[i + 1];
+          i += 2;
+        } else if (code[i] === "[") {
+          inCharClass = true;
+          out += code[i++];
+        } else if (code[i] === "]") {
+          inCharClass = false;
+          out += code[i++];
+        } else if (!inCharClass && code[i] === "/") {
+          out += code[i++];
+          while (i < len && /[a-zA-Z]/.test(code[i])) {
+            out += code[i++];
+          }
+          break;
+        } else if (code[i] === "\n") {
+          out += "\n";
+          i++;
+          break;
+        } else {
+          out += code[i++];
+        }
+      }
+      canStartRegex = false;
+    } else if (/[A-Za-z_$]/.test(ch)) {
+      const start = i;
+      i++;
+      while (i < len && /[A-Za-z0-9_$]/.test(code[i])) i++;
+      const word = code.slice(start, i);
+      out += word;
+      canStartRegex = REGEX_PREFIX_KEYWORDS.has(word);
+    } else if (/[0-9]/.test(ch)) {
+      out += ch;
+      i++;
+      canStartRegex = false;
+    } else if (/\s/.test(ch)) {
+      out += ch;
+      i++;
+    } else if ((ch === "+" && next === "+") || (ch === "-" && next === "-")) {
+      out += ch + next;
+      i += 2;
+      canStartRegex = false;
+    } else if (ch === ")" || ch === "]") {
+      out += ch;
+      i++;
+      canStartRegex = false;
     } else {
-      out += code[i++];
+      out += ch;
+      i++;
+      canStartRegex = "=(,[!:?{};&|^~+-*%<>/".indexOf(ch) !== -1;
     }
   }
   return out;
@@ -283,10 +343,11 @@ function extractDependencies(fileInfo, content, fileSet) {
     }
   } else {
     const clean = stripComments(content, "c");
-    // JS / TS: require('...'), import ... from '...', import('...')
+    // JS / TS: require('...'), import ... from '...', import('...'), export ... from '...'
     const reqRe = /\brequire\s*\(\s*["']([^"']+)["']\s*\)/g;
     const impRe = /\bimport\s+(?:[^"']*?\s+from\s+)?["']([^"']+)["']/g;
     const dynRe = /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g;
+    const expRe = /\bexport\s+(?:type\s+)?(?:\*(?:\s+as\s+[A-Za-z0-9_$]+)?|\{[^}]*\}|[A-Za-z0-9_$]+(?:\s*,\s*\{[^}]*\})?)\s+from\s+["']([^"']+)["']/g;
     let m;
     while ((m = reqRe.exec(clean)) !== null) {
       const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet);
@@ -300,6 +361,10 @@ function extractDependencies(fileInfo, content, fileSet) {
       const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet);
       if (target && target !== fileInfo.rel) deps.push({ to: target, label: "import" });
     }
+    while ((m = expRe.exec(clean)) !== null) {
+      const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet);
+      if (target && target !== fileInfo.rel) deps.push({ to: target, label: "export" });
+    }
 
     // Detect API calls: fetch('/api/...'), fetch(`${apiBase}/api/...`), fetch((apiBase || "") + "/api/...")
     const fetchDirectRe = /\bfetch\s*\(\s*["'`](?:[^"'`\r\n]{0,120}?)(\/api\/[A-Za-z0-9_\-/]+)/g;
@@ -307,7 +372,9 @@ function extractDependencies(fileInfo, content, fileSet) {
     while ((m = fetchDirectRe.exec(clean)) !== null) apiCalls.push(m[1]);
     while ((m = fetchConcatRe.exec(clean)) !== null) apiCalls.push(m[1]);
 
-    if (/(rawUrl|pathname|app\.(get|post|put|delete)|router\.)/.test(clean)) {
+    const isUiFile = /(^|\/)ui\//.test(toPosix(fileInfo.rel).toLowerCase());
+    const hasBackendRouteMarker = /(http\.createServer|req\.method|rawUrl\s*===|app\.(get|post|put|delete)\b|router\.(get|post|put|delete)\b|createObsidianApiHandler)/.test(clean);
+    if (!isUiFile && hasBackendRouteMarker) {
       const routeDefRe = /["'](\/api\/[A-Za-z0-9_\-/]+)["']/g;
       while ((m = routeDefRe.exec(clean)) !== null) apiDefs.push(m[1]);
     }

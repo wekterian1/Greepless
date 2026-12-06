@@ -38,6 +38,20 @@
   font-size: 18px;
 }
 
+.st-icons-fallback .material-symbols-outlined,
+.material-symbols-outlined.st-icons-fallback {
+  font-family: var(--gb-font-body), 'Segoe UI Symbol', 'Apple Color Emoji', sans-serif !important;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15em;
+  height: 1.15em;
+  line-height: 1 !important;
+}
+
 body {
   background: var(--gb-surface) !important;
   color: var(--gb-on-surface) !important;

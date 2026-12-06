@@ -2,10 +2,14 @@
   'use strict';
 
   const uiState = {
+    open: false,
     query: '',
     filter: 'all',
+    statusFilter: 'all',
+    searchScope: 'all',
     editingId: null,
-    selectedId: null
+    selectedId: null,
+    selectedSource: null
   };
 
   function isTypingTarget(el) {
@@ -137,11 +141,97 @@
     };
   }
 
-  function getActiveAdapter() {
-    if (getMode() === 'freeplan' && window.ObsidianFreeplan && window.ObsidianFreeplan.getAdapter) {
+  function getFreeplanAdapter() {
+    if (window.ObsidianFreeplan && typeof window.ObsidianFreeplan.getAdapter === 'function') {
       return window.ObsidianFreeplan.getAdapter();
     }
+    return null;
+  }
+
+  function getAdapterForSource(source) {
+    if (source === 'freeplan') {
+      const fp = getFreeplanAdapter();
+      if (fp) return fp;
+    }
     return getBlueprintAdapter();
+  }
+
+  function getActiveAdapter() {
+    if (getMode() === 'freeplan') {
+      const fp = getFreeplanAdapter();
+      if (fp) return fp;
+    }
+    return getBlueprintAdapter();
+  }
+
+  function normalizeStatus(status) {
+    const s = String(status || '').toLowerCase();
+    if (s === 'working' || s === 'done') return 'done';
+    return s;
+  }
+
+  function tagItems(items, source) {
+    return (Array.isArray(items) ? items : []).map(function (item) {
+      return Object.assign({}, item, { _source: source });
+    });
+  }
+
+  function getScopedItems() {
+    const mode = getMode();
+    if (uiState.searchScope === 'active') {
+      const adapter = getActiveAdapter();
+      const raw = (adapter && typeof adapter.getItems === 'function') ? adapter.getItems() : [];
+      return tagItems(raw, mode);
+    }
+    const bpAdapter = getBlueprintAdapter();
+    const bpItems = (bpAdapter && typeof bpAdapter.getItems === 'function')
+      ? tagItems(bpAdapter.getItems(), 'blueprint')
+      : [];
+    const fpAdapter = getFreeplanAdapter();
+    const fpItems = (fpAdapter && typeof fpAdapter.getItems === 'function')
+      ? tagItems(fpAdapter.getItems(), 'freeplan')
+      : [];
+    return bpItems.concat(fpItems);
+  }
+
+  function getFilteredItems(allItems) {
+    const sourceItems = Array.isArray(allItems) ? allItems : getScopedItems();
+    const q = uiState.query.trim().toLowerCase();
+    return sourceItems.filter(function (item) {
+      if (uiState.filter !== 'all' && item.kind !== uiState.filter) return false;
+      if (uiState.statusFilter !== 'all') {
+        if (normalizeStatus(item.status) !== uiState.statusFilter) return false;
+      }
+      if (!q) return true;
+      const sourceLabel = item._source === 'freeplan' ? 'freeplan' : 'canvas blueprint';
+      const hay = ((item.title || '') + ' ' + (item.detail || '') + ' ' + (item.type || '') + ' ' + (item.id || '') + ' ' + (item.status || '') + ' ' + sourceLabel).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+  }
+
+  function setStatusFilter(status) {
+    const allowed = { all: true, done: true, partial: true, broken: true, planned: true };
+    const normalized = status === 'working' ? 'done' : String(status || 'all').toLowerCase();
+    uiState.statusFilter = allowed[normalized] ? normalized : 'all';
+    const bar = document.getElementById('ucdStatusFilters');
+    if (bar && typeof bar.querySelectorAll === 'function') {
+      bar.querySelectorAll('button[data-status]').forEach(function (b) {
+        if (b.classList) b.classList.toggle('active', b.dataset && b.dataset.status === uiState.statusFilter);
+      });
+    }
+    refresh();
+  }
+
+  function setSearchScope(scope) {
+    uiState.searchScope = scope === 'active' ? 'active' : 'all';
+    refresh();
+  }
+
+  function setQuery(query) {
+    uiState.query = String(query == null ? '' : query);
+    const input = document.getElementById('ucdSearchInput');
+    if (input) input.value = uiState.query;
+    refresh();
   }
 
   function esc(s) {
@@ -163,19 +253,27 @@
       '<header class="ucd-header">',
       '  <span id="ucdModeBadge" class="ucd-mode-badge">📐 Blueprint UML Mode</span>',
       '  <div class="ucd-header-actions">',
+      '    <button type="button" id="ucdScopeToggle" class="bp-btn" title="Toggle Search Scope (All Maps vs Active Map)">🌐 All Maps</button>',
       '    <button type="button" id="ucdRefreshBtn" class="bp-btn" title="Refresh List">🔄</button>',
       '    <button type="button" id="ucdCloseBtn" class="bp-btn" title="Close (Esc)">✕</button>',
       '  </div>',
       '</header>',
       '<div id="ucdQuickCreate" class="ucd-quick-create"></div>',
       '<div class="ucd-search-box">',
-      '  <input type="search" id="ucdSearchInput" class="obs-input" placeholder="🔍 Search entire map (card, edge, .md, layer)..." aria-label="Search Entire Map">',
+      '  <input type="search" id="ucdSearchInput" class="obs-input" placeholder="🔍 Search Canvas + Freeplan (card, edge, .md, layer)..." aria-label="Search Entire Map">',
       '</div>',
       '<div id="ucdFilters" class="ucd-filters">',
       '  <button type="button" data-filter="all" class="active">All</button>',
       '  <button type="button" data-filter="node">Card / Node</button>',
       '  <button type="button" data-filter="edge">Edge</button>',
       '  <button type="button" data-filter="md">.md / Region</button>',
+      '</div>',
+      '<div id="ucdStatusFilters" class="ucd-filters ucd-status-filters">',
+      '  <button type="button" data-status="all" class="active">All Status</button>',
+      '  <button type="button" data-status="done">🟢 Working</button>',
+      '  <button type="button" data-status="partial">🟡 Partial</button>',
+      '  <button type="button" data-status="broken">🔴 Broken</button>',
+      '  <button type="button" data-status="planned">⚪ Planned</button>',
       '</div>',
       '<div id="ucdStats" class="ucd-stats"></div>',
       '<ul id="ucdResults" class="ucd-results"></ul>',
@@ -188,6 +286,13 @@
 
     document.getElementById('ucdCloseBtn').addEventListener('click', closeDrawer);
     document.getElementById('ucdRefreshBtn').addEventListener('click', refresh);
+
+    const scopeBtn = document.getElementById('ucdScopeToggle');
+    if (scopeBtn) {
+      scopeBtn.addEventListener('click', function () {
+        setSearchScope(uiState.searchScope === 'all' ? 'active' : 'all');
+      });
+    }
 
     const searchInput = document.getElementById('ucdSearchInput');
     searchInput.addEventListener('input', function () {
@@ -202,6 +307,15 @@
       this.querySelectorAll('button').forEach(function (b) { b.classList.toggle('active', b === btn); });
       refresh();
     });
+
+    const statusFiltersEl = document.getElementById('ucdStatusFilters');
+    if (statusFiltersEl) {
+      statusFiltersEl.addEventListener('click', function (e) {
+        const btn = e.target.closest('button[data-status]');
+        if (!btn) return;
+        setStatusFilter(btn.dataset.status);
+      });
+    }
 
     document.getElementById('ucdQuickCreate').addEventListener('click', async function (e) {
       const btn = e.target.closest('button[data-create]');
@@ -226,9 +340,20 @@
   function renderQuickCreateBar() {
     const bar = document.getElementById('ucdQuickCreate');
     const badge = document.getElementById('ucdModeBadge');
+    const scopeBtn = document.getElementById('ucdScopeToggle');
+    const statusBar = document.getElementById('ucdStatusFilters');
     const mode = getMode();
     if (badge) {
       badge.textContent = mode === 'freeplan' ? '🗺️ Freeplan (Obsidian)' : '📐 Blueprint UML';
+    }
+    if (scopeBtn) {
+      scopeBtn.textContent = uiState.searchScope === 'all' ? '🌐 All Maps' : '📍 Active Map';
+      scopeBtn.title = uiState.searchScope === 'all'
+        ? 'Searching Both: Canvas + Freeplan (click for Active Map only)'
+        : 'Searching Active Map only (click for Both: Canvas + Freeplan)';
+    }
+    if (statusBar) {
+      statusBar.hidden = (mode === 'freeplan' && uiState.searchScope === 'active');
     }
     if (!bar) return;
     if (mode === 'freeplan') {
@@ -249,19 +374,12 @@
 
     renderQuickCreateBar();
 
-    const adapter = getActiveAdapter();
-    const allItems = (adapter && typeof adapter.getItems === 'function') ? adapter.getItems() : [];
-    const q = uiState.query.trim().toLowerCase();
-
-    const filtered = allItems.filter(function (item) {
-      if (uiState.filter !== 'all' && item.kind !== uiState.filter) return false;
-      if (!q) return true;
-      const hay = ((item.title || '') + ' ' + (item.detail || '') + ' ' + (item.type || '') + ' ' + (item.id || '')).toLowerCase();
-      return hay.indexOf(q) !== -1;
-    });
+    const allItems = getScopedItems();
+    const filtered = getFilteredItems(allItems);
 
     if (statsEl) {
-      statsEl.textContent = 'Showing ' + filtered.length + ' / ' + allItems.length + ' items';
+      const scopeLabel = uiState.searchScope === 'all' ? ' (All Maps)' : ' (Active Map)';
+      statsEl.textContent = 'Showing ' + filtered.length + ' / ' + allItems.length + ' items' + scopeLabel;
     }
 
     listEl.innerHTML = '';
@@ -274,12 +392,14 @@
     }
 
     filtered.forEach(function (item) {
+      const itemSource = item._source || getMode();
+      const itemAdapter = getAdapterForSource(itemSource);
       const li = document.createElement('li');
-      li.className = 'ucd-item' + (uiState.selectedId === item.id ? ' ucd-selected' : '');
+      li.className = 'ucd-item' + (uiState.selectedId === item.id && (!uiState.selectedSource || uiState.selectedSource === itemSource) ? ' ucd-selected' : '');
 
-      if (uiState.editingId === item.id) {
-        const isBpNode = getMode() === 'blueprint' && item.kind === 'node';
-        const isBpRegion = getMode() === 'blueprint' && item.kind === 'md';
+      if (uiState.editingId === item.id && (!uiState.selectedSource || uiState.selectedSource === itemSource)) {
+        const isBpNode = itemSource === 'blueprint' && item.kind === 'node';
+        const isBpRegion = itemSource === 'blueprint' && item.kind === 'md';
         li.innerHTML =
           '<div class="ucd-edit-form">' +
           '  <input type="text" class="obs-input ucd-edit-title" value="' + esc(item.rawTitle != null ? item.rawTitle : item.title) + '">' +
@@ -310,7 +430,7 @@
             patch.comment = commentInput.value;
             patch.detail = commentInput.value;
           }
-          adapter.updateItem(item.id, patch);
+          itemAdapter.updateItem(item.id, patch);
           uiState.editingId = null;
           refresh();
         });
@@ -320,13 +440,16 @@
         });
       } else {
         const icon = item.kind === 'edge' ? '🔗' : item.kind === 'md' ? '📝' : '📦';
+        const sourceTag = uiState.searchScope === 'all'
+          ? (itemSource === 'freeplan' ? '[Freeplan] ' : '[Canvas] ')
+          : '';
         li.innerHTML =
           '<div class="ucd-item-main" title="Focus on map">' +
           '  <div class="ucd-item-title">' + icon + ' ' + esc(item.title) + '</div>' +
-          '  <div class="ucd-item-detail">' + esc(item.detail || item.type) + '</div>' +
+          '  <div class="ucd-item-detail">' + esc(sourceTag + (item.detail || item.type || '')) + '</div>' +
           '</div>' +
           '<div class="ucd-item-actions">' +
-          (item.kind !== 'md' || getMode() === 'blueprint'
+          (item.kind !== 'md' || itemSource === 'blueprint'
             ? '<button type="button" class="bp-btn ucd-btn-edit" title="Edit">✏️</button>'
             : '<button type="button" class="bp-btn cyan ucd-btn-open" title="Open Markdown">📖</button>') +
           '  <button type="button" class="bp-btn amber ucd-btn-del" title="Delete">🗑️</button>' +
@@ -334,7 +457,13 @@
 
         li.querySelector('.ucd-item-main').addEventListener('click', function () {
           uiState.selectedId = item.id;
-          adapter.panTo(item.id);
+          uiState.selectedSource = itemSource;
+          if (itemSource !== getMode() && window.ObsidianFreeplan && typeof window.ObsidianFreeplan.toggleMode === 'function') {
+            window.ObsidianFreeplan.toggleMode(itemSource === 'freeplan');
+          }
+          if (itemAdapter && typeof itemAdapter.panTo === 'function') {
+            itemAdapter.panTo(item.id);
+          }
           refresh();
         });
         const editBtn = li.querySelector('.ucd-btn-edit');
@@ -342,6 +471,7 @@
           editBtn.addEventListener('click', function (e) {
             e.stopPropagation();
             uiState.editingId = item.id;
+            uiState.selectedSource = itemSource;
             refresh();
           });
         }
@@ -349,14 +479,22 @@
         if (openBtn) {
           openBtn.addEventListener('click', function (e) {
             e.stopPropagation();
-            adapter.panTo(item.id);
+            if (itemSource !== getMode() && window.ObsidianFreeplan && typeof window.ObsidianFreeplan.toggleMode === 'function') {
+              window.ObsidianFreeplan.toggleMode(itemSource === 'freeplan');
+            }
+            if (itemAdapter && typeof itemAdapter.panTo === 'function') {
+              itemAdapter.panTo(item.id);
+            }
           });
         }
         li.querySelector('.ucd-btn-del').addEventListener('click', async function (e) {
           e.stopPropagation();
           if (!confirm('Delete "' + item.title + '"?')) return;
-          await adapter.deleteItem(item.id);
-          if (uiState.selectedId === item.id) uiState.selectedId = null;
+          await itemAdapter.deleteItem(item.id);
+          if (uiState.selectedId === item.id) {
+            uiState.selectedId = null;
+            uiState.selectedSource = null;
+          }
           refresh();
         });
       }
@@ -369,6 +507,7 @@
     buildDrawer();
     const drawer = document.getElementById('unifiedCrudDrawer');
     if (!drawer) return;
+    uiState.open = true;
     drawer.hidden = false;
     refresh();
     const input = document.getElementById('ucdSearchInput');
@@ -377,6 +516,7 @@
 
   function closeDrawer() {
     const drawer = document.getElementById('unifiedCrudDrawer');
+    uiState.open = false;
     if (drawer) drawer.hidden = true;
     uiState.editingId = null;
   }
@@ -414,26 +554,32 @@
       }
 
       if (isTypingTarget(document.activeElement)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
 
+      const mode = getMode();
+      const allowSingleKeyShortcuts = mode === 'freeplan' || uiState.open === true;
       const adapter = getActiveAdapter();
+
       if (e.key === '/') {
         e.preventDefault();
         openDrawer();
-      } else if (e.key === 'n' || e.key === 'N') {
-        if (getMode() === 'freeplan') adapter.createItem('text', { text: 'New Note' });
+      } else if ((e.key === 'n' || e.key === 'N') && allowSingleKeyShortcuts) {
+        if (mode === 'freeplan') adapter.createItem('text', { text: 'New Note' });
         else adapter.createItem('node');
         refresh();
-      } else if ((e.key === 'g' || e.key === 'G') && getMode() === 'freeplan') {
+      } else if ((e.key === 'g' || e.key === 'G') && mode === 'freeplan') {
         adapter.createItem('group', { label: 'New Group' });
         refresh();
-      } else if ((e.key === 'm' || e.key === 'M') && getMode() === 'freeplan') {
+      } else if ((e.key === 'm' || e.key === 'M') && mode === 'freeplan') {
         adapter.createItem('md');
-      } else if (e.key === 'f' || e.key === 'F') {
+      } else if ((e.key === 'f' || e.key === 'F') && allowSingleKeyShortcuts) {
         if (adapter && adapter.fitView) adapter.fitView();
-      } else if (e.key === 'Delete' || e.key === 'Backspace') {
-        if (uiState.selectedId && adapter && adapter.deleteItem) {
-          adapter.deleteItem(uiState.selectedId);
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && allowSingleKeyShortcuts) {
+        const delAdapter = getAdapterForSource(uiState.selectedSource || mode);
+        if (uiState.selectedId && delAdapter && delAdapter.deleteItem) {
+          delAdapter.deleteItem(uiState.selectedId);
           uiState.selectedId = null;
+          uiState.selectedSource = null;
           refresh();
         }
       }
@@ -452,6 +598,12 @@
     toggleDrawer: toggleDrawer,
     refresh: refresh,
     getMode: getMode,
-    getActiveAdapter: getActiveAdapter
+    getActiveAdapter: getActiveAdapter,
+    getScopedItems: getScopedItems,
+    getFilteredItems: getFilteredItems,
+    setStatusFilter: setStatusFilter,
+    setSearchScope: setSearchScope,
+    setQuery: setQuery,
+    getUiState: function () { return Object.assign({}, uiState); }
   };
 })(window, document);

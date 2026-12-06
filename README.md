@@ -81,7 +81,7 @@ When a project grows, it gets hard to remember which file talks to which service
 
 To be completely clear about what Greepless does (and does not do) today:
 
-- **Lightweight static scanning (not a full compiler/LSP):** Clicking **Scan Codebase** (`GET /api/scan-codebase`) scans real JS/TS `require`/`import`, HTML `<script>`, Python `import`, and `/api/` route links and reports code-to-diagram drift (`POST /api/drift`) while preserving your Working System Shield statuses. Dynamic runtime imports, path aliases (`@/`), or compiled languages (Go/Rust/Java) are not parsed yet.
+- **Lightweight static scanning (not a full compiler/LSP):** Clicking **Scan Codebase** (`GET /api/scan-codebase`) scans real JS/TS `require`/`import`, HTML `<script>`, Python `import`, C/C++ `#include`, Kotlin/Java `import`, and `/api/` route links and reports code-to-diagram drift (`POST /api/drift`) while preserving your Working System Shield statuses. Dynamic runtime imports, path aliases (`@/`), or Go/Rust are not parsed yet.
 - **Zero-friction startup:** The animated `Gr` splash is disabled by default so you land straight on the canvas in `0ms` (click the top-left logo or pass `?splash=1` to play it on demand).
 - **GitHub Pages preview is read-only:** The online demo lets you explore the UI safely in your browser. Saving changes to disk, syncing with your Obsidian vault, and calling local Ollama models require running `node server.js` locally.
 - **Early-stage tool:** Built primarily on Windows + Node.js 18+; macOS and Linux paths have not been heavily battle-tested yet, and some edge cases or rough spots are expected.
@@ -156,6 +156,10 @@ node BlueprintUMLDiagram/tests/test_standalone_studio.js
 node BlueprintUMLDiagram/tests/obsidian-freeplan.test.js
 node BlueprintUMLDiagram/tests/obsidian-ai-history.test.js
 node BlueprintUMLDiagram/tests/test_doc_reader_ic.js
+node BlueprintUMLDiagram/tests/test_security_hardening_ic.js
+node BlueprintUMLDiagram/tests/test_demo_shim_and_crud_ic.js
+node BlueprintUMLDiagram/tests/test_order_pipeline_ic.js
+node BlueprintUMLDiagram/tests/test_event_bus_ic.js
 node BlueprintUMLDiagram/tests/learn_ic01_mermaid.js
 node BlueprintUMLDiagram/tests/lesson00_config_rules.js
 node -e "require('./BlueprintUMLDiagram/engine/obsidian-vault-store').selfTest()"

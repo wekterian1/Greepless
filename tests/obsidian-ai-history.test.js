@@ -1,7 +1,10 @@
 'use strict';
 
 const assert = require('assert');
+const fs = require('fs');
 const http = require('http');
+const os = require('os');
+const path = require('path');
 const { ObsidianHistory } = require('../ui/obsidian-history');
 const { parseAiResponse } = require('../engine/obsidian-ai-chat');
 const { createStudioServer } = require('../server');
@@ -67,7 +70,9 @@ async function run() {
   await new Promise((r) => mockOllama.listen(0, '127.0.0.1', r));
   const mockPort = mockOllama.address().port;
 
-  const studio = createStudioServer({});
+  const tmpStudio = fs.mkdtempSync(path.join(os.tmpdir(), 'obsidian-ic10-studio-'));
+  fs.mkdirSync(path.join(tmpStudio, 'saves', 'blueprint'), { recursive: true });
+  const studio = createStudioServer({ studioRoot: tmpStudio, projectRoot: tmpStudio });
   await new Promise((r) => studio.server.listen(0, '127.0.0.1', r));
   const studioPort = studio.server.address().port;
 
@@ -84,8 +89,9 @@ async function run() {
     assert.strictEqual(resp.json.ops.length, 2);
     console.log('IC-10 E2E PASS');
   } finally {
-    studio.server.close();
-    mockOllama.close();
+    await new Promise((r) => studio.server.close(r));
+    await new Promise((r) => mockOllama.close(r));
+    fs.rmSync(tmpStudio, { recursive: true, force: true });
   }
 }
 

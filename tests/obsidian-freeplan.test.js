@@ -61,12 +61,15 @@ async function httpRequest(port, method, urlPath, body) {
 
 async function runTests() {
   const { createStudioServer } = require('../server.js');
-  const { server } = createStudioServer({});
+  const tmpStudio = fs.mkdtempSync(path.join(os.tmpdir(), 'obsidian-ic05-studio-'));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'obsidian-ic05-'));
+  fs.mkdirSync(path.join(tmpStudio, 'saves', 'blueprint'), { recursive: true });
+  fs.copyFileSync(path.join(__dirname, '..', 'index.html'), path.join(tmpStudio, 'index.html'));
+  const { server } = createStudioServer({ studioRoot: tmpStudio, projectRoot: tmpStudio });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const port = server.address().port;
 
   try {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'obsidian-ic05-'));
 
     fs.writeFileSync(path.join(tmpDir, 'test.canvas'), JSON.stringify({
       nodes: [{ id: 'n1', type: 'text', text: 'Hello', x: 100, y: 200, width: 250, height: 120, color: '4', subpath: '#sec', customField: 'keep-me' }],
@@ -148,13 +151,13 @@ async function runTests() {
     assert(staticFrontendRes.text.includes('btnUnifiedSearch'));
 
     console.log('IC-05 E2E PASS');
-    process.exit(0);
   } catch (err) {
     console.error(err);
-    process.exit(1);
+    process.exitCode = 1;
   } finally {
     await new Promise(r => server.close(r));
     fs.rmSync(tmpDir, { recursive: true, force: true });
+    fs.rmSync(tmpStudio, { recursive: true, force: true });
   }
 }
 

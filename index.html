@@ -450,5 +450,60 @@
   <script src="ui/grid-hub.js"></script>
   <script src="ui/greepless-splash.js"></script>
   <script src="ui/i18n.js"></script>
+  <script>
+    (function () {
+      var FALLBACK_ICONS = {
+        grid_view: '\u229E',
+        account_tree: '\u2442',
+        bolt: '\u26A1',
+        search: '\u2315',
+        verified_user: '\uD83D\uDEE1',
+        folder_open: '\uD83D\uDCC1',
+        radar: '\u25CE',
+        add: '+',
+        edit_square: '\u270E',
+        filter_alt: '\u29E9',
+        hub: '\u2726'
+      };
+      function applyFallbackIcons() {
+        document.documentElement.classList.add('st-icons-fallback');
+        var els = document.querySelectorAll('.material-symbols-outlined');
+        for (var i = 0; i < els.length; i++) {
+          var el = els[i];
+          var key = (el.textContent || '').trim();
+          if (Object.prototype.hasOwnProperty.call(FALLBACK_ICONS, key)) {
+            el.setAttribute('data-icon-ligature', key);
+            el.textContent = FALLBACK_ICONS[key];
+          }
+          el.classList.add('st-icons-fallback');
+        }
+      }
+      function checkMaterialSymbols() {
+        var loaded = false;
+        if (document.fonts && typeof document.fonts.check === 'function') {
+          try {
+            loaded = document.fonts.check('16px "Material Symbols Outlined"');
+            if (!loaded && typeof document.fonts.forEach === 'function') {
+              document.fonts.forEach(function (f) {
+                if (f.family && f.family.indexOf('Material Symbols Outlined') !== -1 && f.status === 'loaded') {
+                  loaded = true;
+                }
+              });
+            }
+          } catch (e) {
+            loaded = false;
+          }
+        }
+        if (!loaded) applyFallbackIcons();
+      }
+      window.addEventListener('load', function () {
+        if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+          document.fonts.ready.then(checkMaterialSymbols, applyFallbackIcons);
+        } else {
+          checkMaterialSymbols();
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
