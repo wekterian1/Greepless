@@ -1273,6 +1273,23 @@ body.st-embed-mode .bp-layout {
 }
 
 /* === Mobile-First Responsive Layer (M1: MOBILE-CHROME, M3: MOBILE-SHEETS, M4: HUB-TOUCH) === */
+@media (max-width: 1024px) {
+  /* Override desktop .bp-sidebar { display: flex !important; } so Canvas is visible by default on mobile */
+  .bp-sidebar,
+  .bp-inspector {
+    display: none !important;
+  }
+  .bp-canvas-wrap {
+    display: block !important;
+  }
+  body[data-mobile-tab="sidebar"] .bp-sidebar {
+    display: flex !important;
+  }
+  body[data-mobile-tab="inspector"] .bp-inspector {
+    display: flex !important;
+  }
+}
+
 @media (max-width: 768px) {
   html, body {
     height: 100dvh;

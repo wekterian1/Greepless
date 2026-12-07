@@ -58,6 +58,15 @@ test("Main Canvas", "CANVAS-TOUCH", "supports long-press context menu on touchsc
   }
 });
 
+test("Main Canvas", "CANVAS-TOUCH", "hides .bp-sidebar and .bp-inspector on mobile so Canvas is visible by default", () => {
+  if (!/@media\s*\(max-width:\s*1024px\)[\s\S]*?\.bp-sidebar,\s*\.bp-inspector\s*\{\s*display:\s*none\s*!important;/i.test(stitchCss)) {
+    throw new Error("ui/greepless-stitch-theme.css must override .bp-sidebar { display: flex !important } on mobile so Canvas is visible");
+  }
+  if (!/body\[data-mobile-tab="sidebar"\]\s*\.bp-sidebar\s*\{\s*display:\s*flex\s*!important;/i.test(stitchCss)) {
+    throw new Error("Missing body[data-mobile-tab=\"sidebar\"] .bp-sidebar { display: flex !important } rule");
+  }
+});
+
 // 3. Page: Grid Hub & Floating Windows (ui/grid-hub.js + CSS)
 test("Grid Hub", "MOBILE-SHEETS", "floating windows adapt to full-screen sheet on <=768px", () => {
   if (!/@media\s*\(max-width:\s*768px\)[\s\S]*?\.st-page-win[\s\S]*?100vw/i.test(allMobileCss)) {
