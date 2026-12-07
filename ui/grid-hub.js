@@ -302,6 +302,7 @@
 
   const MOBILE_SHORTCUTS_KEY = 'greepless_mobile_shortcuts_v1';
   const MOBILE_SHORTCUT_CATALOG = [
+    { id: 'canvas',   icon: 'account_tree',  label: 'Main Canvas',  run: function () { returnToMainCanvas(); } },
     { id: 'search',   icon: 'manage_search', label: 'Search',       run: function () { var b = document.getElementById('btnUnifiedSearch'); if (b) b.click(); } },
     { id: 'scan',     icon: 'radar',         label: 'Scan Code',    run: function () { var b = document.getElementById('stBtnScanCode'); if (b) b.click(); } },
     { id: 'new_node', icon: 'add',           label: 'New Node',     run: function () { var b = document.getElementById('stBtnAddNode'); if (b) b.click(); } },
@@ -450,24 +451,88 @@
     return wrap;
   }
 
+  function getOpenMobileOverlays() {
+    const list = [];
+    const searchEl = document.getElementById('unifiedCrudDrawer');
+    if (searchEl && !searchEl.hidden && searchEl.classList.contains('open') && !searchEl.classList.contains('st-win-embedded')) {
+      list.push({
+        id: 'ov:search',
+        icon: 'manage_search',
+        label: 'Search / CRUD',
+        close: function () {
+          const closeBtn = searchEl.querySelector('.ucd-close, [data-ucd-close], #ucdCloseBtn');
+          if (closeBtn) closeBtn.click();
+          else { searchEl.classList.remove('open'); searchEl.hidden = true; }
+        }
+      });
+    }
+    const fpEl = document.getElementById('obsidianFreeplanWrap');
+    if (fpEl && !fpEl.hidden && !fpEl.classList.contains('st-win-embedded')) {
+      list.push({
+        id: 'ov:freeplan',
+        icon: 'sync_alt',
+        label: 'Freeplan Studio',
+        close: function () {
+          if (window.ObsidianFreeplan && window.ObsidianFreeplan.toggleMode) window.ObsidianFreeplan.toggleMode(false);
+          else fpEl.hidden = true;
+        }
+      });
+    }
+    document.querySelectorAll('.bp-tree-overlay.open').forEach(function (ov) {
+      if (ov.classList.contains('st-win-embedded')) return;
+      const h2 = ov.querySelector('h2, .sec-title');
+      const title = (h2 && h2.textContent ? h2.textContent.trim() : ov.id).replace(/^[^\w]+/, '').slice(0, 20) || 'Panel';
+      list.push({
+        id: 'ov:' + (ov.id || title),
+        icon: 'layers',
+        label: title,
+        close: function () { ov.classList.remove('open'); }
+      });
+    });
+    return list;
+  }
+
+  function returnToMainCanvas() {
+    getOpenMobileOverlays().forEach(function (ov) { ov.close(); });
+    const layer = ensureWindowLayer();
+    Array.from(layer.querySelectorAll('.st-page-win')).forEach(function (w) { w.classList.add('minimized'); });
+    if (hubState.open) GridHub.close();
+    const canvasNav = document.getElementById('stNavCanvas');
+    if (canvasNav) canvasNav.click();
+    const mobCanvas = document.querySelector('[data-mob-tab="canvas"]');
+    if (mobCanvas) mobCanvas.click();
+    syncWindowBars();
+  }
+
   function syncMobileWinBubble(wins) {
     const wrap = ensureMobileWinBubble();
     const badge = wrap.querySelector('#stMobileWinBadge');
     const ico = wrap.querySelector('.st-win-bubble-ico');
     const pop = wrap.querySelector('#stMobileWinPopover');
+    const openOverlays = getOpenMobileOverlays();
+    const totalOpen = wins.length + openOverlays.length;
     wrap.hidden = false;
     if (badge) {
-      badge.textContent = String(wins.length);
-      badge.hidden = wins.length === 0;
+      badge.textContent = String(totalOpen);
+      badge.hidden = totalOpen === 0;
     }
-    if (ico) ico.textContent = wins.length > 0 ? 'web_asset' : 'bolt';
+    if (ico) ico.textContent = totalOpen > 0 ? 'web_asset' : 'bolt';
     if (!pop) return;
 
     const pinnedIds = loadMobileShortcuts();
     let html = '';
 
-    // 1. Open Windows section (if any): Prev/Next switch, Hide All, Close All, per-window Bring-to-Front, Reorder Up/Down, Min/Open, Close
-    if (wins.length > 0) {
+    // Always-available quick return to Main Canvas bar
+    html += '<div class="st-win-pop-row" style="margin-bottom:4px;">' +
+      '<button type="button" class="st-win-pop-focus is-top" data-pop-main-canvas>' +
+        '<span class="material-symbols-outlined" aria-hidden="true">account_tree</span>' +
+        '<span>Main Canvas</span>' +
+      '</button>' +
+      (totalOpen > 0 ? '<button type="button" class="st-win-pop-ico-btn danger" data-pop-closeall title="Close All Open Panels & Windows"><span class="material-symbols-outlined">delete_sweep</span></button>' : '') +
+    '</div>';
+
+    // 1. Open Windows & Overlays section: Prev/Next switch, Hide All, Close All, per-item Bring-to-Front, Reorder, Min/Open, Close
+    if (totalOpen > 0) {
       let topWinId = null;
       let bestZ = -Infinity;
       wins.forEach(function (w) {
@@ -478,14 +543,23 @@
       });
 
       html += '<div class="st-win-pop-head">' +
-        '<span><span class="material-symbols-outlined" style="font-size:14px;vertical-align:-2px;margin-right:4px;">web_asset</span>Windows (' + wins.length + ')</span>' +
+        '<span><span class="material-symbols-outlined" style="font-size:14px;vertical-align:-2px;margin-right:4px;">web_asset</span>Open (' + totalOpen + ')</span>' +
         '<div class="st-win-pop-head-acts">' +
           (wins.length > 1 ? '<button type="button" class="st-win-pop-ico-btn" data-pop-prev title="Previous Window"><span class="material-symbols-outlined">chevron_left</span></button>' : '') +
           (wins.length > 1 ? '<button type="button" class="st-win-pop-ico-btn" data-pop-next title="Next Window"><span class="material-symbols-outlined">chevron_right</span></button>' : '') +
-          '<button type="button" class="st-win-pop-ico-btn" data-pop-minall title="Hide All"><span class="material-symbols-outlined">visibility_off</span></button>' +
-          '<button type="button" class="st-win-pop-ico-btn danger" data-pop-closeall title="Close All Windows"><span class="material-symbols-outlined">delete_sweep</span></button>' +
+          (wins.length > 0 ? '<button type="button" class="st-win-pop-ico-btn" data-pop-minall title="Hide All Windows"><span class="material-symbols-outlined">visibility_off</span></button>' : '') +
         '</div>' +
       '</div>';
+
+      openOverlays.forEach(function (ov) {
+        html += '<div class="st-win-pop-row is-active">' +
+          '<button type="button" class="st-win-pop-focus is-top" data-pop-ov-focus="' + escHtml(ov.id) + '">' +
+            '<span class="material-symbols-outlined" aria-hidden="true">' + escHtml(ov.icon) + '</span>' +
+            '<span>' + escHtml(ov.label) + '</span>' +
+          '</button>' +
+          '<button type="button" class="st-win-pop-close" data-pop-ov-close="' + escHtml(ov.id) + '" title="Close"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>' +
+        '</div>';
+      });
 
       wins.forEach(function (w, idx) {
         const wid = w.dataset.winId || '';
@@ -618,9 +692,29 @@
         syncWindowBars();
       });
     }
+    const mainCanvasBtn = pop.querySelector('[data-pop-main-canvas]');
+    if (mainCanvasBtn) {
+      mainCanvasBtn.addEventListener('click', function () {
+        pop.hidden = true;
+        returnToMainCanvas();
+      });
+    }
+    pop.querySelectorAll('[data-pop-ov-close]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const oid = b.getAttribute('data-pop-ov-close');
+        const found = openOverlays.find(function (o) { return o.id === oid; });
+        if (found) found.close();
+        syncWindowBars();
+      });
+    });
+    pop.querySelectorAll('[data-pop-ov-focus]').forEach(function (b) {
+      b.addEventListener('click', function () { pop.hidden = true; });
+    });
+
     const closeAllBtn = pop.querySelector('[data-pop-closeall]');
     if (closeAllBtn) {
       closeAllBtn.addEventListener('click', function () {
+        openOverlays.forEach(function (ov) { ov.close(); });
         closeAllWindows();
         pop.hidden = true;
       });
