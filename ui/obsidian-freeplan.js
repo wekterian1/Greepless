@@ -78,10 +78,10 @@
     wrap.innerHTML = [
       '<div class="obs-topbar">',
       '  <button type="button" id="obsBackBtn" class="bp-btn" title="Back to Blueprint UML Mode">← Blueprint</button>',
-      '  <button type="button" id="obsVaultToggleBtn" class="bp-btn obs-vault-toggle" title="Configure Obsidian Vault Folder">⚙️ Vault</button>',
+      '  <button type="button" id="obsVaultToggleBtn" class="bp-btn obs-vault-toggle" title="Configure Obsidian Vault Folder"><span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">settings</span><span>Vault</span></button>',
       '  <div id="obsVaultGroup" class="obs-vault-group">',
       '    <input type="text" id="obsVaultInput" class="obs-input obs-vault-input" placeholder="Obsidian Vault Path..." aria-label="Vault Path">',
-      '    <button type="button" id="obsVaultBrowseBtn" class="bp-btn" title="Browse Local Folders">📁 Browse</button>',
+      '    <button type="button" id="obsVaultBrowseBtn" class="bp-btn" title="Browse Local Folders"><span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">folder_open</span><span>Browse</span></button>',
       '    <button type="button" id="obsVaultSetBtn" class="bp-btn cyan">Link Vault</button>',
       '    <div id="obsVaultBrowserBox" class="obs-vault-browser" hidden></div>',
       '  </div>',

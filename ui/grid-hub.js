@@ -302,20 +302,20 @@
 
   const MOBILE_SHORTCUTS_KEY = 'greepless_mobile_shortcuts_v1';
   const MOBILE_SHORTCUT_CATALOG = [
-    { id: 'search',   label: '🔍 Search',       run: function () { var b = document.getElementById('btnUnifiedSearch'); if (b) b.click(); } },
-    { id: 'scan',     label: '📡 Scan Code',    run: function () { var b = document.getElementById('stBtnScanCode'); if (b) b.click(); } },
-    { id: 'new_node', label: '➕ New Node',     run: function () { var b = document.getElementById('stBtnAddNode'); if (b) b.click(); } },
-    { id: 'multi',    label: '☑️ Multi-Select', run: function () { var b = document.getElementById('stBtnMultiSelect'); if (b) b.click(); } },
-    { id: 'area',     label: '💬 Comment',      run: function () { var b = document.getElementById('stBtnAreaComment'); if (b) b.click(); } },
-    { id: 'fit',      label: '🎯 Fit View',     run: function () { var b = document.getElementById('btnFitAll'); if (b) b.click(); } },
-    { id: 'files',    label: '📁 Files',        run: function () { openPageWindow('p04'); } },
-    { id: 'docs',     label: '📖 Docs',         run: function () { openPageWindow('p10'); } },
-    { id: 'freeplan', label: '🗺️ Freeplan',     run: function () { openPageWindow('p11'); } },
-    { id: 'api',      label: '🔌 API / AI',     run: function () { openPageWindow('p06'); } },
-    { id: 'security', label: '🛡️ Security',     run: function () { openPageWindow('p07'); } },
-    { id: 'tests',    label: '🧪 Tests / R1',   run: function () { openPageWindow('p08'); } },
-    { id: 'compile',  label: '⚡ Compile',      run: function () { var b = document.getElementById('stCompileBtn'); if (b) b.click(); } },
-    { id: 'hub',      label: '🎛️ Grid Hub',     run: function () { var b = document.getElementById('stNavHub'); if (b) b.click(); } }
+    { id: 'search',   icon: 'manage_search', label: 'Search',       run: function () { var b = document.getElementById('btnUnifiedSearch'); if (b) b.click(); } },
+    { id: 'scan',     icon: 'radar',         label: 'Scan Code',    run: function () { var b = document.getElementById('stBtnScanCode'); if (b) b.click(); } },
+    { id: 'new_node', icon: 'add',           label: 'New Node',     run: function () { var b = document.getElementById('stBtnAddNode'); if (b) b.click(); } },
+    { id: 'multi',    icon: 'select_all',    label: 'Multi-Select', run: function () { var b = document.getElementById('stBtnMultiSelect'); if (b) b.click(); } },
+    { id: 'area',     icon: 'edit_square',   label: 'Comment',      run: function () { var b = document.getElementById('stBtnAreaComment'); if (b) b.click(); } },
+    { id: 'fit',      icon: 'fit_screen',    label: 'Fit View',     run: function () { var b = document.getElementById('btnFitAll'); if (b) b.click(); } },
+    { id: 'files',    icon: 'folder_open',   label: 'Files',        run: function () { openPageWindow('p04'); } },
+    { id: 'docs',     icon: 'description',   label: 'Docs',         run: function () { openPageWindow('p10'); } },
+    { id: 'freeplan', icon: 'sync_alt',      label: 'Freeplan',     run: function () { openPageWindow('p11'); } },
+    { id: 'api',      icon: 'api',           label: 'API / AI',     run: function () { openPageWindow('p06'); } },
+    { id: 'security', icon: 'verified_user', label: 'Security',     run: function () { openPageWindow('p07'); } },
+    { id: 'tests',    icon: 'fact_check',    label: 'Tests / R1',   run: function () { openPageWindow('p08'); } },
+    { id: 'compile',  icon: 'bolt',          label: 'Compile',      run: function () { var b = document.getElementById('stCompileBtn'); if (b) b.click(); } },
+    { id: 'hub',      icon: 'grid_view',     label: 'Grid Hub',     run: function () { var b = document.getElementById('stNavHub'); if (b) b.click(); } }
   ];
   const DEFAULT_MOBILE_SHORTCUTS = ['search', 'scan', 'new_node', 'files', 'compile'];
   let bubblePickerOpen = false;
@@ -344,7 +344,7 @@
     wrap.innerHTML = [
       '<div id="stMobileWinPopover" class="st-win-bubble-pop" hidden></div>',
       '<button type="button" id="stMobileWinBubble" class="st-win-bubble" aria-label="Quick Actions & Windows Bubble">',
-      '  <span class="st-win-bubble-ico">⚡</span>',
+      '  <span class="material-symbols-outlined st-win-bubble-ico" aria-hidden="true">bolt</span>',
       '  <span id="stMobileWinBadge" class="st-win-bubble-badge" hidden>0</span>',
       '</button>'
     ].join('');
@@ -460,7 +460,7 @@
       badge.textContent = String(wins.length);
       badge.hidden = wins.length === 0;
     }
-    if (ico) ico.textContent = wins.length > 0 ? '🪟' : '⚡';
+    if (ico) ico.textContent = wins.length > 0 ? 'web_asset' : 'bolt';
     if (!pop) return;
 
     const pinnedIds = loadMobileShortcuts();
@@ -469,7 +469,7 @@
     // 1. Open Windows section (if any)
     if (wins.length > 0) {
       html += '<div class="st-win-pop-head">' +
-        '<span>Windows (' + wins.length + ')</span>' +
+        '<span><span class="material-symbols-outlined" style="font-size:14px;vertical-align:-2px;margin-right:4px;">web_asset</span>Windows (' + wins.length + ')</span>' +
         '<button type="button" class="st-win-pop-minall" data-pop-minall>Hide All</button>' +
       '</div>';
       wins.forEach(function (w) {
@@ -478,16 +478,17 @@
         const isMin = w.classList.contains('minimized');
         html += '<div class="st-win-pop-row">' +
           '<button type="button" class="st-win-pop-focus' + (isMin ? ' is-min' : '') + '" data-pop-focus="' + escHtml(wid) + '">' +
-            (isMin ? '◻️ ' : '🪟 ') + escHtml(lbl) +
+            '<span class="material-symbols-outlined" aria-hidden="true">' + (isMin ? 'minimize' : 'web_asset') + '</span>' +
+            '<span>' + escHtml(lbl) + '</span>' +
           '</button>' +
-          '<button type="button" class="st-win-pop-close" data-pop-close="' + escHtml(wid) + '" title="Close">×</button>' +
+          '<button type="button" class="st-win-pop-close" data-pop-close="' + escHtml(wid) + '" title="Close"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>' +
         '</div>';
       });
     }
 
     // 2. Pinned Quick Shortcuts section + "+ Add" customizer
     html += '<div class="st-win-pop-head" style="margin-top:' + (wins.length ? '6px' : '0') + ';">' +
-      '<span>⚡ Shortcuts</span>' +
+      '<span><span class="material-symbols-outlined" style="font-size:14px;vertical-align:-2px;margin-right:4px;">bolt</span>Shortcuts</span>' +
       '<button type="button" class="st-win-pop-add" data-pop-toggle-add>' + (bubblePickerOpen ? 'Done' : '+ Add') + '</button>' +
     '</div>';
 
@@ -496,7 +497,8 @@
       MOBILE_SHORTCUT_CATALOG.forEach(function (item) {
         const active = pinnedIds.indexOf(item.id) !== -1;
         html += '<button type="button" class="st-win-sc-pick' + (active ? ' active' : '') + '" data-sc-toggle="' + escHtml(item.id) + '">' +
-          (active ? '✓ ' : '+ ') + escHtml(item.label) +
+          '<span class="material-symbols-outlined" aria-hidden="true">' + (active ? 'check' : item.icon) + '</span>' +
+          '<span>' + escHtml(item.label) + '</span>' +
         '</button>';
       });
       html += '</div>';
@@ -505,7 +507,10 @@
       pinnedIds.forEach(function (pid) {
         const item = MOBILE_SHORTCUT_CATALOG.find(function (c) { return c.id === pid; });
         if (!item) return;
-        html += '<button type="button" class="st-win-sc-btn" data-sc-run="' + escHtml(item.id) + '">' + escHtml(item.label) + '</button>';
+        html += '<button type="button" class="st-win-sc-btn" data-sc-run="' + escHtml(item.id) + '">' +
+          '<span class="material-symbols-outlined" aria-hidden="true">' + escHtml(item.icon) + '</span>' +
+          '<span>' + escHtml(item.label) + '</span>' +
+        '</button>';
       });
       if (!pinnedIds.length) {
         html += '<div style="font-size:11px;color:#94a3b8;padding:4px;">Tap + Add to pin shortcuts.</div>';

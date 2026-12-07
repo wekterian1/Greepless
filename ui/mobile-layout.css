@@ -311,8 +311,70 @@
   }
 
   .st-win-bubble-ico {
-    font-size: 20px;
+    font-size: 22px !important;
     line-height: 1;
+    color: #dbeafe;
+  }
+
+  .st-win-pop-focus {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-align: left;
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 8px 10px;
+    min-height: 40px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .st-win-pop-focus .material-symbols-outlined,
+  .st-win-pop-close .material-symbols-outlined,
+  .st-win-sc-btn .material-symbols-outlined,
+  .st-win-sc-pick .material-symbols-outlined {
+    font-size: 16px !important;
+    flex-shrink: 0;
+  }
+
+  .st-win-pop-close {
+    width: 40px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #334155;
+    color: #fca5a5;
+    cursor: pointer;
+  }
+
+  .st-win-sc-btn,
+  .st-win-sc-pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 7px 8px;
+    min-height: 38px;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
   }
 
   .st-win-bubble-badge {
