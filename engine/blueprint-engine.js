@@ -51,6 +51,17 @@
   var selectedId = state.regions.length ? state.regions[0].id : (state.nodes.length ? state.nodes[0].id : null);
   var selectedNodeIds = new Set(selectedType === "node" && selectedId ? [selectedId] : []);
   var drawRegionMode = false;
+  var multiSelectMode = false;
+
+  function syncMultiSelectBar() {
+    var bar = document.getElementById("stMultiActionBar");
+    var cnt = document.getElementById("stMultiCount");
+    var btn = document.getElementById("stBtnMultiSelect");
+    var n = selectedNodeIds.size;
+    if (btn) btn.classList.toggle("active", multiSelectMode);
+    if (cnt) cnt.textContent = n + " selected";
+    if (bar) bar.hidden = !(multiSelectMode || n > 1);
+  }
 
   function syncSelectionPillAndClasses() {
     var world = document.getElementById("bpWorld");
@@ -76,6 +87,7 @@
         pill.textContent = "Selected: —";
       }
     }
+    syncMultiSelectBar();
   }
 
   function setSingleNodeSelection(id) {
@@ -1313,11 +1325,13 @@
         zoomAtPoint(zoom * factor, ev.clientX, ev.clientY);
       }, { passive: false });
 
-      // M2 (CANVAS-TOUCH): 1-finger pan/node-drag, 2-finger pinch-zoom, and 450ms long-press context menu
-      var touchMode = null; // "pan" | "node" | "pinch"
+      // M2 (CANVAS-TOUCH): 1-finger pan/node-drag/group-drag/marquee, 2-finger pinch-zoom, and 450ms long-press
+      var touchMode = null; // "pan" | "node" | "pinch" | "marquee"
       var touchStartX = 0, touchStartY = 0;
       var touchOriginPanX = 0, touchOriginPanY = 0;
       var touchDragNode = null, touchNodeOrigX = 0, touchNodeOrigY = 0, touchNodeMoved = false;
+      var touchGroupOrig = []; // [{ node, x, y, el }]
+      var touchMarqueeStartX = 0, touchMarqueeStartY = 0;
       var pinchStartDist = 0, pinchStartZoom = 1;
       var pinchStartMidX = 0, pinchStartMidY = 0;
       var pinchStartPanX = 0, pinchStartPanY = 0;
@@ -1331,7 +1345,7 @@
       }
 
       canvasElForWheel.addEventListener("touchstart", function (ev) {
-        if (ev.target.closest(".bp-tree-overlay, .gh-ctx-menu, .bp-zoom-controls, .bp-canvas-hud, .st-canvas-topbar, .st-area-panel, button, input, select, textarea, a")) return;
+        if (ev.target.closest(".bp-tree-overlay, .gh-ctx-menu, .bp-zoom-controls, .bp-canvas-hud, .st-canvas-topbar, .st-area-panel, .st-multi-bar, button, input, select, textarea, a")) return;
         clearTouchLongPress();
 
         if (ev.touches.length === 2) {
@@ -1379,8 +1393,40 @@
               touchNodeOrigX = found.x || 0;
               touchNodeOrigY = found.y || 0;
               touchNodeMoved = false;
+              touchGroupOrig = [];
+              if (selectedNodeIds.has(found.id) && selectedNodeIds.size > 1) {
+                selectedNodeIds.forEach(function (sid) {
+                  var sn = (state.nodes || []).find(function (x) { return x.id === sid; });
+                  if (sn) {
+                    touchGroupOrig.push({
+                      node: sn,
+                      x: sn.x || 0,
+                      y: sn.y || 0,
+                      el: document.querySelector('.bp-node[data-node-id="' + sn.id + '"]')
+                    });
+                  }
+                });
+              }
               return;
             }
+          }
+
+          if (multiSelectMode) {
+            ev.preventDefault();
+            clearTouchLongPress();
+            var mRect = canvasElForWheel.getBoundingClientRect();
+            touchMode = "marquee";
+            touchMarqueeStartX = (t.clientX - mRect.left - panX) / (zoom || 1);
+            touchMarqueeStartY = (t.clientY - mRect.top - panY) / (zoom || 1);
+            var draftEl = document.getElementById("bpDraftRect");
+            if (draftEl) {
+              draftEl.style.display = "block";
+              draftEl.style.left = touchMarqueeStartX + "px";
+              draftEl.style.top = touchMarqueeStartY + "px";
+              draftEl.style.width = "4px";
+              draftEl.style.height = "4px";
+            }
+            return;
           }
 
           touchMode = "pan";
@@ -1415,7 +1461,19 @@
           var mdy = t.clientY - touchStartY;
           if (Math.hypot(mdx, mdy) > 10) clearTouchLongPress();
 
-          if (touchMode === "pan" && Math.hypot(mdx, mdy) > 4) {
+          if (touchMode === "marquee") {
+            ev.preventDefault();
+            var mRect = canvasElForWheel.getBoundingClientRect();
+            var cx = (t.clientX - mRect.left - panX) / (zoom || 1);
+            var cy = (t.clientY - mRect.top - panY) / (zoom || 1);
+            var draftEl = document.getElementById("bpDraftRect");
+            if (draftEl) {
+              draftEl.style.left = Math.min(touchMarqueeStartX, cx) + "px";
+              draftEl.style.top = Math.min(touchMarqueeStartY, cy) + "px";
+              draftEl.style.width = Math.max(4, Math.abs(cx - touchMarqueeStartX)) + "px";
+              draftEl.style.height = Math.max(4, Math.abs(cy - touchMarqueeStartY)) + "px";
+            }
+          } else if (touchMode === "pan" && Math.hypot(mdx, mdy) > 4) {
             ev.preventDefault();
             panX = Math.round(touchOriginPanX + mdx);
             panY = Math.round(touchOriginPanY + mdy);
@@ -1423,12 +1481,25 @@
           } else if (touchMode === "node" && touchDragNode && Math.hypot(mdx, mdy) > 6) {
             ev.preventDefault();
             touchNodeMoved = true;
-            touchDragNode.x = Math.round(touchNodeOrigX + mdx / (zoom || 1));
-            touchDragNode.y = Math.round(touchNodeOrigY + mdy / (zoom || 1));
-            var nEl = document.querySelector('.bp-node[data-node-id="' + touchDragNode.id + '"]');
-            if (nEl) {
-              nEl.style.left = touchDragNode.x + "px";
-              nEl.style.top = touchDragNode.y + "px";
+            var dWorldX = mdx / (zoom || 1);
+            var dWorldY = mdy / (zoom || 1);
+            if (touchGroupOrig.length > 1) {
+              touchGroupOrig.forEach(function (g) {
+                g.node.x = Math.round(g.x + dWorldX);
+                g.node.y = Math.round(g.y + dWorldY);
+                if (g.el) {
+                  g.el.style.left = g.node.x + "px";
+                  g.el.style.top = g.node.y + "px";
+                }
+              });
+            } else {
+              touchDragNode.x = Math.round(touchNodeOrigX + dWorldX);
+              touchDragNode.y = Math.round(touchNodeOrigY + dWorldY);
+              var nEl = document.querySelector('.bp-node[data-node-id="' + touchDragNode.id + '"]');
+              if (nEl) {
+                nEl.style.left = touchDragNode.x + "px";
+                nEl.style.top = touchDragNode.y + "px";
+              }
             }
             renderWires();
           }
@@ -1437,9 +1508,34 @@
 
       canvasElForWheel.addEventListener("touchend", function () {
         clearTouchLongPress();
-        if (touchMode === "node" && touchDragNode) {
+        if (touchMode === "marquee") {
+          var draftEl = document.getElementById("bpDraftRect");
+          if (draftEl) {
+            var rx = parseFloat(draftEl.style.left) || 0;
+            var ry = parseFloat(draftEl.style.top) || 0;
+            var rw = parseFloat(draftEl.style.width) || 0;
+            var rh = parseFloat(draftEl.style.height) || 0;
+            draftEl.style.display = "none";
+            if (rw > 12 || rh > 12) {
+              var picked = (state.nodes || []).filter(function (n) {
+                return !hiddenLayers[n.layer] && n.x < rx + rw && (n.x + 224) > rx && n.y < ry + rh && (n.y + 120) > ry;
+              });
+              picked.forEach(function (n) { selectedNodeIds.add(n.id); });
+              if (picked.length) {
+                selectedType = "node";
+                selectedId = picked[picked.length - 1].id;
+                syncSelectionPillAndClasses();
+                renderInspector();
+                showToast("☑️ Selected " + selectedNodeIds.size + " node(s)");
+              }
+            }
+          }
+        } else if (touchMode === "node" && touchDragNode) {
           if (touchNodeMoved) {
             persistState(false);
+          } else if (multiSelectMode) {
+            toggleNodeInSelection(touchDragNode.id);
+            renderInspector();
           } else {
             setSingleNodeSelection(touchDragNode.id);
             renderInspector();
@@ -1447,6 +1543,7 @@
         }
         touchMode = null;
         touchDragNode = null;
+        touchGroupOrig = [];
         touchNodeMoved = false;
       });
 
@@ -1456,6 +1553,29 @@
         touchDragNode = null;
         touchNodeMoved = false;
       });
+    }
+
+    var btnMulti = document.getElementById("stBtnMultiSelect");
+    if (btnMulti) {
+      btnMulti.onclick = function () {
+        multiSelectMode = !multiSelectMode;
+        syncMultiSelectBar();
+        showToast(multiSelectMode ? "☑️ Multi-Select ON: Tap nodes or drag a box to select multiple" : "Multi-Select OFF");
+      };
+    }
+    var btnMDup = document.getElementById("stMultiDup");
+    if (btnMDup) btnMDup.onclick = duplicateSelectedNodes;
+    var btnMStat = document.getElementById("stMultiStatus");
+    if (btnMStat) btnMStat.onclick = cycleSelectedNodesStatus;
+    var btnMDel = document.getElementById("stMultiDel");
+    if (btnMDel) btnMDel.onclick = deleteSelectedNodes;
+    var btnMClear = document.getElementById("stMultiClear");
+    if (btnMClear) {
+      btnMClear.onclick = function () {
+        multiSelectMode = false;
+        clearSelection();
+        syncMultiSelectBar();
+      };
     }
 
     document.getElementById("bpSidebarSearch").addEventListener("input", function (e) { renderSidebarSearch(e.target.value); });

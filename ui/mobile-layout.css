@@ -6,6 +6,44 @@
  *   S4 (CANVAS-HUD)       : Compact mobile header & single-line scrollable canvas toolbar
  */
 
+/* Multi-Select Toggle & Floating Batch Action Bar (Desktop + Mobile) */
+#stBtnMultiSelect.active {
+  background: var(--gb-primary-container, #2563eb) !important;
+  color: #fff !important;
+  border-color: #60a5fa !important;
+}
+
+.st-multi-bar {
+  position: absolute;
+  bottom: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 42;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid #38bdf8;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  max-width: calc(100vw - 16px);
+  overflow-x: auto;
+  touch-action: pan-x;
+}
+
+.st-multi-bar[hidden] {
+  display: none !important;
+}
+
+.st-multi-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: #7dd3fc;
+  white-space: nowrap;
+  padding: 0 4px;
+}
+
 @media (max-width: 1024px) {
   /* === S1: SHELL-FLEX (Zero Header Overlap Guaranteed) === */
   html,

@@ -178,11 +178,24 @@
             <span class="material-symbols-outlined" aria-hidden="true">filter_alt</span>
             <span>I/O Only</span>
           </button>
+          <button type="button" id="stBtnMultiSelect" class="st-tool-btn st-tool-outline" title="Toggle Touch &amp; Box Multi-Select Mode">
+            <span class="material-symbols-outlined" aria-hidden="true">select_all</span>
+            <span>Multi-Select</span>
+          </button>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
           <span id="stDriftBadge" class="st-selected-pill" title="Live Code-to-Diagram Drift Check">Code Sync: —</span>
           <span id="stSelectedPill" class="st-selected-pill">Selected: —</span>
         </div>
+      </div>
+
+      <!-- Floating Multi-Select Batch Action Bar -->
+      <div id="stMultiActionBar" class="st-multi-bar" hidden>
+        <span id="stMultiCount" class="st-multi-count">0 selected</span>
+        <button type="button" id="stMultiDup" class="st-tool-btn">📋 Dup</button>
+        <button type="button" id="stMultiStatus" class="st-tool-btn">🔄 Status</button>
+        <button type="button" id="stMultiDel" class="st-tool-btn" style="color:#fca5a5;">🗑️ Del</button>
+        <button type="button" id="stMultiClear" class="st-tool-btn">✖️</button>
       </div>
 
       <!-- Inline Open Project Folder Bar -->

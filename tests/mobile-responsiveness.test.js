@@ -83,6 +83,15 @@ test("Main Canvas", "CANVAS-TOUCH", "does not hijack touch events on .st-canvas-
   }
 });
 
+test("Main Canvas", "CANVAS-TOUCH", "provides touch-friendly Multi-Select toggle, marquee box, and batch action bar", () => {
+  if (!/id="stBtnMultiSelect"/.test(html) || !/id="stMultiActionBar"/.test(html)) {
+    throw new Error("index.html missing #stBtnMultiSelect or #stMultiActionBar");
+  }
+  if (!/multiSelectMode/.test(bpEngineJs) || !/touchGroupOrig/.test(bpEngineJs)) {
+    throw new Error("engine/blueprint-engine.js missing multiSelectMode / touch group-drag support");
+  }
+});
+
 // 3. Page: Grid Hub & Floating Windows (ui/grid-hub.js + CSS)
 test("Grid Hub", "MOBILE-SHEETS", "floating windows adapt to full-screen sheet on <=768px", () => {
   if (!/@media\s*\(max-width:\s*768px\)[\s\S]*?\.st-page-win[\s\S]*?100vw/i.test(allMobileCss)) {
