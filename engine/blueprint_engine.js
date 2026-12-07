@@ -1292,6 +1292,132 @@
         var factor = ev.deltaY < 0 ? 1.12 : 0.89;
         zoomAtPoint(zoom * factor, ev.clientX, ev.clientY);
       }, { passive: false });
+
+      // M2 (CANVAS-TOUCH): 1-finger pan/node-drag, 2-finger pinch-zoom, and 450ms long-press context menu
+      var touchMode = null; // "pan" | "node" | "pinch"
+      var touchStartX = 0, touchStartY = 0;
+      var touchOriginPanX = 0, touchOriginPanY = 0;
+      var touchDragNode = null, touchNodeOrigX = 0, touchNodeOrigY = 0, touchNodeMoved = false;
+      var pinchStartDist = 0, pinchStartZoom = 1;
+      var touchLongPressTimer = null;
+
+      function clearTouchLongPress() {
+        if (touchLongPressTimer) {
+          clearTimeout(touchLongPressTimer);
+          touchLongPressTimer = null;
+        }
+      }
+
+      canvasElForWheel.addEventListener("touchstart", function (ev) {
+        if (ev.target.closest(".bp-tree-overlay") || ev.target.closest(".gh-ctx-menu") || ev.target.closest(".bp-zoom-controls")) return;
+        clearTouchLongPress();
+
+        if (ev.touches.length === 2) {
+          ev.preventDefault();
+          touchMode = "pinch";
+          var dx = ev.touches[0].clientX - ev.touches[1].clientX;
+          var dy = ev.touches[0].clientY - ev.touches[1].clientY;
+          pinchStartDist = Math.hypot(dx, dy) || 1;
+          pinchStartZoom = zoom || 1;
+          return;
+        }
+
+        if (ev.touches.length === 1) {
+          var t = ev.touches[0];
+          touchStartX = t.clientX;
+          touchStartY = t.clientY;
+          var targetEl = ev.target;
+          var nodeEl = targetEl && targetEl.closest ? targetEl.closest(".bp-node") : null;
+
+          // Long-press (~450ms) triggers synthetic contextmenu for mobile touchscreens
+          touchLongPressTimer = setTimeout(function () {
+            touchLongPressTimer = null;
+            touchMode = null;
+            if (targetEl && typeof MouseEvent === "function") {
+              targetEl.dispatchEvent(new MouseEvent("contextmenu", {
+                bubbles: true,
+                cancelable: true,
+                clientX: touchStartX,
+                clientY: touchStartY
+              }));
+            }
+          }, 450);
+
+          if (nodeEl) {
+            var nid = nodeEl.getAttribute("data-node-id") || nodeEl.getAttribute("data-id");
+            var found = (state.nodes || []).find(function (n) { return n.id === nid; });
+            if (found) {
+              touchMode = "node";
+              touchDragNode = found;
+              touchNodeOrigX = found.x || 0;
+              touchNodeOrigY = found.y || 0;
+              touchNodeMoved = false;
+              return;
+            }
+          }
+
+          touchMode = "pan";
+          touchOriginPanX = panX;
+          touchOriginPanY = panY;
+        }
+      }, { passive: false });
+
+      canvasElForWheel.addEventListener("touchmove", function (ev) {
+        if (!touchMode) return;
+        if (touchMode === "pinch" && ev.touches.length === 2) {
+          ev.preventDefault();
+          clearTouchLongPress();
+          var dx = ev.touches[0].clientX - ev.touches[1].clientX;
+          var dy = ev.touches[0].clientY - ev.touches[1].clientY;
+          var dist = Math.hypot(dx, dy) || 1;
+          var midX = (ev.touches[0].clientX + ev.touches[1].clientX) / 2;
+          var midY = (ev.touches[0].clientY + ev.touches[1].clientY) / 2;
+          zoomAtPoint(pinchStartZoom * (dist / pinchStartDist), midX, midY);
+          return;
+        }
+
+        if (ev.touches.length === 1) {
+          var t = ev.touches[0];
+          var mdx = t.clientX - touchStartX;
+          var mdy = t.clientY - touchStartY;
+          if (Math.hypot(mdx, mdy) > 10) clearTouchLongPress();
+
+          if (touchMode === "pan") {
+            ev.preventDefault();
+            panX = Math.round(touchOriginPanX + mdx);
+            panY = Math.round(touchOriginPanY + mdy);
+            applyWorldTransform();
+          } else if (touchMode === "node" && touchDragNode && Math.hypot(mdx, mdy) > 6) {
+            ev.preventDefault();
+            touchNodeMoved = true;
+            touchDragNode.x = Math.round(touchNodeOrigX + mdx / (zoom || 1));
+            touchDragNode.y = Math.round(touchNodeOrigY + mdy / (zoom || 1));
+            var nEl = document.querySelector('.bp-node[data-node-id="' + touchDragNode.id + '"]');
+            if (nEl) {
+              nEl.style.left = touchDragNode.x + "px";
+              nEl.style.top = touchDragNode.y + "px";
+            }
+            renderWires();
+          }
+        }
+      }, { passive: false });
+
+      canvasElForWheel.addEventListener("touchend", function () {
+        clearTouchLongPress();
+        if (touchMode === "node" && touchNodeMoved) {
+          persistState(false);
+        }
+        touchMode = null;
+        touchDragNode = null;
+        touchNodeMoved = false;
+      });
+
+      canvasElForWheel.addEventListener("touchcancel", function () {
+        clearTouchLongPress();
+        touchMode = null;
+        touchDragNode = null;
+        touchNodeMoved = false;
+      });
     }
 
     document.getElementById("bpSidebarSearch").addEventListener("input", function (e) { renderSidebarSearch(e.target.value); });
