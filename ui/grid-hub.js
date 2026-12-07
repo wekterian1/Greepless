@@ -300,6 +300,117 @@
     return layer;
   }
 
+  function ensureMobileWinBubble() {
+    let wrap = document.getElementById('stMobileWinBubbleWrap');
+    if (wrap) return wrap;
+    wrap = document.createElement('div');
+    wrap.id = 'stMobileWinBubbleWrap';
+    wrap.className = 'st-win-bubble-wrap';
+    wrap.hidden = true;
+    wrap.innerHTML = [
+      '<div id="stMobileWinPopover" class="st-win-bubble-pop" hidden></div>',
+      '<button type="button" id="stMobileWinBubble" class="st-win-bubble" aria-label="Open Windows Bubble">',
+      '  <span class="st-win-bubble-ico">🪟</span>',
+      '  <span id="stMobileWinBadge" class="st-win-bubble-badge">0</span>',
+      '</button>'
+    ].join('');
+    document.body.appendChild(wrap);
+
+    const btn = wrap.querySelector('#stMobileWinBubble');
+    const pop = wrap.querySelector('#stMobileWinPopover');
+    let dragMoved = false;
+    let sx = 0, sy = 0, origRight = 14, origBottom = 86;
+
+    btn.addEventListener('touchstart', function (ev) {
+      if (!ev.touches || ev.touches.length !== 1) return;
+      const t = ev.touches[0];
+      sx = t.clientX; sy = t.clientY;
+      dragMoved = false;
+      const rect = wrap.getBoundingClientRect();
+      origRight = Math.max(8, window.innerWidth - rect.right);
+      origBottom = Math.max(8, window.innerHeight - rect.bottom);
+    }, { passive: true });
+
+    btn.addEventListener('touchmove', function (ev) {
+      if (!ev.touches || ev.touches.length !== 1) return;
+      const t = ev.touches[0];
+      const dx = t.clientX - sx;
+      const dy = t.clientY - sy;
+      if (Math.hypot(dx, dy) > 8) {
+        dragMoved = true;
+        ev.preventDefault();
+        const nextRight = Math.max(8, Math.min(window.innerWidth - 64, origRight - dx));
+        const nextBottom = Math.max(64, Math.min(window.innerHeight - 110, origBottom - dy));
+        wrap.style.right = Math.round(nextRight) + 'px';
+        wrap.style.bottom = Math.round(nextBottom) + 'px';
+      }
+    }, { passive: false });
+
+    btn.addEventListener('click', function () {
+      if (dragMoved) { dragMoved = false; return; }
+      pop.hidden = !pop.hidden;
+    });
+
+    return wrap;
+  }
+
+  function syncMobileWinBubble(wins) {
+    const wrap = ensureMobileWinBubble();
+    const badge = wrap.querySelector('#stMobileWinBadge');
+    const pop = wrap.querySelector('#stMobileWinPopover');
+    if (badge) badge.textContent = String(wins.length);
+    wrap.hidden = wins.length === 0;
+    if (!wins.length) {
+      if (pop) pop.hidden = true;
+      return;
+    }
+    if (!pop) return;
+    const rows = wins.map(function (w) {
+      const wid = w.dataset.winId || '';
+      const lbl = w.dataset.winLabel || wid;
+      const isMin = w.classList.contains('minimized');
+      return '<div class="st-win-pop-row">' +
+        '<button type="button" class="st-win-pop-focus' + (isMin ? ' is-min' : '') + '" data-pop-focus="' + escHtml(wid) + '">' +
+          (isMin ? '◻️ ' : '🪟 ') + escHtml(lbl) +
+        '</button>' +
+        '<button type="button" class="st-win-pop-close" data-pop-close="' + escHtml(wid) + '" title="Close">×</button>' +
+      '</div>';
+    }).join('');
+    pop.innerHTML =
+      '<div class="st-win-pop-head">' +
+        '<span>Open Windows (' + wins.length + ')</span>' +
+        '<button type="button" class="st-win-pop-minall" data-pop-minall>Hide All</button>' +
+      '</div>' + rows;
+
+    pop.querySelectorAll('[data-pop-focus]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        focusOrOpenWindow(b.getAttribute('data-pop-focus'));
+        pop.hidden = true;
+        syncWindowBars();
+      });
+    });
+    pop.querySelectorAll('[data-pop-close]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const wid = b.getAttribute('data-pop-close');
+        const layer = ensureWindowLayer();
+        const targetWin = layer.querySelector('.st-page-win[data-win-id="' + wid + '"]');
+        if (targetWin) {
+          const closeBtn = targetWin.querySelector('[data-win-close]');
+          if (closeBtn) closeBtn.click();
+          else { targetWin.remove(); syncWindowBars(); }
+        }
+      });
+    });
+    const minAll = pop.querySelector('[data-pop-minall]');
+    if (minAll) {
+      minAll.addEventListener('click', function () {
+        wins.forEach(function (w) { w.classList.add('minimized'); });
+        pop.hidden = true;
+        syncWindowBars();
+      });
+    }
+  }
+
   function syncWindowBars() {
     const layer = ensureWindowLayer();
     const wins = Array.from(layer.querySelectorAll('.st-page-win'));
@@ -322,6 +433,7 @@
         b.addEventListener('click', function () { focusOrOpenWindow(b.dataset.focusWin); });
       });
     }
+    syncMobileWinBubble(wins);
   }
 
   function focusOrOpenWindow(id) {
@@ -387,7 +499,7 @@
     ].join('\n');
 
     win.addEventListener('mousedown', function () { win.style.zIndex = ++hubState.winZ; });
-    win.querySelector('[data-win-min]').addEventListener('click', function () { win.classList.toggle('minimized'); });
+    win.querySelector('[data-win-min]').addEventListener('click', function () { win.classList.toggle('minimized'); syncWindowBars(); });
     win.querySelector('[data-win-close]').addEventListener('click', function () { win.remove(); syncWindowBars(); });
     const fpBtn = win.querySelector('[data-node-open-fp]');
     if (fpBtn) {
@@ -574,7 +686,7 @@
     }
 
     win.addEventListener('mousedown', function () { win.style.zIndex = ++hubState.winZ; });
-    win.querySelector('[data-win-min]').addEventListener('click', function () { win.classList.toggle('minimized'); });
+    win.querySelector('[data-win-min]').addEventListener('click', function () { win.classList.toggle('minimized'); syncWindowBars(); });
     win.querySelector('[data-win-max]').addEventListener('click', function () {
       win.classList.remove('minimized');
       win.classList.toggle('maximized');

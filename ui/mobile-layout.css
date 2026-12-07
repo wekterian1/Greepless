@@ -44,6 +44,12 @@
   padding: 0 4px;
 }
 
+@media (min-width: 1025px) {
+  .st-win-bubble-wrap {
+    display: none !important;
+  }
+}
+
 @media (max-width: 1024px) {
   /* === S1: SHELL-FLEX (Zero Header Overlap Guaranteed) === */
   html,
@@ -218,9 +224,7 @@
   }
 
   .st-page-win.minimized {
-    height: auto !important;
-    top: auto !important;
-    bottom: 0 !important;
+    display: none !important;
   }
 
   .st-win-head {
@@ -237,15 +241,177 @@
     font-size: 13px !important;
   }
 
-  .st-win-actions [data-win-min],
+  /* Keep Minimize-to-Bubble (_) and Close (x) on mobile; hide desktop Maximize */
   .st-win-actions [data-win-max] {
     display: none !important;
   }
 
+  .st-win-actions [data-win-min],
   .st-win-actions [data-win-close] {
     min-width: 40px !important;
     min-height: 40px !important;
-    font-size: 18px !important;
+    font-size: 16px !important;
+  }
+
+  /* W2: Hide duplicate inner overlay title/close bar when teleported inside a Window */
+  .st-win-content > .bp-tree-overlay > div:first-child {
+    display: none !important;
+  }
+
+  /* W3: Single-line horizontally scrollable NEXT WINDOW footer */
+  .st-win-footer {
+    flex: 0 0 auto !important;
+    padding: 6px 10px !important;
+    padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)) !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x !important;
+    gap: 6px !important;
+  }
+
+  .st-win-footer > * {
+    flex-shrink: 0 !important;
+    flex-wrap: nowrap !important;
+    white-space: nowrap !important;
+  }
+
+  /* W1: Draggable Floating Window Switcher Bubble (Mobile) */
+  .st-win-bubble-wrap {
+    position: fixed;
+    right: 14px;
+    bottom: 86px;
+    z-index: 9800;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    pointer-events: auto;
+  }
+
+  .st-win-bubble-wrap[hidden] {
+    display: none !important;
+  }
+
+  .st-win-bubble {
+    width: 52px;
+    height: 52px;
+    border-radius: 999px;
+    border: 2px solid #38bdf8;
+    background: linear-gradient(135deg, #1d4ed8, #0f172a);
+    color: #f8fafc;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  .st-win-bubble-ico {
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  .st-win-bubble-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #38bdf8;
+    color: #0f172a;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .st-win-bubble-pop {
+    min-width: 210px;
+    max-width: calc(100vw - 28px);
+    max-height: 50dvh;
+    overflow-y: auto;
+    background: rgba(15, 23, 42, 0.98);
+    border: 1.5px solid #38bdf8;
+    border-radius: 12px;
+    padding: 8px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .st-win-bubble-pop[hidden] {
+    display: none !important;
+  }
+
+  .st-win-pop-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #93c5fd;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #1e293b;
+  }
+
+  .st-win-pop-minall {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    min-height: 30px;
+    cursor: pointer;
+  }
+
+  .st-win-pop-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .st-win-pop-focus {
+    flex: 1;
+    text-align: left;
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 8px 10px;
+    min-height: 40px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .st-win-pop-focus.is-min {
+    opacity: 0.78;
+    border-style: dashed;
+  }
+
+  .st-win-pop-close {
+    width: 40px;
+    min-height: 40px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #334155;
+    color: #fca5a5;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
   }
 
   .st-win-content {

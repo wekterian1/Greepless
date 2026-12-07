@@ -111,6 +111,12 @@ test("Grid Hub", "HUB-TOUCH", "sets form inputs/textareas/selects to 16px on mob
   }
 });
 
+test("Grid Hub", "MOBILE-SHEETS", "provides draggable floating window bubble (#stMobileWinBubble) for mobile window switching", () => {
+  if (!/stMobileWinBubble/.test(gridHubJs) || !/\.st-win-bubble/.test(mobileCss)) {
+    throw new Error("Missing #stMobileWinBubble floating window switcher in ui/grid-hub.js or ui/mobile-layout.css");
+  }
+});
+
 // 4. Page: Obsidian Freeplan & Markdown Editor
 test("Obsidian Freeplan", "CANVAS-TOUCH", "retains touch pan and pinch-zoom support", () => {
   if (!/touchstart/.test(freeplanJs) || !/touchmove/.test(freeplanJs)) {
