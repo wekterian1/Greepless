@@ -1299,6 +1299,8 @@
       var touchOriginPanX = 0, touchOriginPanY = 0;
       var touchDragNode = null, touchNodeOrigX = 0, touchNodeOrigY = 0, touchNodeMoved = false;
       var pinchStartDist = 0, pinchStartZoom = 1;
+      var pinchStartMidX = 0, pinchStartMidY = 0;
+      var pinchStartPanX = 0, pinchStartPanY = 0;
       var touchLongPressTimer = null;
 
       function clearTouchLongPress() {
@@ -1315,10 +1317,15 @@
         if (ev.touches.length === 2) {
           ev.preventDefault();
           touchMode = "pinch";
+          var rect = canvasElForWheel.getBoundingClientRect();
           var dx = ev.touches[0].clientX - ev.touches[1].clientX;
           var dy = ev.touches[0].clientY - ev.touches[1].clientY;
           pinchStartDist = Math.hypot(dx, dy) || 1;
           pinchStartZoom = zoom || 1;
+          pinchStartMidX = (ev.touches[0].clientX + ev.touches[1].clientX) / 2 - rect.left;
+          pinchStartMidY = (ev.touches[0].clientY + ev.touches[1].clientY) / 2 - rect.top;
+          pinchStartPanX = panX;
+          pinchStartPanY = panY;
           return;
         }
 
@@ -1367,12 +1374,18 @@
         if (touchMode === "pinch" && ev.touches.length === 2) {
           ev.preventDefault();
           clearTouchLongPress();
+          var rect = canvasElForWheel.getBoundingClientRect();
           var dx = ev.touches[0].clientX - ev.touches[1].clientX;
           var dy = ev.touches[0].clientY - ev.touches[1].clientY;
           var dist = Math.hypot(dx, dy) || 1;
-          var midX = (ev.touches[0].clientX + ev.touches[1].clientX) / 2;
-          var midY = (ev.touches[0].clientY + ev.touches[1].clientY) / 2;
-          zoomAtPoint(pinchStartZoom * (dist / pinchStartDist), midX, midY);
+          var nextZoom = Math.max(0.25, Math.min(2.4, pinchStartZoom * (dist / pinchStartDist)));
+          var ratio = nextZoom / pinchStartZoom;
+          var curMidX = (ev.touches[0].clientX + ev.touches[1].clientX) / 2 - rect.left;
+          var curMidY = (ev.touches[0].clientY + ev.touches[1].clientY) / 2 - rect.top;
+          zoom = nextZoom;
+          panX = curMidX - (pinchStartMidX - pinchStartPanX) * ratio;
+          panY = curMidY - (pinchStartMidY - pinchStartPanY) * ratio;
+          applyWorldTransform();
           return;
         }
 
