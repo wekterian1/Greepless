@@ -39,7 +39,8 @@
       queue.push({ nodeId: startId, incomingEdgeId: null });
       visited[startId] = true;
     } else {
-      var roots = nodes.filter(function (n) { return (inDeg[n.id] || 0) === 0; });
+      var connectedRoots = nodes.filter(function (n) { return (inDeg[n.id] || 0) === 0 && (outEdges[n.id] || []).length > 0; });
+      var roots = connectedRoots.length ? connectedRoots : nodes.filter(function (n) { return (inDeg[n.id] || 0) === 0; });
       (roots.length ? roots : [nodes[0]]).forEach(function (r) {
         if (!visited[r.id]) {
           visited[r.id] = true;

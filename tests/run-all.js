@@ -21,7 +21,8 @@ const SUITES = [
   "tests/doc-reader.test.js",
   "tests/mermaid-parser.test.js",
   "tests/config-schema.test.js",
-  "tests/mobile-responsiveness.test.js"
+  "tests/mobile-responsiveness.test.js",
+  "tests/canvas-live-flow.test.js"
 ];
 
 function collectJsFiles(dir, acc) {
