@@ -519,7 +519,7 @@
       var x1 = b.x, y1 = b.y + 58;
       var dx = Math.max(55, Math.abs(x1 - x0) * 0.45);
       var d = "M " + x0 + " " + y0 + " C " + (x0 + dx) + " " + y0 + ", " + (x1 - dx) + " " + y1 + ", " + x1 + " " + y1;
-      html += '<path d="' + d + '" fill="none" stroke="' + esc(e.color || "#38BDF8") + '" stroke-width="2.8" stroke-opacity="0.78" />';
+      html += '<path data-from="' + esc(e.from) + '" data-to="' + esc(e.to) + '" d="' + d + '" fill="none" stroke="' + esc(e.color || "#38BDF8") + '" stroke-width="2.8" stroke-opacity="0.78" />';
     });
     svg.innerHTML = html;
   }
@@ -1431,7 +1431,7 @@
       }
 
       canvasElForWheel.addEventListener("touchstart", function (ev) {
-        if (ev.target.closest(".bp-tree-overlay, .gh-ctx-menu, .bp-zoom-controls, .bp-canvas-hud, .st-canvas-topbar, .st-area-panel, .st-multi-bar, button, input, select, textarea, a")) return;
+        if (ev.target.closest(".bp-tree-overlay, .gh-ctx-menu, .bp-zoom-controls, .bp-canvas-hud, .st-canvas-topbar, .st-area-panel, .st-multi-bar, .st-live-flow-bar, button, input, select, textarea, a")) return;
         clearTouchLongPress();
 
         if (ev.touches.length === 2) {

@@ -302,8 +302,9 @@
 
   const MOBILE_SHORTCUTS_KEY = 'greepless_mobile_shortcuts_v1';
   const MOBILE_SHORTCUT_CATALOG = [
-    { id: 'canvas',   icon: 'account_tree',  label: 'Main Canvas',  run: function () { returnToMainCanvas(); } },
-    { id: 'search',   icon: 'manage_search', label: 'Search',       run: function () { var b = document.getElementById('btnUnifiedSearch'); if (b) b.click(); } },
+    { id: 'canvas',    icon: 'account_tree',  label: 'Main Canvas',  run: function () { returnToMainCanvas(); } },
+    { id: 'live_flow', icon: 'play_arrow',    label: 'Live Flow',    run: function () { returnToMainCanvas(); if (window.GreeplessLiveFlow) window.GreeplessLiveFlow.open(true); } },
+    { id: 'search',    icon: 'manage_search', label: 'Search',       run: function () { var b = document.getElementById('btnUnifiedSearch'); if (b) b.click(); } },
     { id: 'scan',     icon: 'radar',         label: 'Scan Code',    run: function () { var b = document.getElementById('stBtnScanCode'); if (b) b.click(); } },
     { id: 'new_node', icon: 'add',           label: 'New Node',     run: function () { var b = document.getElementById('stBtnAddNode'); if (b) b.click(); } },
     { id: 'multi',    icon: 'select_all',    label: 'Multi-Select', run: function () { var b = document.getElementById('stBtnMultiSelect'); if (b) b.click(); } },
@@ -318,7 +319,7 @@
     { id: 'compile',  icon: 'bolt',          label: 'Compile',      run: function () { var b = document.getElementById('stCompileBtn'); if (b) b.click(); } },
     { id: 'hub',      icon: 'grid_view',     label: 'Grid Hub',     run: function () { var b = document.getElementById('stNavHub'); if (b) b.click(); } }
   ];
-  const DEFAULT_MOBILE_SHORTCUTS = ['search', 'scan', 'new_node', 'files', 'compile'];
+  const DEFAULT_MOBILE_SHORTCUTS = ['live_flow', 'search', 'scan', 'new_node', 'files', 'compile'];
   let bubblePickerOpen = false;
 
   function loadMobileShortcuts() {

@@ -182,10 +182,38 @@
             <span class="material-symbols-outlined" aria-hidden="true">select_all</span>
             <span>Multi-Select</span>
           </button>
+          <button type="button" id="stBtnLiveFlow" class="st-tool-btn st-tool-outline" title="Run Live Architecture Flow &amp; Add Step Tasks">
+            <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
+            <span>Live Flow</span>
+          </button>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
           <span id="stDriftBadge" class="st-selected-pill" title="Live Code-to-Diagram Drift Check">Code Sync: —</span>
           <span id="stSelectedPill" class="st-selected-pill">Selected: —</span>
+        </div>
+      </div>
+
+      <!-- Floating Live Flow Runner & Quick Task Injector -->
+      <div id="stLiveFlowBar" class="st-live-flow-bar" hidden>
+        <div class="lf-row">
+          <span id="lfStatusText" class="lf-status">Ready</span>
+          <button type="button" id="lfPlayPauseBtn" class="st-tool-primary"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span><span>Play</span></button>
+          <button type="button" id="lfStepBtn" class="st-tool-btn" title="Next Step"><span class="material-symbols-outlined" aria-hidden="true">skip_next</span><span>Step</span></button>
+          <button type="button" id="lfAddTaskToggle" class="st-tool-btn" title="Attach Task to Current Node"><span class="material-symbols-outlined" aria-hidden="true">add_task</span><span>Task</span></button>
+          <button type="button" id="lfStopBtn" class="st-tool-btn" style="color:#fca5a5;" aria-label="Stop Live Flow"><span class="material-symbols-outlined" aria-hidden="true">stop</span></button>
+        </div>
+        <div id="lfTaskForm" class="lf-task-form" hidden>
+          <div style="font-size:11px;color:#93c5fd;">Target Node: <strong id="lfTaskTarget">—</strong></div>
+          <div class="lf-task-inputs">
+            <select id="lfTaskPrio" class="obs-select" style="width:auto;min-width:64px;">
+              <option value="P0">P0</option>
+              <option value="P1">P1</option>
+              <option value="P2">P2</option>
+              <option value="P3">P3</option>
+            </select>
+            <input type="text" id="lfTaskTitle" class="obs-input" style="flex:1;" placeholder="Add task for this live node...">
+            <button type="button" id="lfSaveTaskBtn" class="st-tool-primary">Add</button>
+          </div>
         </div>
       </div>
 
@@ -460,6 +488,7 @@
   <script src="engine/blueprint-compiler.js?v=1"></script>
   <script src="ui/blueprint-folder-explorer.js?v=1"></script>
   <script src="engine/blueprint-engine.js?v=13"></script>
+  <script src="ui/canvas-live-flow.js?v=1"></script>
   <script src="engine/obsidian-canvas-codec.js"></script>
   <script src="ui/obsidian-history.js"></script>
   <script src="ui/obsidian-freeplan.js"></script>

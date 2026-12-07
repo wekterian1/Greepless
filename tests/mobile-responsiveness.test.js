@@ -92,6 +92,19 @@ test("Main Canvas", "CANVAS-TOUCH", "provides touch-friendly Multi-Select toggle
   }
 });
 
+test("Main Canvas", "CANVAS-TOUCH", "provides Live Flow runner & quick task injector wired to toolbar and bubble", () => {
+  const liveFlowJs = read("ui/canvas-live-flow.js");
+  if (!/id="stBtnLiveFlow"/.test(html) || !/id="stLiveFlowBar"/.test(html)) {
+    throw new Error("index.html missing #stBtnLiveFlow or #stLiveFlowBar");
+  }
+  if (!/buildExecutionOrder/.test(liveFlowJs) || !/addTaskForCurrentStep/.test(liveFlowJs)) {
+    throw new Error("ui/canvas-live-flow.js missing buildExecutionOrder or addTaskForCurrentStep");
+  }
+  if (!/id:\s*'live_flow'/.test(gridHubJs)) {
+    throw new Error("ui/grid-hub.js missing live_flow shortcut in mobile bubble");
+  }
+});
+
 // 3. Page: Grid Hub & Floating Windows (ui/grid-hub.js + CSS)
 test("Grid Hub", "MOBILE-SHEETS", "floating windows adapt to full-screen sheet on <=768px", () => {
   if (!/@media\s*\(max-width:\s*768px\)[\s\S]*?\.st-page-win[\s\S]*?100vw/i.test(allMobileCss)) {
