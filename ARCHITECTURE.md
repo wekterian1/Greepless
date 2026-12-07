@@ -54,11 +54,12 @@ flowchart LR
 | `engine/obsidian-api.js` | REST endpoints for Obsidian vault config, `.canvas`/`.md` CRUD, binary asset upload, vision cache, and AI chat routing. |
 | `engine/obsidian-ai-chat.js` & `obsidian-vision.js` | Localhost-only Ollama (Plan/Vision + Build JSON Schema) and local `agy` CLI integration. |
 | `engine/security-skills.js` & `api-runner.js` | Guarded web fetch (SSRF + IPv4-mapped IPv6 + post-DNS lookup check), skill manager, and deterministic graph validator. |
-| `ui/grid-hub.js` | 12-module Grid Hub, 4-panel collapsible dockbar (`U/L/R/B/F`), and draggable/resizable floating windows. |
+| `ui/grid-hub.js` & `ui/mobile-layout.css` | 12-module Grid Hub, 4-panel collapsible dockbar (`U/L/R/B/F`), floating windows, responsive mobile sheets, and draggable 4-corner Quick Actions / Window Manager bubble (`+ Add` shortcuts, Undo/Redo, reorder, switch, close). |
+| `ui/canvas-live-flow.js` | Step-by-step animated Live Flow graph runner (`Play/Pause/Step/Stop`) with quick `P0–P3` task injection onto active nodes. |
 | `ui/unified-map-search-crud.js` | Dual-mode (`All Maps` / `Active Map`) search & inline CRUD with status filters (`Working/Partial/Broken/Planned`). |
 | `ui/static-demo-shim.js` | Activates only on `*.github.io` or `?demo=1` to provide a read-only interactive preview with zero backend. |
 | `ui/i18n.js` | Lightweight local UI chrome toggle (`EN` / `TR`); codebase and docs stay in English. |
-| `tests/run-all.js` | Single-command deterministic runner executing syntax checks, 12 unit/E2E suites, and 2 engine self-tests. |
+| `tests/run-all.js` | Single-command deterministic runner executing syntax checks (50 JS files), 14 unit/E2E/mobile suites, and 2 engine self-tests (17 checks total). |
 
 ---
 
