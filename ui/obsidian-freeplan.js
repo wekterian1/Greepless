@@ -78,8 +78,13 @@
     wrap.innerHTML = [
       '<div class="obs-topbar">',
       '  <button type="button" id="obsBackBtn" class="bp-btn" title="Back to Blueprint UML Mode">← Blueprint</button>',
-      '  <input type="text" id="obsVaultInput" class="obs-input obs-vault-input" placeholder="Obsidian Vault Path..." aria-label="Vault Path">',
-      '  <button type="button" id="obsVaultSetBtn" class="bp-btn cyan">Link Vault</button>',
+      '  <button type="button" id="obsVaultToggleBtn" class="bp-btn obs-vault-toggle" title="Configure Obsidian Vault Folder">⚙️ Vault</button>',
+      '  <div id="obsVaultGroup" class="obs-vault-group">',
+      '    <input type="text" id="obsVaultInput" class="obs-input obs-vault-input" placeholder="Obsidian Vault Path..." aria-label="Vault Path">',
+      '    <button type="button" id="obsVaultBrowseBtn" class="bp-btn" title="Browse Local Folders">📁 Browse</button>',
+      '    <button type="button" id="obsVaultSetBtn" class="bp-btn cyan">Link Vault</button>',
+      '    <div id="obsVaultBrowserBox" class="obs-vault-browser" hidden></div>',
+      '  </div>',
       '  <select id="obsCanvasSelect" class="obs-select" aria-label="Canvas File"><option value="">📄 Select .canvas...</option></select>',
       '  <select id="obsMdSelect" class="obs-select" aria-label="Markdown File"><option value="">📝 Open .md...</option></select>',
       '  <span id="obsSyncBadge" class="obs-sync-badge synced" title="Click to Sync with Obsidian" style="cursor:pointer;">🟢 Synced</span>',
@@ -576,6 +581,71 @@
     document.getElementById('obsBackBtn').addEventListener('click', function () {
       ObsidianFreeplan.toggleMode(false);
     });
+    const vaultToggleBtn = document.getElementById('obsVaultToggleBtn');
+    const vaultGroup = document.getElementById('obsVaultGroup');
+    const vaultBrowseBtn = document.getElementById('obsVaultBrowseBtn');
+    const vaultBrowserBox = document.getElementById('obsVaultBrowserBox');
+
+    function loadObsVaultDirs(startPath) {
+      if (!vaultBrowserBox) return;
+      vaultBrowserBox.hidden = false;
+      vaultBrowserBox.innerHTML = '<div style="font-size:12px;color:#94a3b8;">⏳ Loading folders...</div>';
+      const q = startPath ? ('?path=' + encodeURIComponent(startPath)) : '';
+      fetch('/api/fs/dirs' + q)
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || !d.ok) {
+            vaultBrowserBox.innerHTML = '<div style="font-size:12px;color:#f87171;">' + escHtml((d && d.error) || 'Cannot list folders.') + '</div>';
+            return;
+          }
+          let html = '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px;">' +
+            '<span style="font-size:11px;color:#93c5fd;word-break:break-all;">📁 ' + escHtml(d.current) + '</span>' +
+            '<div style="display:flex;gap:4px;">' +
+              (d.parent ? '<button type="button" class="bp-btn" data-ov-dir="' + escHtml(d.parent) + '" style="padding:3px 8px;min-height:34px;font-size:11px;">⬆️ Up</button>' : '') +
+              '<button type="button" class="bp-btn green" data-ov-use="' + escHtml(d.current) + '" style="padding:3px 8px;min-height:34px;font-size:11px;">✅ Link Here</button>' +
+            '</div></div>';
+          if (Array.isArray(d.dirs) && d.dirs.length) {
+            html += '<div style="display:flex;flex-direction:column;gap:4px;">';
+            d.dirs.forEach(function (sub) {
+              html += '<button type="button" class="bp-btn" data-ov-dir="' + escHtml(sub.path) + '" style="justify-content:flex-start;text-align:left;padding:6px 10px;min-height:38px;font-size:12px;">📁 ' + escHtml(sub.name) + '</button>';
+            });
+            html += '</div>';
+          }
+          vaultBrowserBox.innerHTML = html;
+          vaultBrowserBox.querySelectorAll('[data-ov-dir]').forEach(function (b) {
+            b.onclick = function () {
+              const next = b.getAttribute('data-ov-dir');
+              if (state.els.vaultInput) state.els.vaultInput.value = next;
+              loadObsVaultDirs(next);
+            };
+          });
+          const useBtn = vaultBrowserBox.querySelector('[data-ov-use]');
+          if (useBtn) {
+            useBtn.onclick = function () {
+              const chosen = useBtn.getAttribute('data-ov-use');
+              if (state.els.vaultInput) state.els.vaultInput.value = chosen;
+              vaultBrowserBox.hidden = true;
+              if (vaultGroup) vaultGroup.classList.remove('open');
+              document.getElementById('obsVaultSetBtn').click();
+            };
+          }
+        })
+        .catch(function () {
+          vaultBrowserBox.innerHTML = '<div style="font-size:12px;color:#f87171;">Could not load folders.</div>';
+        });
+    }
+
+    if (vaultToggleBtn && vaultGroup) {
+      vaultToggleBtn.addEventListener('click', function () {
+        vaultGroup.classList.toggle('open');
+      });
+    }
+    if (vaultBrowseBtn) {
+      vaultBrowseBtn.addEventListener('click', function () {
+        loadObsVaultDirs(state.els.vaultInput ? state.els.vaultInput.value.trim() : '');
+      });
+    }
+
     document.getElementById('obsVaultSetBtn').addEventListener('click', async function () {
       const val = state.els.vaultInput.value.trim();
       if (!val) return;

@@ -45,8 +45,14 @@
 }
 
 @media (min-width: 1025px) {
-  .st-win-bubble-wrap {
+  .st-win-bubble-wrap,
+  .obs-vault-toggle {
     display: none !important;
+  }
+  .obs-vault-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
 }
 
@@ -462,7 +468,6 @@
   /* Keep teleported overlays/Freeplan/Search strictly INSIDE the floating window on mobile */
   .st-win-content > .st-win-embedded,
   .st-win-content > .bp-tree-overlay,
-  .st-win-content > #obsidianFreeplanWrap,
   .st-win-content > #unifiedCrudDrawer,
   .st-win-content > .ucd-drawer {
     position: relative !important;
@@ -474,12 +479,130 @@
     z-index: 1 !important;
   }
 
-  .st-win-footer {
+  .st-win-content > #obsidianFreeplanWrap {
+    position: relative !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    z-index: 1 !important;
+  }
+
+  /* === FP1–FP4: Freeplan (Obsidian) Mobile Studio Layer === */
+  .st-win-embedded #obsBackBtn {
+    display: none !important;
+  }
+
+  .obs-topbar {
+    position: relative !important;
     flex: 0 0 auto !important;
-    padding: 8px 10px !important;
-    padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)) !important;
-    flex-wrap: wrap !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x !important;
     gap: 6px !important;
+    padding: 6px 8px !important;
+  }
+
+  .obs-topbar > * {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .obs-topbar .bp-btn,
+  .obs-topbar .obs-select {
+    min-height: 36px !important;
+    padding: 5px 9px !important;
+    font-size: 12px !important;
+  }
+
+  .obs-vault-group {
+    display: none !important;
+  }
+
+  .obs-vault-group.open {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    position: fixed !important;
+    top: 102px !important;
+    left: 10px !important;
+    right: 10px !important;
+    z-index: 9600 !important;
+    background: #0f172a !important;
+    border: 1.5px solid #38bdf8 !important;
+    border-radius: 10px !important;
+    padding: 10px !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65) !important;
+    white-space: normal !important;
+  }
+
+  .obs-vault-browser {
+    max-height: 220px;
+    overflow-y: auto;
+    background: #0b1120;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 8px;
+  }
+
+  .obs-stage {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    position: relative !important;
+  }
+
+  .obs-bottombar {
+    position: absolute !important;
+    bottom: 10px !important;
+    left: 8px !important;
+    right: 8px !important;
+    transform: none !important;
+    width: auto !important;
+    max-width: calc(100% - 16px) !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x !important;
+    gap: 6px !important;
+    padding: 5px 6px !important;
+    border-radius: 10px !important;
+  }
+
+  .obs-bottombar .bp-btn {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    min-height: 36px !important;
+    padding: 5px 10px !important;
+    font-size: 12px !important;
+  }
+
+  #obsMdModal .obs-md-dialog {
+    width: 100vw !important;
+    height: 100dvh !important;
+    max-width: 100vw !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+  }
+
+  #obsMdModeSplit {
+    display: none !important;
+  }
+
+  .obs-ai-drawer {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    z-index: 9650 !important;
   }
 
   .st-win-resizer {

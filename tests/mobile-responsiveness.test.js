@@ -134,6 +134,15 @@ test("Obsidian Freeplan", "MOBILE-SHEETS", "stacks split panes & AI drawer verti
   }
 });
 
+test("Obsidian Freeplan", "MOBILE-SHEETS", "provides collapsible Vault drawer, /api/fs/dirs browser & 1-row mobile bars", () => {
+  if (!/obsVaultToggleBtn/.test(freeplanJs) || !/obsVaultBrowseBtn/.test(freeplanJs)) {
+    throw new Error("ui/obsidian-freeplan.js missing #obsVaultToggleBtn or #obsVaultBrowseBtn");
+  }
+  if (!/\.obs-bottombar[\s\S]*?flex-wrap:\s*nowrap\s*!important;/i.test(mobileCss)) {
+    throw new Error("ui/mobile-layout.css must make .obs-bottombar single-row nowrap on mobile");
+  }
+});
+
 // 5. Page: Global Search & CRUD Drawer (ui/unified-map-search-crud.js)
 test("Global Search", "MOBILE-SHEETS", "search drawer adapts cleanly to full-width mobile viewport", () => {
   if (!/@media\s*\(max-width:\s*768px\)[\s\S]*?\.ucd-drawer[\s\S]*?100vw/i.test(allMobileCss)) {
