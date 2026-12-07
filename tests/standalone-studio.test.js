@@ -9,7 +9,7 @@ const vm = require("vm");
 const os = require("os");
 
 const ROOT = path.resolve(__dirname, "..");
-const mermaid = require(path.join(ROOT, "engine", "mermaid_parser.js"));
+const mermaid = require(path.join(ROOT, "engine", "mermaid-parser.js"));
 const { createStudioServer } = require(path.join(ROOT, "server.js"));
 
 function reqJson(port, method, urlPath, bodyObj) {
@@ -60,9 +60,9 @@ async function run() {
   const ctx = { console, Math, Date, Object, Array, Number, String, Boolean, RegExp, JSON };
   ctx.window = ctx; ctx.globalThis = ctx;
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, "config.js"), "utf8"), ctx);
-  vm.runInNewContext(fs.readFileSync(path.join(ROOT, "engine", "mermaid_parser.js"), "utf8"), ctx);
-  vm.runInNewContext(fs.readFileSync(path.join(ROOT, "engine", "blueprint_compiler.js"), "utf8"), ctx);
-  vm.runInNewContext(fs.readFileSync(path.join(ROOT, "engine", "blueprint_engine.js"), "utf8"), ctx);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, "engine", "mermaid-parser.js"), "utf8"), ctx);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, "engine", "blueprint-compiler.js"), "utf8"), ctx);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, "engine", "blueprint-engine.js"), "utf8"), ctx);
 
   const md = ctx.BP_UML_STUDIO.generateCompiledMarkdown();
   assert.ok(md.includes("## 🛡️ Working System Shield"));
@@ -223,10 +223,10 @@ async function run() {
       assert.ok(r1Cfg.systemPrompt.includes("ComfyUI"));
 
       // 9. Interactive Folder Explorer: Per-File Notes CRUD & Safe File Preview
-      const notePut = await reqJson(port, "PUT", "/api/fs/notes", { path: "engine/api_runner.js", note: "RTX 4060 model profiles" });
+      const notePut = await reqJson(port, "PUT", "/api/fs/notes", { path: "engine/api-runner.js", note: "RTX 4060 model profiles" });
       assert.strictEqual(notePut.status, 200);
       const noteGet = await reqJson(port, "GET", "/api/fs/notes");
-      assert.strictEqual(noteGet.body.notes["engine/api_runner.js"], "RTX 4060 model profiles");
+      assert.strictEqual(noteGet.body.notes["engine/api-runner.js"], "RTX 4060 model profiles");
 
       const prevOk = await reqJson(port, "GET", "/api/fs/preview?path=config.js");
       assert.strictEqual(prevOk.status, 200);

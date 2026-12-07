@@ -15,7 +15,7 @@ Greepless is a **zero-dependency, local-first visual architecture studio** built
 flowchart LR
   subgraph Browser["Browser UI (Vanilla JS / CSS)"]
     HUB["ui/grid-hub.js\n12-Module Hub & Windows"]
-    CANVAS["engine/blueprint_engine.js\nMain Canvas, Multi-Select & Mermaid"]
+    CANVAS["engine/blueprint-engine.js\nMain Canvas, Multi-Select & Mermaid"]
     FREEPLAN["ui/obsidian-freeplan.js\nJSON Canvas 1.0 & Markdown"]
     SEARCH["ui/unified-map-search-crud.js\nDual-Mode Global Search"]
     SHIM["ui/static-demo-shim.js\nGitHub Pages Read-Only Shim"]
@@ -23,10 +23,10 @@ flowchart LR
 
   subgraph Server["Local Node.js Server (127.0.0.1:4173)"]
     HTTP["server.js\nHTTP Router & Loopback Gates"]
-    SCAN["engine/code_graph_scanner.js\nStatic Dependency & Drift Engine"]
+    SCAN["engine/code-graph-scanner.js\nStatic Dependency & Drift Engine"]
     OBS_API["engine/obsidian-api.js\nObsidian REST & AI Bridge"]
     VAULT["engine/obsidian-vault-store.js\nAtomic Save & 409 Conflict Guard"]
-    SEC["engine/security_skills.js\nSSRF & Validation Guard"]
+    SEC["engine/security-skills.js\nSSRF & Validation Guard"]
     AI["engine/obsidian-ai-chat.js\nLocal Ollama / agy CLI"]
   end
 
@@ -46,19 +46,19 @@ flowchart LR
 | Path | Responsibility |
 | :--- | :--- |
 | `server.js` | Standalone HTTP server, static asset serving (`nosniff`, `realpathSync`), loopback guards, and per-project state persistence (`project_state_<hash8>.json`). |
-| `engine/code_graph_scanner.js` | Zero-dependency static scanner (`JS/TS/HTML/Python/C/C++/Kotlin/Java/Go/Rust`, `@/` & `tsconfig` aliases, `/api/` routes), regex-safe comment stripper, non-destructive merge, and drift calculator. |
-| `engine/blueprint_compiler.js` & `architecture_guard.js` | Pure priority sorter, bilingual search matcher, `compiled_blueprint.md` compiler, and architecture boundary validator. |
-| `engine/blueprint_engine.js` & `ui/blueprint-folder-explorer.js` | Interactive canvas renderer, cursor-anchored zoom/pan, multi-select + group drag, keyboard CRUD, and modular project folder explorer. |
+| `engine/code-graph-scanner.js` | Zero-dependency static scanner (`JS/TS/HTML/Python/C/C++/Kotlin/Java/Go/Rust`, `@/` & `tsconfig` aliases, `/api/` routes), regex-safe comment stripper, non-destructive merge, and drift calculator. |
+| `engine/blueprint-compiler.js` & `architecture-guard.js` | Pure priority sorter, bilingual search matcher, `compiled_blueprint.md` compiler, and architecture boundary validator. |
+| `engine/blueprint-engine.js` & `ui/blueprint-folder-explorer.js` | Interactive canvas renderer, cursor-anchored zoom/pan, multi-select + group drag, keyboard CRUD, and modular project folder explorer. |
 | `engine/obsidian-vault-store.js` | Safe vault file access (`realpathSync` ancestor checks, `.obsidian/` block), atomic writes (`tmp` + `rename`), and `mtime` + `sha256` optimistic concurrency (`409`). |
 | `engine/obsidian-canvas-codec.js` | Lossless **JSON Canvas 1.0** parser/serializer preserving all custom Obsidian fields (`_rawExtras`). |
 | `engine/obsidian-api.js` | REST endpoints for Obsidian vault config, `.canvas`/`.md` CRUD, binary asset upload, vision cache, and AI chat routing. |
 | `engine/obsidian-ai-chat.js` & `obsidian-vision.js` | Localhost-only Ollama (Plan/Vision + Build JSON Schema) and local `agy` CLI integration. |
-| `engine/security_skills.js` & `api_runner.js` | Guarded web fetch (SSRF + IPv4-mapped IPv6 + post-DNS lookup check), skill manager, and deterministic graph validator. |
+| `engine/security-skills.js` & `api-runner.js` | Guarded web fetch (SSRF + IPv4-mapped IPv6 + post-DNS lookup check), skill manager, and deterministic graph validator. |
 | `ui/grid-hub.js` | 12-module Grid Hub, 4-panel collapsible dockbar (`U/L/R/B/F`), and draggable/resizable floating windows. |
 | `ui/unified-map-search-crud.js` | Dual-mode (`All Maps` / `Active Map`) search & inline CRUD with status filters (`Working/Partial/Broken/Planned`). |
 | `ui/static-demo-shim.js` | Activates only on `*.github.io` or `?demo=1` to provide a read-only interactive preview with zero backend. |
 | `ui/i18n.js` | Lightweight local UI chrome toggle (`EN` / `TR`); codebase and docs stay in English. |
-| `tests/run_all.js` | Single-command deterministic runner executing syntax checks, 12 unit/E2E suites, and 2 engine self-tests. |
+| `tests/run-all.js` | Single-command deterministic runner executing syntax checks, 12 unit/E2E suites, and 2 engine self-tests. |
 
 ---
 
@@ -83,7 +83,7 @@ flowchart LR
 - **Trade-off:** Manual routing and static MIME handling in `server.js` (~650 LOC), mitigated by deterministic security & HTTP integration tests.
 
 ### ADR-02: State-Machine Regex Scanner vs. Full AST / LSP
-- **Decision:** Use a string- and regex-literal-aware comment stripper + static import/route extractor in `engine/code_graph_scanner.js`.
+- **Decision:** Use a string- and regex-literal-aware comment stripper + static import/route extractor in `engine/code-graph-scanner.js`.
 - **Why:** Keeps scanning instant (`<50ms`), zero-dependency, and multi-language (`JS/TS/HTML/Python/C/C++/Kotlin/Java/Go/Rust` + `@/`/`tsconfig` aliases) without bundling multi-hundred-MB compiler toolchains.
 - **Trade-off:** Does not evaluate computed runtime import expressions (e.g. `import(varName)`). Capped at `150` files per scan with an explicit `truncated` warning in the UI.
 

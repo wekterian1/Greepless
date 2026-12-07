@@ -1,7 +1,7 @@
 // IC-GW-ENFORCER — Runtime & Blueprint Boundary Guard (Blocks Direct CLIENT -> SVC_* & Direct BUS -> DB_* Bypasses)
 "use strict";
 
-const { checkArchitectureBoundaries } = require("../../../../engine/architecture_guard");
+const { checkArchitectureBoundaries } = require("../../../../engine/architecture-guard");
 
 function assertGatewayRoute(reqMeta) {
   const m = reqMeta || {};

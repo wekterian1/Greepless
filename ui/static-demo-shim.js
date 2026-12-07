@@ -40,8 +40,8 @@
         { name: 'config.js', path: 'config.js', type: 'file' },
         { name: 'README.md', path: 'README.md', type: 'file' },
         { name: 'engine', path: 'engine', type: 'dir', children: [
-          { name: 'blueprint_engine.js', path: 'engine/blueprint_engine.js', type: 'file' },
-          { name: 'mermaid_parser.js', path: 'engine/mermaid_parser.js', type: 'file' },
+          { name: 'blueprint-engine.js', path: 'engine/blueprint-engine.js', type: 'file' },
+          { name: 'mermaid-parser.js', path: 'engine/mermaid-parser.js', type: 'file' },
           { name: 'obsidian-canvas-codec.js', path: 'engine/obsidian-canvas-codec.js', type: 'file' }
         ]},
         { name: 'ui', path: 'ui', type: 'dir', children: [

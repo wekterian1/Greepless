@@ -1,4 +1,4 @@
-// engine/code_graph_scanner.js — Zero-Dependency Static Codebase Dependency Scanner & Drift Detector (IC-SCAN)
+// engine/code-graph-scanner.js — Zero-Dependency Static Codebase Dependency Scanner & Drift Detector (IC-SCAN)
 "use strict";
 
 const fs = require("fs");

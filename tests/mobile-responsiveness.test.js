@@ -19,10 +19,10 @@ function test(page, codename, name, fn) {
 }
 
 const html = read("index.html");
-const studioCss = read("ui/blueprint_studio.css");
+const studioCss = read("ui/blueprint-studio.css");
 const stitchCss = read("ui/greepless-stitch-theme.css");
 const freeplanCss = read("ui/obsidian-freeplan.css");
-const bpEngineJs = read("engine/blueprint_engine.js");
+const bpEngineJs = read("engine/blueprint-engine.js");
 const gridHubJs = read("ui/grid-hub.js");
 const searchJs = read("ui/unified-map-search-crud.js");
 const freeplanJs = read("ui/obsidian-freeplan.js");
@@ -45,10 +45,10 @@ test("Shell/Chrome", "MOBILE-CHROME", "hides desktop dockbar & keyboard hint chi
   }
 });
 
-// 2. Page: Main Architecture Canvas (engine/blueprint_engine.js)
+// 2. Page: Main Architecture Canvas (engine/blueprint-engine.js)
 test("Main Canvas", "CANVAS-TOUCH", "implements 1-finger touch pan & 2-finger pinch-zoom", () => {
   if (!/touchstart/.test(bpEngineJs) || !/touchmove/.test(bpEngineJs) || !/touches\.length\s*===?\s*2/.test(bpEngineJs)) {
-    throw new Error("engine/blueprint_engine.js lacks touchstart/touchmove + 2-finger pinch-zoom handlers");
+    throw new Error("engine/blueprint-engine.js lacks touchstart/touchmove + 2-finger pinch-zoom handlers");
   }
 });
 
@@ -97,7 +97,7 @@ test("Global Search", "MOBILE-SHEETS", "search drawer adapts cleanly to full-wid
   }
 });
 
-// 6. Page: Modals & Folder Explorer (ui/blueprint_studio.css)
+// 6. Page: Modals & Folder Explorer (ui/blueprint-studio.css)
 test("Modals/Explorer", "MOBILE-SHEETS", "Folder Explorer .tree-grid stacks to 1 column on <=768px", () => {
   if (!/@media\s*\(max-width:\s*768px\)[\s\S]*?\.tree-grid[\s\S]*?grid-template-columns:\s*1fr/i.test(allMobileCss)) {
     throw new Error(".tree-grid does not stack to 1fr under @media (max-width: 768px)");

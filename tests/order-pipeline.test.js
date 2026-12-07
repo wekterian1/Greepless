@@ -3,7 +3,7 @@ const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
 const { createOrderGatewayPipeline } = require("../examples/order-pipeline/services/order/order_gateway_client");
-const { validateBlueprintState } = require("../engine/security_skills");
+const { validateBlueprintState } = require("../engine/security-skills");
 
 // Setup:
 let now = 1700000000000;

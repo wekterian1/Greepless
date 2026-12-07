@@ -10,12 +10,12 @@ const path = require("path");
 const os = require("os");
 const crypto = require("crypto");
 const { spawn } = require("child_process");
-const { createApiRunnerStore } = require("./engine/api_runner");
-const { createSecuritySkillsStore } = require("./engine/security_skills");
+const { createApiRunnerStore } = require("./engine/api-runner");
+const { createSecuritySkillsStore } = require("./engine/security-skills");
 const { createObsidianVaultStore } = require('./engine/obsidian-vault-store');
 const { createObsidianApiHandler } = require('./engine/obsidian-api');
-const { createUiBuilderStore } = require("./engine/ui_builder_store");
-const { scanCodebase, mergeWithExistingState, detectDrift } = require("./engine/code_graph_scanner");
+const { createUiBuilderStore } = require("./engine/ui-builder-store");
+const { scanCodebase, mergeWithExistingState, detectDrift } = require("./engine/code-graph-scanner");
 
 function parseArgs(argv) {
   const out = {};

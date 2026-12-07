@@ -1,5 +1,5 @@
 // Deterministic schema integrity validator for config.js
-// Run: node tests/test_config_schema.js
+// Run: node tests/config-schema.test.js
 "use strict";
 
 const assert = require("assert");

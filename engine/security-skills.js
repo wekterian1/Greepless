@@ -6,8 +6,8 @@ const https = require("https");
 const dns = require("dns");
 const fs = require("fs");
 const path = require("path");
-const mermaidParser = require("./mermaid_parser");
-const { checkArchitectureBoundaries } = require("./architecture_guard");
+const mermaidParser = require("./mermaid-parser");
+const { checkArchitectureBoundaries } = require("./architecture-guard");
 
 function makeDefaultPolicy() {
   return {

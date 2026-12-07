@@ -191,7 +191,7 @@ Single-key shortcuts pause automatically while you are typing in any input, text
 Run the full deterministic suite (syntax checks across all JS files, 12 unit/E2E suites, and 2 engine self-tests) in one command — also verified automatically in GitHub Actions CI across Ubuntu and Windows:
 
 ```bash
-node tests/run_all.js
+node tests/run-all.js
 ```
 
 ---
@@ -227,7 +227,7 @@ Whether you want to fix a small bug, improve the UI, test on macOS or Linux, or 
 ### Simple Guidelines
 1. Keep **zero external runtime dependencies** (plain Node.js + browser JS/CSS).
 2. Write all **code, comments, and tests in English**.
-3. Run `node tests/run_all.js` before opening a pull request.
+3. Run `node tests/run-all.js` before opening a pull request.
 
 Feel free to open an Issue to share an idea, report a bug, or ask where to start!
 

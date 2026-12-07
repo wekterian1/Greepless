@@ -156,7 +156,7 @@ function makeDefaultUiComponents() {
       svgStyle: "glass",
       imageUrl: "/saves/ui_assets/btn_security_shield.svg",
       comfyPrompt: "blue cyber shield icon, minimal flat vector",
-      action: "open:security_skills",
+      action: "open:security-skills",
       notes: "Security policy and skill downloader SVG button."
     },
     {

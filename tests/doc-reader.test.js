@@ -6,7 +6,7 @@ const path = require("path");
 const http = require("http");
 
 const ROOT = path.resolve(__dirname, "..");
-const { renderMarkdown } = require(path.join(ROOT, "ui", "doc_reader_ui.js"));
+const { renderMarkdown } = require(path.join(ROOT, "ui", "doc-reader-ui.js"));
 const { createStudioServer } = require(path.join(ROOT, "server.js"));
 
 function getJson(port, urlPath) {

@@ -9,10 +9,10 @@ const os = require("os");
 
 const ROOT = path.resolve(__dirname, "..");
 const { createStudioServer } = require(path.join(ROOT, "server.js"));
-const { createApiRunnerStore, isLocalhostUrl: isLocalRunnerUrl } = require(path.join(ROOT, "engine", "api_runner.js"));
+const { createApiRunnerStore, isLocalhostUrl: isLocalRunnerUrl } = require(path.join(ROOT, "engine", "api-runner.js"));
 const { createObsidianVisionCache, isLocalhostUrl: isLocalVisionUrl } = require(path.join(ROOT, "engine", "obsidian-vision.js"));
 const { createObsidianVaultStore } = require(path.join(ROOT, "engine", "obsidian-vault-store.js"));
-const { createSecuritySkillsStore, isPrivateOrLocalHost } = require(path.join(ROOT, "engine", "security_skills.js"));
+const { createSecuritySkillsStore, isPrivateOrLocalHost } = require(path.join(ROOT, "engine", "security-skills.js"));
 const { runCanvasAiChat, isLocalhostUrl: isLocalAiChatUrl } = require(path.join(ROOT, "engine", "obsidian-ai-chat.js"));
 
 function reqHttp(port, method, urlPath, bodyObj) {
@@ -55,7 +55,7 @@ async function assertRejects(fn, pattern, label) {
 async function run() {
   const tmpBase = fs.mkdtempSync(path.join(os.tmpdir(), "ic01_sec_hardening_"));
   try {
-    // 1. SSRF Localhost Guard Unit & Rejection Tests (api_runner.js + obsidian-vision.js)
+    // 1. SSRF Localhost Guard Unit & Rejection Tests (api-runner.js + obsidian-vision.js)
     assert.strictEqual(isLocalRunnerUrl("http://127.0.0.1:11434"), true);
     assert.strictEqual(isLocalRunnerUrl("http://localhost:11434"), true);
     assert.strictEqual(isLocalRunnerUrl("http://[::1]:11434"), true);
@@ -88,22 +88,22 @@ async function run() {
       await assertRejects(
         () => apiStore.pingApi({ kind: "ollama", baseUrl: badUrl, model: "qwen2.5-coder:7b" }),
         /SSRF|localhost/i,
-        "api_runner.pingApi(" + badUrl + ")"
+        "api-runner.pingApi(" + badUrl + ")"
       );
       await assertRejects(
         () => apiStore.runApi({ kind: "ollama", baseUrl: badUrl, model: "qwen2.5-coder:7b" }, { prompt: "hi" }),
         /SSRF|localhost/i,
-        "api_runner.runApi(" + badUrl + ")"
+        "api-runner.runApi(" + badUrl + ")"
       );
       await assertRejects(
         () => apiStore.runApi({ kind: "custom_http", baseUrl: badUrl, endpoint: "/" }, { prompt: "hi" }),
         /SSRF|localhost/i,
-        "api_runner.runApi custom_http(" + badUrl + ")"
+        "api-runner.runApi custom_http(" + badUrl + ")"
       );
       await assertRejects(
         () => apiStore.unloadOllamaModel(badUrl, "qwen2.5-coder:7b"),
         /SSRF|localhost/i,
-        "api_runner.unloadOllamaModel(" + badUrl + ")"
+        "api-runner.unloadOllamaModel(" + badUrl + ")"
       );
     }
 
@@ -274,7 +274,7 @@ async function run() {
       await new Promise((r) => inst2.server.close(r));
     }
 
-    // 7. security_skills.js deleteSkill safe check & expanded private/local SSRF blocking
+    // 7. security-skills.js deleteSkill safe check & expanded private/local SSRF blocking
     const secStore = createSecuritySkillsStore(path.join(tmpBase, "sec_saves", "blueprint"));
     secStore.saveSkill("ok_skill.md", "# Safe");
     const afterDel = secStore.deleteSkill("ok_skill.md");
@@ -339,7 +339,7 @@ async function run() {
       await assertRejects(
         () => secStore.fetchWeb(blockedUrl),
         /local\/private IP blocked/i,
-        "security_skills.fetchWeb(" + blockedUrl + ")"
+        "security-skills.fetchWeb(" + blockedUrl + ")"
       );
     }
 

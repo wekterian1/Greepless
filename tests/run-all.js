@@ -9,19 +9,19 @@ const path = require("path");
 const ROOT = path.resolve(__dirname, "..");
 
 const SUITES = [
-  "tests/test_security_hardening_ic.js",
-  "tests/test_offline_icons_and_readme_ic.js",
-  "tests/test_code_graph_scanner_ic.js",
-  "tests/test_demo_shim_and_crud_ic.js",
-  "tests/test_standalone_studio.js",
-  "tests/test_order_pipeline_ic.js",
-  "tests/test_event_bus_ic.js",
+  "tests/security-hardening.test.js",
+  "tests/offline-icons-and-readme.test.js",
+  "tests/code-graph-scanner.test.js",
+  "tests/demo-shim-and-crud.test.js",
+  "tests/standalone-studio.test.js",
+  "tests/order-pipeline.test.js",
+  "tests/event-bus.test.js",
   "tests/obsidian-freeplan.test.js",
   "tests/obsidian-ai-history.test.js",
-  "tests/test_doc_reader_ic.js",
-  "tests/test_mermaid_parser.js",
-  "tests/test_config_schema.js",
-  "tests/test_mobile_responsiveness_ic.js"
+  "tests/doc-reader.test.js",
+  "tests/mermaid-parser.test.js",
+  "tests/config-schema.test.js",
+  "tests/mobile-responsiveness.test.js"
 ];
 
 function collectJsFiles(dir, acc) {

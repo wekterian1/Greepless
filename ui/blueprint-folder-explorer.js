@@ -5,7 +5,7 @@
   function createBlueprintFolderExplorer(deps) {
     var fsCurrentPath = []; // array of folder names e.g. ["engine"]
     var fsSelectedItem = null; // { name, path, type }
-    var fsNotesMap = {}; // { "engine/api_runner.js": "..." }
+    var fsNotesMap = {}; // { "engine/api-runner.js": "..." }
 
     function findDirChildren(pathArr) {
       var list = deps.getLiveTree() || [];

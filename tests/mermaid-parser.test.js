@@ -1,5 +1,5 @@
-// Deterministic unit tests for config.js + engine/mermaid_parser.js
-// Run: node tests/test_mermaid_parser.js
+// Deterministic unit tests for config.js + engine/mermaid-parser.js
+// Run: node tests/test_mermaid-parser.js
 "use strict";
 
 const assert = require("assert");
@@ -8,7 +8,7 @@ const path = require("path");
 const vm = require("vm");
 
 const ROOT = path.resolve(__dirname, "..");
-const mermaid = require(path.join(ROOT, "engine", "mermaid_parser.js"));
+const mermaid = require(path.join(ROOT, "engine", "mermaid-parser.js"));
 
 // Load config.js in a clean sandbox (just like browser global)
 const ctx = { Object, Array, String, Number, Boolean };

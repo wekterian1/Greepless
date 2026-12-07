@@ -30,8 +30,8 @@ function run() {
   const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
   assert.ok(/git clone https:\/\/github\.com\/wekterian1\/Greepless\.git/.test(readme),
     "README.md Quick Start must show standalone git clone workflow");
-  assert.ok(/node tests\/run_all\.js/.test(readme),
-    "README.md must document the single-command test runner (node tests/run_all.js)");
+  assert.ok(/node tests\/run-all\.js/.test(readme),
+    "README.md must document the single-command test runner (node tests/run-all.js)");
   assert.ok(/<details>[\s\S]*compiled_blueprint\.md[\s\S]*<\/details>/.test(readme),
     "README.md must include a concrete compiled_blueprint.md example inside a <details> block");
 

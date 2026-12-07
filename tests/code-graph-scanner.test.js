@@ -8,7 +8,7 @@ const path = require("path");
 const http = require("http");
 
 const ROOT = path.resolve(__dirname, "..");
-const { scanCodebase, mergeWithExistingState, detectDrift, classifyLayer } = require(path.join(ROOT, "engine", "code_graph_scanner.js"));
+const { scanCodebase, mergeWithExistingState, detectDrift, classifyLayer } = require(path.join(ROOT, "engine", "code-graph-scanner.js"));
 const { createStudioServer } = require(path.join(ROOT, "server.js"));
 
 function getJson(port, urlPath) {

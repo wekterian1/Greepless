@@ -1209,7 +1209,7 @@
           const cur = window.BP_UML_STUDIO.getState();
           const map = {
             test: { title: '🧪 TEST: New Verification', layer: 'infra', color: '#22C55E', file: 'tests/' },
-            security: { title: '🛡️ SECURITY: Shield Policy', layer: 'middleware', color: '#10B981', file: 'engine/architecture_guard.js' },
+            security: { title: '🛡️ SECURITY: Shield Policy', layer: 'middleware', color: '#10B981', file: 'engine/architecture-guard.js' },
             freeplan: { title: '🗺️ FREEPLAN: New Canvas', layer: 'data', color: '#A855F7', file: 'architecture-plan.canvas' },
             custom: { title: 'New Component', layer: 'core', color: '#38BDF8', file: '' }
           };
