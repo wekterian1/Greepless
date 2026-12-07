@@ -3,11 +3,11 @@
 "use strict";
 
 const assert = require("assert");
-const { validateEnvelope } = require("../infra/queue/validator");
-const { createAclGuard } = require("../infra/queue/acl_guard");
-const { createSecureEventBus } = require("../infra/queue/event_bus");
-const { createBusDbSecurityBridge } = require("../infra/queue/db_security_bridge");
-const { assertGatewayRoute, checkArchitectureBoundaries } = require("../infra/queue/gateway_policy_guard");
+const { validateEnvelope } = require("../examples/order-pipeline/infra/queue/validator");
+const { createAclGuard } = require("../examples/order-pipeline/infra/queue/acl_guard");
+const { createSecureEventBus } = require("../examples/order-pipeline/infra/queue/event_bus");
+const { createBusDbSecurityBridge } = require("../examples/order-pipeline/infra/queue/db_security_bridge");
+const { assertGatewayRoute, checkArchitectureBoundaries } = require("../examples/order-pipeline/infra/queue/gateway_policy_guard");
 
 function runDeterministicSuite() {
   // === IC-1: Independent Validator Tests ===

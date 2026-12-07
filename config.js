@@ -70,9 +70,9 @@
         { id: "CLIENT", title: "WEB / MOBILE CLIENT", layer: "ui", status: "done", color: "#38BDF8", x: 40, y: 150, file: "client/", summary: "Client application." },
         { id: "GATEWAY", title: "API GATEWAY", layer: "api", status: "done", color: "#22C55E", x: 320, y: 150, file: "gateway/", summary: "Single entry point and authorization." },
         { id: "SVC_USER", title: "USER SERVICE", layer: "core", status: "done", color: "#F59E0B", x: 620, y: 40, file: "services/user/", summary: "User CRUD and profiles." },
-        { id: "SVC_ORDER", title: "ORDER / WORKFLOW SVC", layer: "core", status: "partial", color: "#F97316", x: 620, y: 240, file: "services/order/", summary: "Order and workflow management." },
-        { id: "BUS", title: "EVENT BUS / QUEUE", layer: "middleware", status: "done", color: "#EC4899", x: 920, y: 150, file: "infra/queue/event_bus.js", summary: "Async event queue protected by ACL, validator, rate limiting, and DLQ." },
-        { id: "BUS_SEC_BRIDGE", title: "🛡️ BUS-DB SECURITY SHIELD", layer: "middleware", status: "done", color: "#38BDF8", x: 1200, y: 150, file: "infra/queue/db_security_bridge.js", summary: "Sanitization, topic permissions, and idempotency shield between BUS and DB." },
+        { id: "SVC_ORDER", title: "ORDER / WORKFLOW SVC", layer: "core", status: "partial", color: "#F97316", x: 620, y: 240, file: "examples/order-pipeline/services/order/", summary: "Order and workflow management." },
+        { id: "BUS", title: "EVENT BUS / QUEUE", layer: "middleware", status: "done", color: "#EC4899", x: 920, y: 150, file: "examples/order-pipeline/infra/queue/event_bus.js", summary: "Async event queue protected by ACL, validator, rate limiting, and DLQ." },
+        { id: "BUS_SEC_BRIDGE", title: "🛡️ BUS-DB SECURITY SHIELD", layer: "middleware", status: "done", color: "#38BDF8", x: 1200, y: 150, file: "examples/order-pipeline/infra/queue/db_security_bridge.js", summary: "Sanitization, topic permissions, and idempotency shield between BUS and DB." },
         { id: "DB_STORE", title: "DISTRIBUTED STORAGE", layer: "data", status: "done", color: "#10B981", x: 1480, y: 150, file: "infra/storage/", summary: "Database and object/file storage." }
       ],
       edges: [

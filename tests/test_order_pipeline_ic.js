@@ -2,7 +2,7 @@
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
-const { createOrderGatewayPipeline } = require("../services/order/order_gateway_client");
+const { createOrderGatewayPipeline } = require("../examples/order-pipeline/services/order/order_gateway_client");
 const { validateBlueprintState } = require("../engine/security_skills");
 
 // Setup:
