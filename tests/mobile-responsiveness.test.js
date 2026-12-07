@@ -149,6 +149,12 @@ test("Obsidian Freeplan", "CANVAS-TOUCH", "supports touch node connecting (Conne
   }
 });
 
+test("Obsidian Freeplan", "CANVAS-TOUCH", "provides touch Node CRUD bar (Edit, Duplicate, Color, Delete)", () => {
+  if (!/obsNodeCrudBar/.test(freeplanJs) || !/duplicateSelectedObsNode/.test(freeplanJs) || !/deleteSelectedObsNode/.test(freeplanJs)) {
+    throw new Error("ui/obsidian-freeplan.js missing #obsNodeCrudBar CRUD actions");
+  }
+});
+
 // 5. Page: Global Search & CRUD Drawer (ui/unified-map-search-crud.js)
 test("Global Search", "MOBILE-SHEETS", "search drawer adapts cleanly to full-width mobile viewport", () => {
   if (!/@media\s*\(max-width:\s*768px\)[\s\S]*?\.ucd-drawer[\s\S]*?100vw/i.test(allMobileCss)) {

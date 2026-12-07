@@ -117,6 +117,14 @@
       '    <div id="obsNodes" class="obs-nodes"></div>',
       '  </div>',
       '</div>',
+      '<div id="obsNodeCrudBar" class="obs-node-crud-bar" hidden>',
+      '  <span id="obsCrudLabel" class="obs-crud-label">Node</span>',
+      '  <button type="button" id="obsCrudEditBtn" class="bp-btn" title="Edit Selected Card"><span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">edit</span><span>Edit</span></button>',
+      '  <button type="button" id="obsCrudDupBtn" class="bp-btn" title="Duplicate Card"><span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">content_copy</span><span>Dup</span></button>',
+      '  <button type="button" id="obsCrudColorBtn" class="bp-btn" title="Cycle Obsidian Color"><span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">palette</span><span>Color</span></button>',
+      '  <button type="button" id="obsCrudDelBtn" class="bp-btn" style="color:#fca5a5;" title="Delete Card &amp; Edges"><span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">delete</span><span>Del</span></button>',
+      '  <button type="button" id="obsCrudCloseBtn" class="bp-btn" aria-label="Deselect"><span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">close</span></button>',
+      '</div>',
       '<div class="obs-bottombar">',
       '  <button type="button" id="obsAddTextBtn" class="bp-btn" title="New Text Card (N)">+ Text Card</button>',
       '  <button type="button" id="obsAddFileBtn" class="bp-btn cyan" title="Add Image or .md Card">+ Image / File</button>',
@@ -390,6 +398,7 @@
           return;
         }
         state.selectedId = node.id;
+        syncObsNodeCrudBar();
         startCardDrag(node, card, ev);
       });
 
@@ -404,6 +413,7 @@
           container.querySelectorAll('.obs-card.selected').forEach(function (el) { el.classList.remove('selected'); });
           card.classList.add('selected');
         }
+        syncObsNodeCrudBar();
       });
 
       container.appendChild(card);
@@ -411,6 +421,92 @@
 
     renderEdges();
     applyTransform();
+    syncObsNodeCrudBar();
+  }
+
+  function syncObsNodeCrudBar() {
+    const bar = document.getElementById('obsNodeCrudBar');
+    const lbl = document.getElementById('obsCrudLabel');
+    if (!bar) return;
+    const node = (state.canvasModel.nodes || []).find(function (n) { return n.id === state.selectedId; });
+    bar.hidden = !node;
+    if (node && lbl) {
+      const title = node.type === 'group' ? (node.label || 'Group') : node.type === 'file' ? (node.file || 'File') : (node.text || 'Note');
+      lbl.textContent = String(title).split(/\r?\n/)[0].slice(0, 16) || 'Card';
+    }
+  }
+
+  function editSelectedObsNode() {
+    const node = (state.canvasModel.nodes || []).find(function (n) { return n.id === state.selectedId; });
+    if (!node) return;
+    if (node.type === 'file' && isMdPath(node.file)) {
+      ObsidianFreeplan.openMarkdown(node.file);
+      return;
+    }
+    if (node.type === 'group') {
+      const next = prompt('Group name:', node.label || '');
+      if (next !== null) { node.label = next; markDirty(); renderCanvas(); }
+      return;
+    }
+    if (node.type === 'link') {
+      const nextUrl = prompt('Link URL:', node.url || 'https://');
+      if (nextUrl !== null) { node.url = nextUrl; markDirty(); renderCanvas(); }
+      return;
+    }
+    const cardEl = state.els.nodesLayer && state.els.nodesLayer.querySelector('.obs-card[data-node-id="' + node.id + '"]');
+    const bodyEl = cardEl && cardEl.querySelector('.obs-card-body');
+    if (bodyEl) {
+      const ta = document.createElement('textarea');
+      ta.className = 'obs-inline-edit';
+      ta.value = node.text || '';
+      bodyEl.innerHTML = '';
+      bodyEl.appendChild(ta);
+      ta.focus();
+      ta.addEventListener('blur', function () {
+        node.text = ta.value;
+        markDirty();
+        renderCanvas();
+      });
+    } else {
+      const nextTxt = prompt('Card text:', node.text || '');
+      if (nextTxt !== null) { node.text = nextTxt; markDirty(); renderCanvas(); }
+    }
+  }
+
+  function duplicateSelectedObsNode() {
+    const node = (state.canvasModel.nodes || []).find(function (n) { return n.id === state.selectedId; });
+    if (!node) return;
+    const copy = Object.assign({}, node, {
+      id: 'n_' + Date.now().toString(16) + '_' + Math.floor(Math.random() * 1000).toString(16),
+      x: (Number(node.x) || 0) + 32,
+      y: (Number(node.y) || 0) + 32
+    });
+    state.canvasModel.nodes.push(copy);
+    state.selectedId = copy.id;
+    markDirty();
+    renderCanvas();
+  }
+
+  function cycleSelectedObsNodeColor() {
+    const node = (state.canvasModel.nodes || []).find(function (n) { return n.id === state.selectedId; });
+    if (!node) return;
+    const palette = ['', '1', '2', '3', '4', '5', '6'];
+    const idx = palette.indexOf(String(node.color || ''));
+    const next = palette[(idx + 1) % palette.length];
+    if (next) node.color = next;
+    else delete node.color;
+    markDirty();
+    renderCanvas();
+  }
+
+  function deleteSelectedObsNode() {
+    if (!state.selectedId) return;
+    const delId = state.selectedId;
+    state.canvasModel.nodes = (state.canvasModel.nodes || []).filter(function (n) { return n.id !== delId; });
+    state.canvasModel.edges = (state.canvasModel.edges || []).filter(function (e) { return e.fromNode !== delId && e.toNode !== delId; });
+    state.selectedId = null;
+    markDirty();
+    renderCanvas();
   }
 
   function startCardDrag(node, card, ev) {
@@ -711,6 +807,23 @@
     if (vaultBrowseBtn) {
       vaultBrowseBtn.addEventListener('click', function () {
         loadObsVaultDirs(state.els.vaultInput ? state.els.vaultInput.value.trim() : '');
+      });
+    }
+
+    const crudEdit = document.getElementById('obsCrudEditBtn');
+    const crudDup = document.getElementById('obsCrudDupBtn');
+    const crudColor = document.getElementById('obsCrudColorBtn');
+    const crudDel = document.getElementById('obsCrudDelBtn');
+    const crudClose = document.getElementById('obsCrudCloseBtn');
+    if (crudEdit) crudEdit.addEventListener('click', editSelectedObsNode);
+    if (crudDup) crudDup.addEventListener('click', duplicateSelectedObsNode);
+    if (crudColor) crudColor.addEventListener('click', cycleSelectedObsNodeColor);
+    if (crudDel) crudDel.addEventListener('click', deleteSelectedObsNode);
+    if (crudClose) {
+      crudClose.addEventListener('click', function () {
+        state.selectedId = null;
+        if (state.els.nodesLayer) state.els.nodesLayer.querySelectorAll('.obs-card.selected').forEach(function (el) { el.classList.remove('selected'); });
+        syncObsNodeCrudBar();
       });
     }
 
