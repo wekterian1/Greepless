@@ -13,6 +13,8 @@
     canvasMtime: null,
     dirty: false,
     selectedId: null,
+    connectMode: false,
+    connectFromId: null,
     currentMdPath: '',
     mdMtime: null,
     mdMode: 'split',
@@ -120,6 +122,7 @@
       '  <button type="button" id="obsAddFileBtn" class="bp-btn cyan" title="Add Image or .md Card">+ Image / File</button>',
       '  <button type="button" id="obsAddGroupBtn" class="bp-btn purple" title="New Group (G)">+ Group</button>',
       '  <button type="button" id="obsNewMdBtn" class="bp-btn green" title="New .md Note (M)">+ New .md</button>',
+      '  <button type="button" id="obsConnectBtn" class="bp-btn" title="Tap two cards to connect"><span class="material-symbols-outlined" style="font-size:16px;" aria-hidden="true">cable</span><span>Connect</span></button>',
       '</div>',
       '<div id="obsMdModal" class="obs-md-modal" hidden>',
       '  <div class="obs-md-dialog">',
@@ -382,11 +385,20 @@
 
       header.addEventListener('pointerdown', function (ev) {
         ev.stopPropagation();
+        if (state.connectMode) {
+          handleConnectTap(node.id, container);
+          return;
+        }
         state.selectedId = node.id;
         startCardDrag(node, card, ev);
       });
 
-      card.addEventListener('pointerdown', function () {
+      card.addEventListener('pointerdown', function (ev) {
+        if (state.connectMode) {
+          ev.stopPropagation();
+          handleConnectTap(node.id, container);
+          return;
+        }
         if (state.selectedId !== node.id) {
           state.selectedId = node.id;
           container.querySelectorAll('.obs-card.selected').forEach(function (el) { el.classList.remove('selected'); });
@@ -445,22 +457,78 @@
     window.addEventListener('pointerup', onUp);
   }
 
+  function pickSmartSides(fromNode, toNode) {
+    const fx = (Number(fromNode.x) || 0) + (Number(fromNode.width) || 260) / 2;
+    const fy = (Number(fromNode.y) || 0) + (Number(fromNode.height) || 140) / 2;
+    const tx = (Number(toNode.x) || 0) + (Number(toNode.width) || 260) / 2;
+    const ty = (Number(toNode.y) || 0) + (Number(toNode.height) || 140) / 2;
+    const dx = tx - fx;
+    const dy = ty - fy;
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      return dx >= 0 ? { fromSide: 'right', toSide: 'left' } : { fromSide: 'left', toSide: 'right' };
+    }
+    return dy >= 0 ? { fromSide: 'bottom', toSide: 'top' } : { fromSide: 'top', toSide: 'bottom' };
+  }
+
+  function connectTwoNodes(fromNodeId, toNodeId, explicitFromSide, labelText) {
+    if (!fromNodeId || !toNodeId || fromNodeId === toNodeId) return false;
+    const nodes = state.canvasModel.nodes || [];
+    const fromNode = nodes.find(function (n) { return n.id === fromNodeId; });
+    const toNode = nodes.find(function (n) { return n.id === toNodeId; });
+    if (!fromNode || !toNode) return false;
+    const smart = pickSmartSides(fromNode, toNode);
+    const fromSide = explicitFromSide || smart.fromSide;
+    const toSide = smart.toSide;
+    const lbl = String(labelText || '').trim();
+    const edge = window.ObsidianCanvasCodec
+      ? window.ObsidianCanvasCodec.createEdge(fromNodeId, fromSide, toNodeId, toSide, lbl)
+      : { id: Date.now().toString(16), fromNode: fromNodeId, fromSide: fromSide, toNode: toNodeId, toSide: toSide, label: lbl };
+    state.canvasModel.edges.push(edge);
+    markDirty();
+    renderEdges();
+    setSyncBadge('synced', 'Connected');
+    return true;
+  }
+
+  function handleConnectTap(nodeId, container) {
+    if (!state.connectFromId) {
+      state.connectFromId = nodeId;
+      if (container) {
+        container.querySelectorAll('.obs-card.obs-connect-source').forEach(function (el) { el.classList.remove('obs-connect-source'); });
+        const srcEl = container.querySelector('.obs-card[data-node-id="' + nodeId + '"]');
+        if (srcEl) srcEl.classList.add('obs-connect-source');
+      }
+      setSyncBadge('dirty', 'Tap target card...');
+      return;
+    }
+    if (state.connectFromId === nodeId) {
+      state.connectFromId = null;
+      if (container) container.querySelectorAll('.obs-card.obs-connect-source').forEach(function (el) { el.classList.remove('obs-connect-source'); });
+      setSyncBadge('synced', 'Connect: Tap source');
+      return;
+    }
+    connectTwoNodes(state.connectFromId, nodeId, null, '');
+    state.connectFromId = null;
+    if (container) container.querySelectorAll('.obs-card.obs-connect-source').forEach(function (el) { el.classList.remove('obs-connect-source'); });
+  }
+
   function startEdgeDrag(fromNodeId, fromSide) {
     function onUp(e) {
       window.removeEventListener('pointerup', onUp);
-      const targetCard = e.target && e.target.closest ? e.target.closest('.obs-card') : null;
+      window.removeEventListener('pointercancel', onUp);
+      const hitEl = (typeof e.clientX === 'number' && typeof document.elementFromPoint === 'function')
+        ? document.elementFromPoint(e.clientX, e.clientY)
+        : e.target;
+      const targetCard = hitEl && hitEl.closest ? hitEl.closest('.obs-card') : null;
       if (!targetCard) return;
       const toNodeId = targetCard.dataset.nodeId;
       if (!toNodeId || toNodeId === fromNodeId) return;
-      const label = prompt('Edge label (optional):', '') || '';
-      const edge = window.ObsidianCanvasCodec
-        ? window.ObsidianCanvasCodec.createEdge(fromNodeId, fromSide, toNodeId, 'top', label.trim())
-        : { id: Date.now().toString(16), fromNode: fromNodeId, fromSide: fromSide, toNode: toNodeId, toSide: 'top', label: label.trim() };
-      state.canvasModel.edges.push(edge);
-      markDirty();
-      renderEdges();
+      const isTouch = e.pointerType === 'touch' || (window.innerWidth || 1024) <= 768;
+      const label = isTouch ? '' : (prompt('Edge label (optional):', '') || '');
+      connectTwoNodes(fromNodeId, toNodeId, fromSide, label);
     }
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
   }
 
   function markDirty(summary, actor, opsCount) {
@@ -643,6 +711,19 @@
     if (vaultBrowseBtn) {
       vaultBrowseBtn.addEventListener('click', function () {
         loadObsVaultDirs(state.els.vaultInput ? state.els.vaultInput.value.trim() : '');
+      });
+    }
+
+    const connectBtn = document.getElementById('obsConnectBtn');
+    if (connectBtn) {
+      connectBtn.addEventListener('click', function () {
+        state.connectMode = !state.connectMode;
+        state.connectFromId = null;
+        connectBtn.classList.toggle('active', state.connectMode);
+        if (state.els.nodesLayer) {
+          state.els.nodesLayer.querySelectorAll('.obs-card.obs-connect-source').forEach(function (el) { el.classList.remove('obs-connect-source'); });
+        }
+        setSyncBadge(state.connectMode ? 'dirty' : 'synced', state.connectMode ? 'Connect: Tap source' : 'Synced');
       });
     }
 

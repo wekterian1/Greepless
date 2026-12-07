@@ -143,6 +143,12 @@ test("Obsidian Freeplan", "MOBILE-SHEETS", "provides collapsible Vault drawer, /
   }
 });
 
+test("Obsidian Freeplan", "CANVAS-TOUCH", "supports touch node connecting (Connect mode + elementFromPoint port drag)", () => {
+  if (!/obsConnectBtn/.test(freeplanJs) || !/connectMode/.test(freeplanJs) || !/elementFromPoint/.test(freeplanJs)) {
+    throw new Error("ui/obsidian-freeplan.js missing #obsConnectBtn, connectMode, or elementFromPoint for touch edge creation");
+  }
+});
+
 // 5. Page: Global Search & CRUD Drawer (ui/unified-map-search-crud.js)
 test("Global Search", "MOBILE-SHEETS", "search drawer adapts cleanly to full-width mobile viewport", () => {
   if (!/@media\s*\(max-width:\s*768px\)[\s\S]*?\.ucd-drawer[\s\S]*?100vw/i.test(allMobileCss)) {
