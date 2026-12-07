@@ -278,13 +278,9 @@
   /* W1: Draggable Floating Window Switcher Bubble (Mobile) */
   .st-win-bubble-wrap {
     position: fixed;
-    right: 14px;
-    bottom: 86px;
+    width: 52px;
+    height: 52px;
     z-index: 9800;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 8px;
     pointer-events: auto;
   }
 
@@ -331,8 +327,9 @@
   }
 
   .st-win-bubble-pop {
-    min-width: 210px;
-    max-width: calc(100vw - 28px);
+    position: absolute;
+    min-width: 230px;
+    max-width: calc(100vw - 24px);
     max-height: 50dvh;
     overflow-y: auto;
     background: rgba(15, 23, 42, 0.98);

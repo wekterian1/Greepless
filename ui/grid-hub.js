@@ -352,17 +352,64 @@
 
     const btn = wrap.querySelector('#stMobileWinBubble');
     const pop = wrap.querySelector('#stMobileWinPopover');
+    const BUBBLE_POS_KEY = 'greepless_mobile_bubble_pos_v1';
+    const BUBBLE_SIZE = 52;
     let dragMoved = false;
-    let sx = 0, sy = 0, origRight = 14, origBottom = 86;
+    let sx = 0, sy = 0, origLeft = 0, origTop = 0;
+
+    function updatePopoverAnchor(leftPx, topPx) {
+      const vw = window.innerWidth || 390;
+      const vh = window.innerHeight || 800;
+      const onLeft = (leftPx + BUBBLE_SIZE / 2) < (vw / 2);
+      const onTop = (topPx + BUBBLE_SIZE / 2) < (vh / 2);
+      if (pop) {
+        pop.style.left = onLeft ? '0px' : 'auto';
+        pop.style.right = onLeft ? 'auto' : '0px';
+        pop.style.top = onTop ? (BUBBLE_SIZE + 8) + 'px' : 'auto';
+        pop.style.bottom = onTop ? 'auto' : (BUBBLE_SIZE + 8) + 'px';
+        pop.style.maxWidth = Math.max(200, vw - 24) + 'px';
+        pop.style.maxHeight = Math.max(180, Math.floor((onTop ? (vh - topPx - BUBBLE_SIZE - 84) : (topPx - 64)))) + 'px';
+      }
+    }
+
+    function applyBubblePos(leftPx, topPx, animateSnap) {
+      const vw = window.innerWidth || 390;
+      const vh = window.innerHeight || 800;
+      const minX = 10;
+      const maxX = Math.max(minX, vw - BUBBLE_SIZE - 10);
+      const minY = 56;
+      const maxY = Math.max(minY, vh - BUBBLE_SIZE - 76);
+      const cx = Math.max(minX, Math.min(maxX, Math.round(leftPx)));
+      const cy = Math.max(minY, Math.min(maxY, Math.round(topPx)));
+      wrap.style.transition = animateSnap ? 'left 180ms cubic-bezier(0.22, 1, 0.36, 1), top 180ms cubic-bezier(0.22, 1, 0.36, 1)' : '';
+      wrap.style.right = 'auto';
+      wrap.style.bottom = 'auto';
+      wrap.style.left = cx + 'px';
+      wrap.style.top = cy + 'px';
+      updatePopoverAnchor(cx, cy);
+      return { x: cx, y: cy };
+    }
+
+    // Restore saved corner or default to bottom-right safe corner
+    let initX = (window.innerWidth || 390) - BUBBLE_SIZE - 12;
+    let initY = (window.innerHeight || 800) - BUBBLE_SIZE - 86;
+    try {
+      const saved = JSON.parse(localStorage.getItem(BUBBLE_POS_KEY) || 'null');
+      if (saved && typeof saved.x === 'number' && typeof saved.y === 'number') {
+        initX = saved.x;
+        initY = saved.y;
+      }
+    } catch (e) {}
+    applyBubblePos(initX, initY, false);
 
     btn.addEventListener('touchstart', function (ev) {
       if (!ev.touches || ev.touches.length !== 1) return;
       const t = ev.touches[0];
       sx = t.clientX; sy = t.clientY;
       dragMoved = false;
-      const rect = wrap.getBoundingClientRect();
-      origRight = Math.max(8, window.innerWidth - rect.right);
-      origBottom = Math.max(8, window.innerHeight - rect.bottom);
+      const rect = btn.getBoundingClientRect();
+      origLeft = rect.left;
+      origTop = rect.top;
     }, { passive: true });
 
     btn.addEventListener('touchmove', function (ev) {
@@ -372,16 +419,30 @@
       const dy = t.clientY - sy;
       if (Math.hypot(dx, dy) > 8) {
         dragMoved = true;
+        if (pop) pop.hidden = true;
         ev.preventDefault();
-        const nextRight = Math.max(8, Math.min(window.innerWidth - 64, origRight - dx));
-        const nextBottom = Math.max(64, Math.min(window.innerHeight - 110, origBottom - dy));
-        wrap.style.right = Math.round(nextRight) + 'px';
-        wrap.style.bottom = Math.round(nextBottom) + 'px';
+        applyBubblePos(origLeft + dx, origTop + dy, false);
       }
     }, { passive: false });
 
+    btn.addEventListener('touchend', function () {
+      if (!dragMoved) return;
+      const rect = btn.getBoundingClientRect();
+      const vw = window.innerWidth || 390;
+      const snapX = (rect.left + BUBBLE_SIZE / 2) < (vw / 2) ? 10 : (vw - BUBBLE_SIZE - 10);
+      const pos = applyBubblePos(snapX, rect.top, true);
+      try { localStorage.setItem(BUBBLE_POS_KEY, JSON.stringify(pos)); } catch (e) {}
+    });
+
+    window.addEventListener('resize', function () {
+      const rect = btn.getBoundingClientRect();
+      if (rect.width > 0) applyBubblePos(rect.left, rect.top, false);
+    });
+
     btn.addEventListener('click', function () {
       if (dragMoved) { dragMoved = false; return; }
+      const rect = btn.getBoundingClientRect();
+      updatePopoverAnchor(rect.left, rect.top);
       pop.hidden = !pop.hidden;
       if (!pop.hidden) syncWindowBars();
     });
