@@ -111,9 +111,9 @@ test("Grid Hub", "HUB-TOUCH", "sets form inputs/textareas/selects to 16px on mob
   }
 });
 
-test("Grid Hub", "MOBILE-SHEETS", "provides draggable floating window & shortcut bubble (#stMobileWinBubble) with +Add customizer", () => {
-  if (!/stMobileWinBubble/.test(gridHubJs) || !/MOBILE_SHORTCUT_CATALOG/.test(gridHubJs) || !/\.st-win-bubble/.test(mobileCss)) {
-    throw new Error("Missing #stMobileWinBubble or MOBILE_SHORTCUT_CATALOG in ui/grid-hub.js / ui/mobile-layout.css");
+test("Grid Hub", "MOBILE-SHEETS", "provides draggable floating window & shortcut bubble (#stMobileWinBubble) with reorder/switch/close-all", () => {
+  if (!/stMobileWinBubble/.test(gridHubJs) || !/MOBILE_SHORTCUT_CATALOG/.test(gridHubJs) || !/data-pop-closeall/.test(gridHubJs) || !/data-pop-up/.test(gridHubJs)) {
+    throw new Error("Missing #stMobileWinBubble window manager controls (closeall / reorder / shortcuts) in ui/grid-hub.js");
   }
   const winBlock = mobileCss.match(/\.st-page-win\s*\{[^}]*\}/);
   if (winBlock && /z-index:\s*\d+\s*!important/i.test(winBlock[0])) {

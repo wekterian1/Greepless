@@ -466,21 +466,40 @@
     const pinnedIds = loadMobileShortcuts();
     let html = '';
 
-    // 1. Open Windows section (if any)
+    // 1. Open Windows section (if any): Prev/Next switch, Hide All, Close All, per-window Bring-to-Front, Reorder Up/Down, Min/Open, Close
     if (wins.length > 0) {
+      let topWinId = null;
+      let bestZ = -Infinity;
+      wins.forEach(function (w) {
+        if (!w.classList.contains('minimized')) {
+          const z = Number(w.style.zIndex) || 0;
+          if (z >= bestZ) { bestZ = z; topWinId = w.dataset.winId; }
+        }
+      });
+
       html += '<div class="st-win-pop-head">' +
         '<span><span class="material-symbols-outlined" style="font-size:14px;vertical-align:-2px;margin-right:4px;">web_asset</span>Windows (' + wins.length + ')</span>' +
-        '<button type="button" class="st-win-pop-minall" data-pop-minall>Hide All</button>' +
+        '<div class="st-win-pop-head-acts">' +
+          (wins.length > 1 ? '<button type="button" class="st-win-pop-ico-btn" data-pop-prev title="Previous Window"><span class="material-symbols-outlined">chevron_left</span></button>' : '') +
+          (wins.length > 1 ? '<button type="button" class="st-win-pop-ico-btn" data-pop-next title="Next Window"><span class="material-symbols-outlined">chevron_right</span></button>' : '') +
+          '<button type="button" class="st-win-pop-ico-btn" data-pop-minall title="Hide All"><span class="material-symbols-outlined">visibility_off</span></button>' +
+          '<button type="button" class="st-win-pop-ico-btn danger" data-pop-closeall title="Close All Windows"><span class="material-symbols-outlined">delete_sweep</span></button>' +
+        '</div>' +
       '</div>';
-      wins.forEach(function (w) {
+
+      wins.forEach(function (w, idx) {
         const wid = w.dataset.winId || '';
         const lbl = w.dataset.winLabel || wid;
         const isMin = w.classList.contains('minimized');
-        html += '<div class="st-win-pop-row">' +
-          '<button type="button" class="st-win-pop-focus' + (isMin ? ' is-min' : '') + '" data-pop-focus="' + escHtml(wid) + '">' +
-            '<span class="material-symbols-outlined" aria-hidden="true">' + (isMin ? 'minimize' : 'web_asset') + '</span>' +
+        const isTop = !isMin && wid === topWinId;
+        html += '<div class="st-win-pop-row' + (isTop ? ' is-active' : '') + '">' +
+          '<button type="button" class="st-win-pop-focus' + (isMin ? ' is-min' : '') + (isTop ? ' is-top' : '') + '" data-pop-focus="' + escHtml(wid) + '" title="Bring to front">' +
+            '<span class="material-symbols-outlined" aria-hidden="true">' + (isMin ? 'visibility_off' : (isTop ? 'radio_button_checked' : 'web_asset')) + '</span>' +
             '<span>' + escHtml(lbl) + '</span>' +
           '</button>' +
+          (idx > 0 ? '<button type="button" class="st-win-pop-ico-btn" data-pop-up="' + escHtml(wid) + '" title="Move Up"><span class="material-symbols-outlined">arrow_upward</span></button>' : '') +
+          (idx < wins.length - 1 ? '<button type="button" class="st-win-pop-ico-btn" data-pop-down="' + escHtml(wid) + '" title="Move Down"><span class="material-symbols-outlined">arrow_downward</span></button>' : '') +
+          '<button type="button" class="st-win-pop-ico-btn" data-pop-toggle="' + escHtml(wid) + '" title="' + (isMin ? 'Open' : 'Minimize') + '"><span class="material-symbols-outlined">' + (isMin ? 'open_in_full' : 'minimize') + '</span></button>' +
           '<button type="button" class="st-win-pop-close" data-pop-close="' + escHtml(wid) + '" title="Close"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>' +
         '</div>';
       });
@@ -526,6 +545,59 @@
         pop.hidden = true;
       });
     });
+    pop.querySelectorAll('[data-pop-toggle]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const wid = b.getAttribute('data-pop-toggle');
+        const layer = ensureWindowLayer();
+        const w = layer.querySelector('.st-page-win[data-win-id="' + wid + '"]');
+        if (!w) return;
+        if (w.classList.contains('minimized')) {
+          w.classList.remove('minimized');
+          w.style.zIndex = ++hubState.winZ;
+        } else {
+          w.classList.add('minimized');
+        }
+        syncWindowBars();
+      });
+    });
+    pop.querySelectorAll('[data-pop-up], [data-pop-down]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const isUp = b.hasAttribute('data-pop-up');
+        const wid = b.getAttribute(isUp ? 'data-pop-up' : 'data-pop-down');
+        const layer = ensureWindowLayer();
+        const curWins = Array.from(layer.querySelectorAll('.st-page-win'));
+        const idx = curWins.findIndex(function (x) { return x.dataset.winId === wid; });
+        if (idx === -1) return;
+        const swapIdx = isUp ? idx - 1 : idx + 1;
+        if (swapIdx < 0 || swapIdx >= curWins.length) return;
+        if (isUp) layer.insertBefore(curWins[idx], curWins[swapIdx]);
+        else layer.insertBefore(curWins[swapIdx], curWins[idx]);
+        syncWindowBars();
+      });
+    });
+    const prevBtn = pop.querySelector('[data-pop-prev]');
+    const nextBtn = pop.querySelector('[data-pop-next]');
+    function cycleBubbleWindow(delta) {
+      if (wins.length < 2) return;
+      let activeIdx = 0;
+      let bestZ = -Infinity;
+      wins.forEach(function (w, i) {
+        if (!w.classList.contains('minimized')) {
+          const z = Number(w.style.zIndex) || 0;
+          if (z >= bestZ) { bestZ = z; activeIdx = i; }
+        }
+      });
+      const nextIdx = (activeIdx + delta + wins.length) % wins.length;
+      const target = wins[nextIdx];
+      if (target) {
+        target.classList.remove('minimized');
+        target.style.zIndex = ++hubState.winZ;
+        syncWindowBars();
+      }
+    }
+    if (prevBtn) prevBtn.addEventListener('click', function () { cycleBubbleWindow(-1); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { cycleBubbleWindow(1); });
+
     pop.querySelectorAll('[data-pop-close]').forEach(function (b) {
       b.addEventListener('click', function () {
         const wid = b.getAttribute('data-pop-close');
@@ -534,7 +606,7 @@
         if (targetWin) {
           const closeBtn = targetWin.querySelector('[data-win-close]');
           if (closeBtn) closeBtn.click();
-          else { targetWin.remove(); syncWindowBars(); }
+          else { restoreWindowModule(targetWin); targetWin.remove(); syncWindowBars(); }
         }
       });
     });
@@ -544,6 +616,13 @@
         wins.forEach(function (w) { w.classList.add('minimized'); });
         pop.hidden = true;
         syncWindowBars();
+      });
+    }
+    const closeAllBtn = pop.querySelector('[data-pop-closeall]');
+    if (closeAllBtn) {
+      closeAllBtn.addEventListener('click', function () {
+        closeAllWindows();
+        pop.hidden = true;
       });
     }
     const addBtn = pop.querySelector('[data-pop-toggle-add]');
