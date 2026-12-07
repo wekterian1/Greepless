@@ -534,6 +534,7 @@
       el.style.width = r.w + "px"; el.style.height = r.h + "px";
       el.innerHTML = '<div class="bp-region-head">' + esc(r.priority) + " · " + esc(r.title || r.id) + "</div>";
       el.addEventListener("pointerdown", function (ev) {
+        if (ev.pointerType === "touch") return;
         if (drawRegionMode) return;
         ev.stopPropagation();
         selectedType = "region"; selectedId = r.id;
@@ -589,6 +590,7 @@
         "</div>";
 
       el.addEventListener("pointerdown", function (ev) {
+        if (ev.pointerType === "touch") return;
         if (drawRegionMode) return;
         ev.stopPropagation();
 
@@ -1043,6 +1045,7 @@
 
     wrap.addEventListener("pointerdown", function (ev) {
       if (ev.target.closest(".bp-canvas-hud") || ev.target.closest(".bp-tree-overlay") || ev.target.closest(".st-canvas-topbar") || ev.target.closest(".gh-ctx-menu")) return;
+      if (ev.pointerType === "touch" && !drawRegionMode) return;
       activePointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
       var pKeys = Object.keys(activePointers);
 
@@ -1434,8 +1437,13 @@
 
       canvasElForWheel.addEventListener("touchend", function () {
         clearTouchLongPress();
-        if (touchMode === "node" && touchNodeMoved) {
-          persistState(false);
+        if (touchMode === "node" && touchDragNode) {
+          if (touchNodeMoved) {
+            persistState(false);
+          } else {
+            setSingleNodeSelection(touchDragNode.id);
+            renderInspector();
+          }
         }
         touchMode = null;
         touchDragNode = null;

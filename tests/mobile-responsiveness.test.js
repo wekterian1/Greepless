@@ -78,6 +78,9 @@ test("Main Canvas", "CANVAS-TOUCH", "does not hijack touch events on .st-canvas-
   if (!/\.st-canvas-pill-group\s*\{[\s\S]*?touch-action:\s*pan-x\s*!important;/i.test(mobileCss)) {
     throw new Error("ui/mobile-layout.css must set touch-action: pan-x !important on .st-canvas-pill-group");
   }
+  if (!/ev\.pointerType\s*===\s*"touch"/.test(bpEngineJs)) {
+    throw new Error("engine/blueprint-engine.js must guard pointerdown against touch events so pointer and touch pinch handlers do not fight");
+  }
 });
 
 // 3. Page: Grid Hub & Floating Windows (ui/grid-hub.js + CSS)
