@@ -111,9 +111,13 @@ test("Grid Hub", "HUB-TOUCH", "sets form inputs/textareas/selects to 16px on mob
   }
 });
 
-test("Grid Hub", "MOBILE-SHEETS", "provides draggable floating window bubble (#stMobileWinBubble) for mobile window switching", () => {
+test("Grid Hub", "MOBILE-SHEETS", "provides draggable floating window bubble (#stMobileWinBubble) and does not lock .st-page-win z-index with !important", () => {
   if (!/stMobileWinBubble/.test(gridHubJs) || !/\.st-win-bubble/.test(mobileCss)) {
     throw new Error("Missing #stMobileWinBubble floating window switcher in ui/grid-hub.js or ui/mobile-layout.css");
+  }
+  const winBlock = mobileCss.match(/\.st-page-win\s*\{[^}]*\}/);
+  if (winBlock && /z-index:\s*\d+\s*!important/i.test(winBlock[0])) {
+    throw new Error(".st-page-win must NOT hardcode z-index !important so bubble window switching works");
   }
 });
 

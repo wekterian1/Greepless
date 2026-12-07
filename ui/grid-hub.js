@@ -442,6 +442,8 @@
     if (existing) {
       existing.classList.remove('minimized');
       existing.style.zIndex = ++hubState.winZ;
+      layer.appendChild(existing);
+      syncWindowBars();
       return;
     }
     if (findModule(id)) openPageWindow(id);
@@ -457,6 +459,8 @@
     if (existing) {
       existing.classList.remove('minimized');
       existing.style.zIndex = ++hubState.winZ;
+      layer.appendChild(existing);
+      syncWindowBars();
       return;
     }
     const outEdges = (st.edges || []).filter(function (e) { return e.from === node.id; });
@@ -614,6 +618,8 @@
     if (existing) {
       existing.classList.remove('minimized');
       existing.style.zIndex = ++hubState.winZ;
+      layer.appendChild(existing);
+      syncWindowBars();
       return;
     }
 

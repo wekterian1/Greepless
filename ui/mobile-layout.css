@@ -220,7 +220,6 @@
     resize: none !important;
     display: flex !important;
     flex-direction: column !important;
-    z-index: 9500 !important;
   }
 
   .st-page-win.minimized {
@@ -422,10 +421,12 @@
     -webkit-overflow-scrolling: touch;
   }
 
-  /* Keep teleported overlays/Freeplan strictly INSIDE the floating window on mobile */
+  /* Keep teleported overlays/Freeplan/Search strictly INSIDE the floating window on mobile */
   .st-win-content > .st-win-embedded,
   .st-win-content > .bp-tree-overlay,
-  .st-win-content > #obsidianFreeplanWrap {
+  .st-win-content > #obsidianFreeplanWrap,
+  .st-win-content > #unifiedCrudDrawer,
+  .st-win-content > .ucd-drawer {
     position: relative !important;
     inset: auto !important;
     width: 100% !important;
