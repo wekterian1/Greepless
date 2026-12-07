@@ -1,4 +1,4 @@
-// BlueprintUMLDiagram — Interactive Frontend & ComfyUI UI Builder CRUD Studio
+// Greepless — Interactive Frontend & ComfyUI UI Builder CRUD Studio
 // Add, edit, duplicate, delete, live-preview UI components (buttons, images, cards, inputs, navbars, modals),
 // upload visuals or generate via local ComfyUI, and drop them directly onto the Blueprint canvas!
 (function (global) {

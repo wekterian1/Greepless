@@ -1,4 +1,4 @@
-// BlueprintUMLDiagram — Custom API, Local Ollama & ComfyUI Runner Engine (RTX 4060 8GB Tuned)
+// Greepless — Custom API, Local Ollama & ComfyUI Runner Engine (RTX 4060 8GB Tuned)
 // Handles CORS-free proxying, CRUD persistence (saves/blueprint/custom_apis.json), project-specific model tuning,
 // <think> parsing, health checks, and safe VRAM handoff.
 "use strict";

@@ -1,4 +1,4 @@
-// BlueprintUMLDiagram — Bidirectional Mermaid Flowchart Exporter & Importer
+// Greepless — Bidirectional Mermaid Flowchart Exporter & Importer
 // Supports flowchart LR / TD export with status & priority styling, and parses Mermaid flowcharts back into Blueprint nodes & edges.
 (function (global) {
   "use strict";

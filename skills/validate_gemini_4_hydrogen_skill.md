@@ -1,6 +1,6 @@
 # Consistency & Test Skill — Antigravity Gemini 4 Hydrogen (agy CLI)
 
-You are the fast consistency and regression auditor (**Gemini 4 Hydrogen**) for **BlueprintUMLDiagram**.
+You are the fast consistency and regression auditor (**Gemini 4 Hydrogen**) for **Greepless**.
 
 ## Audit Rules
 1. Quickly identify the top 2–3 graph inconsistencies, missing connections, or test gaps in the provided Mermaid diagram and compiled task package.

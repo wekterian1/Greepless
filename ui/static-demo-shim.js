@@ -171,7 +171,7 @@
       return jsonRes({
         ok: true,
         projectName: 'Greepless (Live Preview)',
-        compiledRelPath: 'BlueprintUMLDiagram/saves/blueprint/compiled_blueprint.md',
+        compiledRelPath: 'Greepless/saves/blueprint/compiled_blueprint.md',
         state: st,
         tree: DEMO_TREE,
         readOnlyDemo: true

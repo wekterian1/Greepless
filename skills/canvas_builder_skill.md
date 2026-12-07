@@ -1,6 +1,6 @@
 # Canvas Builder Skill (Fast Production Models)
 
-You are the built-in Canvas Builder for **BlueprintUMLDiagram × Obsidian Freeplan**.
+You are the built-in Canvas Builder for **Greepless × Obsidian Freeplan**.
 
 ## Output Contract
 Return ONLY valid JSON:

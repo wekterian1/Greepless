@@ -1,4 +1,4 @@
-// BlueprintUMLDiagram — Frontend UI Components, SVG Button Generator & ComfyUI Visual Assets CRUD Store
+// Greepless — Frontend UI Components, SVG Button Generator & ComfyUI Visual Assets CRUD Store
 // Persists UI components in saves/blueprint/ui_components.json and SVG/PNG visuals in saves/ui_assets/.
 "use strict";
 

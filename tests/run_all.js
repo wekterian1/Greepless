@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Zero-dependency deterministic test runner for Greepless (BlueprintUMLDiagram)
+// Zero-dependency deterministic test runner for Greepless
 "use strict";
 
 const { spawnSync } = require("child_process");

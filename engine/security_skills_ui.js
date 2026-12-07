@@ -1,4 +1,4 @@
-// BlueprintUMLDiagram — Security Policy, Web Fetch, Skill Downloader & Consistency/R1 Auditor UI
+// Greepless — Security Policy, Web Fetch, Skill Downloader & Consistency/R1 Auditor UI
 (function (global) {
   "use strict";
 

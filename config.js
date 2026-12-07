@@ -1,4 +1,4 @@
-// BlueprintUMLDiagram — Project-Agnostic Configuration & Starter UML Templates
+// Greepless — Project-Agnostic Configuration & Starter UML Templates
 // Drop this entire folder into any web, mobile, backend, or game project!
 (function (global) {
   "use strict";
@@ -146,7 +146,7 @@
   };
 
   global.BP_UML_CONFIG = {
-    projectTitle: "BlueprintUMLDiagram",
+    projectTitle: "Greepless",
     storageKey: "blueprint_uml_diagram_standalone_v1",
     defaultLayers: DEFAULT_LAYERS,
     defaultPriorities: DEFAULT_PRIORITIES,

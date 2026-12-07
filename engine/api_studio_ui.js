@@ -1,4 +1,4 @@
-// BlueprintUMLDiagram — Custom API, Local Ollama & ComfyUI Manager + Live Runner UI
+// Greepless — Custom API, Local Ollama & ComfyUI Manager + Live Runner UI
 (function (global) {
   "use strict";
 

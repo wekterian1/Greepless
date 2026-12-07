@@ -129,7 +129,7 @@
       '  </div>',
       '  <div class="gr-wordmark" id="grWordmark">',
       '    <div class="gr-title"><span class="accent-g">G</span><span class="accent-r">r</span>eepless</div>',
-      '    <div class="gr-sub" id="grSubLabel">BlueprintUMLDiagram</div>',
+      '    <div class="gr-sub" id="grSubLabel">Greepless</div>',
       '  </div>',
       '</div>',
       '<div class="gr-progress" id="grProgress">',
@@ -243,7 +243,7 @@
     overlayEl.classList.add('active');
     overlayEl.setAttribute('aria-hidden', 'false');
     els.skip.style.display = 'inline-flex';
-    els.subLabel.textContent = o.subtitle || 'BlueprintUMLDiagram';
+    els.subLabel.textContent = o.subtitle || 'Greepless';
     els.statusText.textContent = o.status || 'Greepless ready';
 
     const hopDuration = o.full ? 2400 : 1050;

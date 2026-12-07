@@ -1,4 +1,4 @@
-// BlueprintUMLDiagram — Standalone Interactive Blueprint & UML Mermaid Studio Engine
+// Greepless — Standalone Interactive Blueprint & UML Mermaid Studio Engine
 // Project-agnostic, 100% offline-capable, zero external dependencies.
 (function (global) {
   "use strict";
@@ -33,7 +33,7 @@
     var tpl = tpls[tplKey] || tpls.fullstack || { nodes: [], edges: [], regions: [] };
     return {
       version: "1.0",
-      projectName: CFG.projectTitle || "BlueprintUMLDiagram",
+      projectName: CFG.projectTitle || "Greepless",
       mermaidDirection: "LR",
       nodes: clone(tpl.nodes || []),
       edges: clone(tpl.edges || []),
@@ -44,7 +44,7 @@
 
   var state = makeStateFromTemplate("fullstack");
   var liveTree = [];
-  var compiledRelPath = "BlueprintUMLDiagram/saves/blueprint/compiled_blueprint.md";
+  var compiledRelPath = "Greepless/saves/blueprint/compiled_blueprint.md";
   var hiddenLayers = {};
   var zoom = 0.9, panX = 20, panY = 20;
   var selectedType = state.regions.length ? "region" : (state.nodes.length ? "node" : null);
@@ -262,7 +262,7 @@
     var regs = getSortedRegions(true);
     var lockedNodes = (state.nodes || []).filter(function (n) { return n.status === "done"; });
     var prioChain = getPriorityLevels().map(function (p) { return p.id; }).join(" → ");
-    var proj = state.projectName || "BlueprintUMLDiagram";
+    var proj = state.projectName || "Greepless";
     var md = [
       "# 🗺️ " + proj + " — Compiled AI Task Package",
       "Updated: " + new Date().toLocaleString("en-US"),
@@ -1595,9 +1595,9 @@
           state.projectName = d.projectName;
           var h1Span = document.querySelector("#bpBrandTitle span");
           if (h1Span) {
-            h1Span.textContent = (d.projectName === "BlueprintUMLDiagram")
-              ? "BlueprintUMLDiagram"
-              : ("BlueprintUMLDiagram — " + d.projectName);
+            h1Span.textContent = (d.projectName === "Greepless")
+              ? "Greepless"
+              : ("Greepless — " + d.projectName);
           }
         }
         if (d.compiledRelPath) compiledRelPath = d.compiledRelPath;

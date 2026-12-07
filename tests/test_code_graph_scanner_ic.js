@@ -232,7 +232,7 @@ async function run() {
       fs.rmSync(tmpDir2, { recursive: true, force: true });
     }
 
-    // 2. Integration test: live HTTP /api/scan-codebase and /api/drift on BlueprintUMLDiagram itself (isolated studioRoot)
+    // 2. Integration test: live HTTP /api/scan-codebase and /api/drift on Greepless itself (isolated studioRoot)
     const tmpStudio = fs.mkdtempSync(path.join(os.tmpdir(), "greepless-scan-studio-"));
     fs.mkdirSync(path.join(tmpStudio, "saves", "blueprint"), { recursive: true });
     const realLastProj = path.join(ROOT, "saves", "blueprint", "last_project.json");

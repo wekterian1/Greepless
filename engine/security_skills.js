@@ -1,4 +1,4 @@
-// BlueprintUMLDiagram — Security Policy, Guarded Web Fetch, Skill Downloader & Consistency Validator
+// Greepless — Security Policy, Guarded Web Fetch, Skill Downloader & Consistency Validator
 "use strict";
 
 const http = require("http");
@@ -93,7 +93,7 @@ function fetchUrlGuarded(rawUrl, policy) {
     dnsCheck.then(function () {
       const lib = parsed.protocol === "https:" ? https : http;
       const maxBytes = Math.max(8, Number(policy.maxResponseKb || 256)) * 1024;
-      const req = lib.get(parsed, { timeout: Number(policy.timeoutMs || 15000), headers: { "User-Agent": "BlueprintUMLDiagram/1.0" } }, function (res) {
+      const req = lib.get(parsed, { timeout: Number(policy.timeoutMs || 15000), headers: { "User-Agent": "Greepless/1.0" } }, function (res) {
         if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
           return reject(new Error("Redirect (HTTP " + res.statusCode + ") — use the target URL directly: " + res.headers.location));
         }

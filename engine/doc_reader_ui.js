@@ -1,4 +1,4 @@
-// BlueprintUMLDiagram — Zero-Dependency Markdown & Document Reader UI (IC-DOC)
+// Greepless — Zero-Dependency Markdown & Document Reader UI (IC-DOC)
 // Exposes window.BP_DOC_READER for reading .md, .mmd, .txt and code files cleanly inside Blueprint Studio.
 (function (global) {
   "use strict";

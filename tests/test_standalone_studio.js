@@ -1,4 +1,4 @@
-// Automated Verification Suite for Standalone BlueprintUMLDiagram
+// Automated Verification Suite for Standalone Greepless
 "use strict";
 
 const assert = require("assert");
@@ -79,7 +79,7 @@ async function run() {
   try {
     const rHtml = await reqJson(port, "GET", "/");
     assert.strictEqual(rHtml.status, 200);
-    assert.ok(rHtml.body.includes("BlueprintUMLDiagram"));
+    assert.ok(rHtml.body.includes("Greepless"));
 
     const rMeta = await reqJson(port, "GET", "/api/meta");
     assert.strictEqual(rMeta.status, 200);

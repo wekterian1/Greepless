@@ -1,4 +1,4 @@
-// BlueprintUMLDiagram — Standalone Zero-Dependency Node.js Server
+// Greepless — Standalone Zero-Dependency Node.js Server
 // Usage:
 //   node server.js
 //   node server.js --port 4173 --root ../my-other-project
@@ -54,9 +54,7 @@ function createStudioServer(opts) {
   const LAST_PROJECT_FILE = path.join(SAVE_DIR, "last_project.json");
   const COMPILED_FILE = path.join(SAVE_DIR, "compiled_blueprint.md");
   const FILE_NOTES_FILE = path.join(SAVE_DIR, "file_notes.json");
-  const defaultProjectRoot = (path.basename(STUDIO_ROOT) === "BlueprintUMLDiagram")
-    ? path.resolve(STUDIO_ROOT, "..")
-    : STUDIO_ROOT;
+  const defaultProjectRoot = STUDIO_ROOT;
   let PROJECT_ROOT = o.projectRoot || process.env.BLUEPRINT_PROJECT_ROOT || defaultProjectRoot;
   let PROJECT_NAME = o.projectName || process.env.BLUEPRINT_PROJECT_NAME || path.basename(PROJECT_ROOT);
   if (!o.projectRoot && !process.env.BLUEPRINT_PROJECT_ROOT) {
@@ -206,7 +204,7 @@ function createStudioServer(opts) {
         ok: true,
         projectName: PROJECT_NAME,
         projectRoot: PROJECT_ROOT,
-        compiledRelPath: "BlueprintUMLDiagram/saves/blueprint/compiled_blueprint.md"
+        compiledRelPath: "Greepless/saves/blueprint/compiled_blueprint.md"
       });
     }
 
@@ -474,8 +472,8 @@ function createStudioServer(opts) {
     if (rawUrl === "/api/docs" && req.method === "GET") {
       const docs = scanDocs(PROJECT_ROOT, "", 0, []);
       docs.sort(function (a, b) {
-        const aInBp = a.path.startsWith("BlueprintUMLDiagram/") ? 1 : 0;
-        const bInBp = b.path.startsWith("BlueprintUMLDiagram/") ? 1 : 0;
+        const aInBp = a.path.startsWith("Greepless/") ? 1 : 0;
+        const bInBp = b.path.startsWith("Greepless/") ? 1 : 0;
         if (aInBp !== bInBp) return aInBp - bInBp;
         return a.path.localeCompare(b.path);
       });
@@ -526,7 +524,7 @@ function createStudioServer(opts) {
       return sendJson(res, 200, {
         ok: true,
         projectName: PROJECT_NAME,
-        compiledRelPath: "BlueprintUMLDiagram/saves/blueprint/compiled_blueprint.md",
+        compiledRelPath: "Greepless/saves/blueprint/compiled_blueprint.md",
         state: state,
         tree: tree
       });
@@ -649,7 +647,7 @@ if (require.main === module) {
   const inst = createStudioServer({ projectRoot: args.root, projectName: args.name });
   inst.server.listen(PORT, HOST, function () {
     console.log("==========================================================");
-    console.log("  🗺️ BlueprintUMLDiagram — Standalone UML & Mermaid Studio");
+    console.log("  🗺️ Greepless — Standalone UML & Mermaid Studio");
     console.log("==========================================================");
     console.log("  Web UI      : http://" + (HOST === "0.0.0.0" ? "localhost" : HOST) + ":" + PORT + "/");
     console.log("  Save Dir    : " + inst.SAVE_DIR);
