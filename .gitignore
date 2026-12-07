@@ -16,7 +16,13 @@ saves/skills/
 
 # Node & environment secrets
 node_modules/
+coverage/
 .env
 .env.*
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/
+
+# Local working notes & scratch plans
+*_PLAN.md
