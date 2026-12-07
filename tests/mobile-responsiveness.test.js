@@ -83,12 +83,12 @@ test("Main Canvas", "CANVAS-TOUCH", "does not hijack touch events on .st-canvas-
   }
 });
 
-test("Main Canvas", "CANVAS-TOUCH", "provides touch-friendly Multi-Select toggle, marquee box, and batch action bar", () => {
-  if (!/id="stBtnMultiSelect"/.test(html) || !/id="stMultiActionBar"/.test(html)) {
-    throw new Error("index.html missing #stBtnMultiSelect or #stMultiActionBar");
+test("Main Canvas", "CANVAS-TOUCH", "provides touch-friendly Multi-Select toggle, single-node CRUD & wire Connect bar", () => {
+  if (!/id="stBtnMultiSelect"/.test(html) || !/id="stMultiActionBar"/.test(html) || !/id="stMultiConnect"/.test(html)) {
+    throw new Error("index.html missing #stBtnMultiSelect, #stMultiActionBar, or #stMultiConnect");
   }
-  if (!/multiSelectMode/.test(bpEngineJs) || !/touchGroupOrig/.test(bpEngineJs)) {
-    throw new Error("engine/blueprint-engine.js missing multiSelectMode / touch group-drag support");
+  if (!/multiSelectMode/.test(bpEngineJs) || !/touchGroupOrig/.test(bpEngineJs) || !/toggleCanvasEdgeBetween/.test(bpEngineJs)) {
+    throw new Error("engine/blueprint-engine.js missing multiSelectMode / touchGroupOrig / toggleCanvasEdgeBetween");
   }
 });
 

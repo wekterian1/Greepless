@@ -52,15 +52,50 @@
   var selectedNodeIds = new Set(selectedType === "node" && selectedId ? [selectedId] : []);
   var drawRegionMode = false;
   var multiSelectMode = false;
+  var canvasConnectMode = false;
 
   function syncMultiSelectBar() {
     var bar = document.getElementById("stMultiActionBar");
     var cnt = document.getElementById("stMultiCount");
     var btn = document.getElementById("stBtnMultiSelect");
+    var connBtn = document.getElementById("stMultiConnect");
+    var editBtn = document.getElementById("stMultiEdit");
     var n = selectedNodeIds.size;
     if (btn) btn.classList.toggle("active", multiSelectMode);
-    if (cnt) cnt.textContent = n + " selected";
-    if (bar) bar.hidden = !(multiSelectMode || n > 1);
+    if (connBtn) connBtn.classList.toggle("active", canvasConnectMode);
+    if (editBtn) editBtn.hidden = n !== 1;
+    if (cnt) {
+      if (canvasConnectMode && selectedId) cnt.textContent = "Connect: " + selectedId;
+      else if (n === 1 && selectedId) cnt.textContent = selectedId.slice(0, 14);
+      else cnt.textContent = n + " selected";
+    }
+    if (bar) bar.hidden = !(multiSelectMode || canvasConnectMode || n >= 1);
+  }
+
+  function toggleCanvasEdgeBetween(fromId, toId) {
+    if (!fromId || !toId || fromId === toId) return;
+    state.edges = Array.isArray(state.edges) ? state.edges : [];
+    var existingIdx = state.edges.findIndex(function (e) {
+      return e.from === fromId && e.to === toId;
+    });
+    if (existingIdx !== -1) {
+      state.edges.splice(existingIdx, 1);
+      renderWires();
+      refreshCompilerOutputs();
+      persistState(false);
+      showToast("Removed wire: " + fromId + " -> " + toId);
+    } else {
+      state.edges.push({
+        id: "E_" + Date.now().toString(36).slice(-5),
+        from: fromId,
+        to: toId,
+        label: "uses"
+      });
+      renderWires();
+      refreshCompilerOutputs();
+      persistState(false);
+      showToast("Connected: " + fromId + " -> " + toId);
+    }
   }
 
   function syncSelectionPillAndClasses() {
@@ -1533,6 +1568,10 @@
         } else if (touchMode === "node" && touchDragNode) {
           if (touchNodeMoved) {
             persistState(false);
+          } else if (canvasConnectMode && selectedId && selectedId !== touchDragNode.id) {
+            toggleCanvasEdgeBetween(selectedId, touchDragNode.id);
+            canvasConnectMode = false;
+            syncMultiSelectBar();
           } else if (multiSelectMode) {
             toggleNodeInSelection(touchDragNode.id);
             renderInspector();
@@ -1563,6 +1602,27 @@
         showToast(multiSelectMode ? "☑️ Multi-Select ON: Tap nodes or drag a box to select multiple" : "Multi-Select OFF");
       };
     }
+    var btnMEdit = document.getElementById("stMultiEdit");
+    if (btnMEdit) {
+      btnMEdit.onclick = function () {
+        if (!selectedId) return;
+        setMobileTab("inspector");
+        renderInspector();
+        setTimeout(function () {
+          var inp = document.getElementById("inTitle");
+          if (inp) inp.focus();
+        }, 60);
+      };
+    }
+    var btnMConn = document.getElementById("stMultiConnect");
+    if (btnMConn) {
+      btnMConn.onclick = function () {
+        if (!selectedId) { showToast("Select a source node first."); return; }
+        canvasConnectMode = !canvasConnectMode;
+        syncMultiSelectBar();
+        if (canvasConnectMode) showToast("Tap a target node to connect or disconnect wire from " + selectedId);
+      };
+    }
     var btnMDup = document.getElementById("stMultiDup");
     if (btnMDup) btnMDup.onclick = duplicateSelectedNodes;
     var btnMStat = document.getElementById("stMultiStatus");
@@ -1573,6 +1633,7 @@
     if (btnMClear) {
       btnMClear.onclick = function () {
         multiSelectMode = false;
+        canvasConnectMode = false;
         clearSelection();
         syncMultiSelectBar();
       };
