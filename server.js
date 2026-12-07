@@ -239,6 +239,42 @@ function createStudioServer(opts) {
       });
     }
 
+    if (rawUrl === "/api/fs/dirs" && req.method === "GET") {
+      if (!isLoopbackRequest(req)) {
+        return sendJson(res, 403, { ok: false, error: "Forbidden: Directory browsing is restricted to localhost clients." });
+      }
+      const qs = (req.url || "").split("?")[1] || "";
+      const pm = qs.match(/(?:^|&)path=([^&]+)/);
+      const reqPath = pm ? decodeURIComponent(pm[1]).trim() : "";
+      if (reqPath.includes("\0")) {
+        return sendJson(res, 400, { ok: false, error: "Invalid path." });
+      }
+      const targetDir = path.resolve(reqPath || PROJECT_ROOT || os.homedir());
+      try {
+        if (!fs.existsSync(targetDir) || !fs.statSync(targetDir).isDirectory()) {
+          return sendJson(res, 400, { ok: false, error: "Directory not found: " + targetDir });
+        }
+        const entries = fs.readdirSync(targetDir, { withFileTypes: true });
+        const dirs = [];
+        for (const ent of entries) {
+          if (ent.name.startsWith(".") || IGNORE_DIRS.has(ent.name)) continue;
+          if (ent.isDirectory()) {
+            dirs.push({ name: ent.name, path: path.join(targetDir, ent.name) });
+          }
+        }
+        dirs.sort(function (a, b) { return a.name.localeCompare(b.name); });
+        const parentDir = path.dirname(targetDir);
+        return sendJson(res, 200, {
+          ok: true,
+          current: targetDir,
+          parent: parentDir !== targetDir ? parentDir : null,
+          dirs: dirs.slice(0, 120)
+        });
+      } catch (e) {
+        return sendJson(res, 400, { ok: false, error: "Cannot read directory: " + e.message });
+      }
+    }
+
     if (rawUrl === "/api/pick-folder" && req.method === "POST") {
       if (!isLoopbackRequest(req)) {
         return sendJson(res, 403, { ok: false, error: "Forbidden: Folder picker is restricted to localhost clients." });

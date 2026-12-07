@@ -1617,6 +1617,62 @@
       }
     });
     if (closeBtn) closeBtn.addEventListener("click", function () { bar.hidden = true; });
+    function openWebFolderBrowser(startPath) {
+      var box = document.getElementById("stFolderBrowserBox");
+      if (!box) {
+        box = document.createElement("div");
+        box.id = "stFolderBrowserBox";
+        box.style.cssText = "margin-top:8px;padding:8px;border:1px solid #334155;border-radius:8px;background:#0b1120;max-height:220px;overflow-y:auto;";
+        bar.appendChild(box);
+      }
+      box.hidden = false;
+      box.innerHTML = '<div style="font-size:12px;color:#94a3b8;">⏳ Loading folders...</div>';
+      var q = startPath ? ("?path=" + encodeURIComponent(startPath)) : "";
+      fetch((apiBase || "") + "/api/fs/dirs" + q)
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || !d.ok) {
+            box.innerHTML = '<div style="font-size:12px;color:#f87171;">' + esc((d && d.error) || "Cannot list directories.") + '</div>';
+            return;
+          }
+          var html = '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px;">' +
+            '<span style="font-size:11px;color:#93c5fd;word-break:break-all;">📁 ' + esc(d.current) + '</span>' +
+            '<div style="display:flex;gap:4px;">' +
+              (d.parent ? '<button type="button" class="bp-btn" data-wb-dir="' + esc(d.parent) + '" style="padding:3px 8px;min-height:34px;font-size:11px;">⬆️ Up</button>' : '') +
+              '<button type="button" class="bp-btn green" data-wb-use="' + esc(d.current) + '" style="padding:3px 8px;min-height:34px;font-size:11px;">✅ Select</button>' +
+            '</div></div>';
+          if (Array.isArray(d.dirs) && d.dirs.length) {
+            html += '<div style="display:flex;flex-direction:column;gap:4px;">';
+            d.dirs.forEach(function (sub) {
+              html += '<button type="button" class="bp-btn" data-wb-dir="' + esc(sub.path) + '" style="justify-content:flex-start;text-align:left;padding:6px 10px;min-height:38px;font-size:12px;">📁 ' + esc(sub.name) + '</button>';
+            });
+            html += '</div>';
+          } else {
+            html += '<div style="font-size:11.5px;color:#94a3b8;">No subfolders here. Tap Select to open this folder.</div>';
+          }
+          box.innerHTML = html;
+          box.querySelectorAll("[data-wb-dir]").forEach(function (b) {
+            b.onclick = function () {
+              var next = b.getAttribute("data-wb-dir");
+              if (pathInp) pathInp.value = next;
+              openWebFolderBrowser(next);
+            };
+          });
+          var useBtn = box.querySelector("[data-wb-use]");
+          if (useBtn) {
+            useBtn.onclick = function () {
+              var chosen = useBtn.getAttribute("data-wb-use");
+              if (pathInp) pathInp.value = chosen;
+              box.hidden = true;
+              openProjectFolder(chosen);
+            };
+          }
+        })
+        .catch(function () {
+          box.innerHTML = '<div style="font-size:12px;color:#f87171;">Could not load directories.</div>';
+        });
+    }
+
     if (browseBtn) {
       browseBtn.addEventListener("click", function () {
         browseBtn.disabled = true;
@@ -1626,11 +1682,13 @@
             if (d && d.ok && d.path && pathInp) {
               pathInp.value = d.path;
               openProjectFolder(d.path);
+            } else if (d && d.unsupported) {
+              openWebFolderBrowser(pathInp ? pathInp.value.trim() : "");
             } else if (d && d.error && !d.cancelled) {
-              showToast(d.error);
+              openWebFolderBrowser(pathInp ? pathInp.value.trim() : "");
             }
           })
-          .catch(function () { showToast("Could not open folder picker — paste path directly."); })
+          .catch(function () { openWebFolderBrowser(pathInp ? pathInp.value.trim() : ""); })
           .finally(function () { browseBtn.disabled = false; });
       });
     }
