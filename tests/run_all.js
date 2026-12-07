@@ -20,7 +20,8 @@ const SUITES = [
   "tests/obsidian-ai-history.test.js",
   "tests/test_doc_reader_ic.js",
   "tests/test_mermaid_parser.js",
-  "tests/test_config_schema.js"
+  "tests/test_config_schema.js",
+  "tests/test_mobile_responsiveness_ic.js"
 ];
 
 function collectJsFiles(dir, acc) {
