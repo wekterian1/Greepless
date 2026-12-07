@@ -232,6 +232,61 @@ async function run() {
       fs.rmSync(tmpDir2, { recursive: true, force: true });
     }
 
+    // 1c. SCANNER-V2 test: @/ & tsconfig path aliases, backtick dynamic import, Go & Rust imports
+    const tmpDir3 = fs.mkdtempSync(path.join(os.tmpdir(), "greepless-scan-v2-"));
+    try {
+      fs.mkdirSync(path.join(tmpDir3, "src", "utils"), { recursive: true });
+      fs.mkdirSync(path.join(tmpDir3, "cmd", "app"), { recursive: true });
+      fs.mkdirSync(path.join(tmpDir3, "internal", "store"), { recursive: true });
+      fs.mkdirSync(path.join(tmpDir3, "rs_app", "src", "net"), { recursive: true });
+
+      fs.writeFileSync(path.join(tmpDir3, "tsconfig.json"), JSON.stringify({
+        compilerOptions: { baseUrl: ".", paths: { "@utils/*": ["src/utils/*"] } }
+      }));
+      fs.writeFileSync(path.join(tmpDir3, "src", "utils", "fmt.ts"), "export const fmt = (x: string) => x;\n");
+      fs.writeFileSync(path.join(tmpDir3, "src", "lazy.ts"), "export default function lazy() {}\n");
+      fs.writeFileSync(path.join(tmpDir3, "src", "entry.ts"), [
+        'import { fmt } from "@utils/fmt";',
+        'const loader = () => import(`@/lazy`);',
+        'export { fmt, loader };'
+      ].join("\n"));
+
+      fs.writeFileSync(path.join(tmpDir3, "internal", "store", "repo.go"), 'package store\nfunc Open() {}\n');
+      fs.writeFileSync(path.join(tmpDir3, "cmd", "app", "main.go"), [
+        'package main',
+        'import (',
+        '  "fmt"',
+        '  "github.com/acme/proj/internal/store"',
+        ')',
+        'func main() { fmt.Println(store.Open) }'
+      ].join("\n"));
+
+      fs.writeFileSync(path.join(tmpDir3, "rs_app", "src", "net", "mod.rs"), "pub fn connect() {}\n");
+      fs.writeFileSync(path.join(tmpDir3, "rs_app", "src", "main.rs"), [
+        "mod net;",
+        "use crate::net::connect;",
+        "fn main() { connect(); }"
+      ].join("\n"));
+
+      const scanV2 = scanCodebase(tmpDir3, { projectName: "ScannerV2Polyglot" });
+      const byFile3 = new Map(scanV2.nodes.map((n) => [n.file, n]));
+      assert.ok(byFile3.has("src/entry.ts"), "TS entry must be scanned");
+      assert.ok(byFile3.has("cmd/app/main.go"), "Go main.go must be scanned");
+      assert.ok(byFile3.has("internal/store/repo.go"), "Go repo.go must be scanned");
+      assert.ok(byFile3.has("rs_app/src/main.rs"), "Rust main.rs must be scanned");
+      assert.ok(byFile3.has("rs_app/src/net/mod.rs"), "Rust net/mod.rs must be scanned");
+
+      const hasEdge3 = (fromFile, toFile) => scanV2.edges.some(
+        (e) => e.from === byFile3.get(fromFile).id && e.to === byFile3.get(toFile).id
+      );
+      assert.ok(hasEdge3("src/entry.ts", "src/utils/fmt.ts"), "tsconfig @utils/* alias must resolve");
+      assert.ok(hasEdge3("src/entry.ts", "src/lazy.ts"), "backtick dynamic import(@/lazy) must resolve");
+      assert.ok(hasEdge3("cmd/app/main.go", "internal/store/repo.go"), "Go grouped import must resolve to local package");
+      assert.ok(hasEdge3("rs_app/src/main.rs", "rs_app/src/net/mod.rs"), "Rust mod net; must resolve to net/mod.rs");
+    } finally {
+      fs.rmSync(tmpDir3, { recursive: true, force: true });
+    }
+
     // 2. Integration test: live HTTP /api/scan-codebase and /api/drift on Greepless itself (isolated studioRoot)
     const tmpStudio = fs.mkdtempSync(path.join(os.tmpdir(), "greepless-scan-studio-"));
     fs.mkdirSync(path.join(tmpStudio, "saves", "blueprint"), { recursive: true });

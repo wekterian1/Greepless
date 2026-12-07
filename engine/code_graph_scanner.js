@@ -11,7 +11,8 @@ const DEFAULT_IGNORE_DIRS = new Set([
 
 const CODE_EXTS = new Set([
   ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx", ".py", ".html",
-  ".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".hh", ".kt", ".java"
+  ".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".hh", ".kt", ".java",
+  ".go", ".rs"
 ]);
 
 const LAYER_ORDER = { ui: 0, api: 1, middleware: 2, core: 3, data: 4, infra: 5 };
@@ -241,7 +242,38 @@ function stripComments(code, style) {
   return out;
 }
 
-function resolveLocalTarget(fromRel, rawSpec, fileSet) {
+function loadPathAliases(rootDir) {
+  const aliases = [];
+  for (const cfgName of ["tsconfig.json", "jsconfig.json"]) {
+    const cfgPath = path.join(rootDir, cfgName);
+    if (!fs.existsSync(cfgPath)) continue;
+    try {
+      const raw = stripComments(fs.readFileSync(cfgPath, "utf8"), "c").replace(/,\s*([}\]])/g, "$1");
+      const parsed = JSON.parse(raw);
+      const co = (parsed && parsed.compilerOptions) || {};
+      const baseUrl = String(co.baseUrl || ".").replace(/^\.\/+/, "").replace(/\/+$/, "");
+      const paths = co.paths || {};
+      for (const [pattern, targets] of Object.entries(paths)) {
+        if (!Array.isArray(targets) || !targets.length) continue;
+        const prefix = pattern.replace(/\*$/, "");
+        for (const t of targets) {
+          const targetPrefix = String(t || "").replace(/^\.\/+/, "").replace(/\*$/, "");
+          const joined = baseUrl && baseUrl !== "." ? path.posix.join(baseUrl, targetPrefix) : targetPrefix;
+          aliases.push({ prefix, target: joined });
+        }
+      }
+      break;
+    } catch (e) {}
+  }
+  // Built-in fallbacks for common @/ and ~/ aliases
+  aliases.push({ prefix: "@/", target: "src/" });
+  aliases.push({ prefix: "@/", target: "" });
+  aliases.push({ prefix: "~/", target: "src/" });
+  aliases.push({ prefix: "~/", target: "" });
+  return aliases;
+}
+
+function resolveLocalTarget(fromRel, rawSpec, fileSet, aliases) {
   if (!rawSpec) return null;
   const spec = rawSpec.split("?")[0].split("#")[0].trim();
   if (!spec || /^https?:\/\//i.test(spec) || spec.startsWith("//")) return null;
@@ -263,6 +295,15 @@ function resolveLocalTarget(fromRel, rawSpec, fileSet) {
       : path.posix.normalize(path.posix.join(baseDir, spec));
     candidates.push(joined);
   } else {
+    // Check configured/common path aliases (@/, ~/, tsconfig paths)
+    const aliasList = Array.isArray(aliases) ? aliases : [];
+    for (const al of aliasList) {
+      if (al.prefix && spec.startsWith(al.prefix)) {
+        const rest = spec.slice(al.prefix.length);
+        const mapped = path.posix.normalize(path.posix.join(al.target || "", rest)).replace(/^\.\//, "");
+        candidates.push(mapped);
+      }
+    }
     // Support relative HTML script/link paths (e.g. "ui/grid-hub.js") or Python dotted modules
     candidates.push(path.posix.normalize(path.posix.join(baseDir, spec)));
     if (spec.includes(".") && !/\.[a-z0-9]{1,5}$/i.test(spec)) {
@@ -272,7 +313,7 @@ function resolveLocalTarget(fromRel, rawSpec, fileSet) {
     }
   }
 
-  const exts = ["", ".js", ".ts", ".tsx", ".jsx", ".mjs", ".cjs", ".py", ".html", "/index.js", "/index.ts"];
+  const exts = ["", ".js", ".ts", ".tsx", ".jsx", ".mjs", ".cjs", ".py", ".html", ".go", ".rs", "/index.js", "/index.ts", "/index.tsx", "/index.jsx", "/mod.rs"];
   for (const cand of candidates) {
     for (const ext of exts) {
       const probe = cand + ext;
@@ -282,7 +323,7 @@ function resolveLocalTarget(fromRel, rawSpec, fileSet) {
   return null;
 }
 
-function extractDependencies(fileInfo, content, fileSet) {
+function extractDependencies(fileInfo, content, fileSet, aliases) {
   const deps = [];
   const apiCalls = [];
   const apiDefs = [];
@@ -293,7 +334,7 @@ function extractDependencies(fileInfo, content, fileSet) {
     const scriptRe = /<script[^>]+src=["']([^"']+)["']/gi;
     let m;
     while ((m = scriptRe.exec(clean)) !== null) {
-      const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet);
+      const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet, aliases);
       if (target && target !== fileInfo.rel) deps.push({ to: target, label: "script" });
     }
   } else if (ext === ".c" || ext === ".cc" || ext === ".cpp" || ext === ".cxx" || ext === ".h" || ext === ".hpp" || ext === ".hh") {
@@ -301,7 +342,7 @@ function extractDependencies(fileInfo, content, fileSet) {
     const incRe = /^\s*#\s*include\s*"([^"]+)"/gm;
     let m;
     while ((m = incRe.exec(clean)) !== null) {
-      const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet);
+      const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet, aliases);
       if (target && target !== fileInfo.rel) deps.push({ to: target, label: "include" });
     }
   } else if (ext === ".kt" || ext === ".java") {
@@ -318,6 +359,65 @@ function extractDependencies(fileInfo, content, fileSet) {
         }
       }
     }
+  } else if (ext === ".go") {
+    const clean = stripComments(content, "c");
+    const pkgPaths = [];
+    const singleImpRe = /^\s*import\s+(?:[A-Za-z0-9_.]+\s+)?"([^"]+)"/gm;
+    const blockImpRe = /\bimport\s*\(([\s\S]*?)\)/g;
+    let m;
+    while ((m = singleImpRe.exec(clean)) !== null) pkgPaths.push(m[1]);
+    while ((m = blockImpRe.exec(clean)) !== null) {
+      const lineRe = /"([^"]+)"/g;
+      let lm;
+      while ((lm = lineRe.exec(m[1])) !== null) pkgPaths.push(lm[1]);
+    }
+    const goFiles = Array.from(fileSet).filter(f => f.endsWith(".go") && !f.endsWith("_test.go"));
+    for (const pkg of pkgPaths) {
+      const parts = pkg.split("/").filter(Boolean);
+      if (!parts.length) continue;
+      // Match longest trailing path segment against local package directories
+      let matched = null;
+      for (let i = 0; i < parts.length && !matched; i++) {
+        const suffixDir = parts.slice(i).join("/");
+        for (const gf of goFiles) {
+          if (gf === fileInfo.rel) continue;
+          const dir = path.posix.dirname(gf);
+          if (dir === suffixDir || dir.endsWith("/" + suffixDir)) {
+            matched = gf;
+            break;
+          }
+        }
+      }
+      if (matched) deps.push({ to: matched, label: "import" });
+    }
+  } else if (ext === ".rs") {
+    const clean = stripComments(content, "c");
+    const baseDir = path.posix.dirname(fileInfo.rel);
+    const modRe = /^\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+([A-Za-z0-9_]+)\s*;/gm;
+    let m;
+    while ((m = modRe.exec(clean)) !== null) {
+      const modName = m[1];
+      const target = resolveLocalTarget(fileInfo.rel, "./" + modName, fileSet, aliases)
+        || resolveLocalTarget(fileInfo.rel, "./" + modName + "/mod.rs", fileSet, aliases);
+      if (target && target !== fileInfo.rel) deps.push({ to: target, label: "mod" });
+    }
+    const useRe = /^\s*(?:pub(?:\([^)]*\))?\s+)?use\s+(crate|super|self)::([A-Za-z0-9_:]+)/gm;
+    while ((m = useRe.exec(clean)) !== null) {
+      const rootKind = m[1];
+      const segs = m[2].split("::").filter(Boolean);
+      const searchBase = rootKind === "crate" ? "src" : (rootKind === "super" ? path.posix.dirname(baseDir) : baseDir);
+      // Try progressively shorter module prefixes (e.g. a/b/c -> a/b -> a)
+      for (let len = segs.length; len >= 1; len--) {
+        const relMod = segs.slice(0, len).join("/");
+        const fullCand = searchBase && searchBase !== "." ? (searchBase + "/" + relMod) : relMod;
+        const target = resolveLocalTarget(fileInfo.rel, "/" + fullCand, fileSet, aliases)
+          || resolveLocalTarget(fileInfo.rel, "/" + relMod, fileSet, aliases);
+        if (target && target !== fileInfo.rel) {
+          deps.push({ to: target, label: "use" });
+          break;
+        }
+      }
+    }
   } else if (ext === ".py") {
     const clean = stripComments(content, "python");
     const pyFromRe = /^\s*from\s+([A-Za-z0-9_.]+)\s+import\s+([A-Za-z0-9_,\s*]+)/gm;
@@ -329,40 +429,40 @@ function extractDependencies(fileInfo, content, fileSet) {
         const names = m[2].split(",").map(s => s.trim().split(/\s+/)[0]).filter(Boolean);
         for (const nm of names) {
           if (nm === "*") continue;
-          const target = resolveLocalTarget(fileInfo.rel, modSpec + nm, fileSet);
+          const target = resolveLocalTarget(fileInfo.rel, modSpec + nm, fileSet, aliases);
           if (target && target !== fileInfo.rel) deps.push({ to: target, label: "import" });
         }
       } else {
-        const target = resolveLocalTarget(fileInfo.rel, modSpec, fileSet);
+        const target = resolveLocalTarget(fileInfo.rel, modSpec, fileSet, aliases);
         if (target && target !== fileInfo.rel) deps.push({ to: target, label: "import" });
       }
     }
     while ((m = pyImpRe.exec(clean)) !== null) {
-      const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet);
+      const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet, aliases);
       if (target && target !== fileInfo.rel) deps.push({ to: target, label: "import" });
     }
   } else {
     const clean = stripComments(content, "c");
     // JS / TS: require('...'), import ... from '...', import('...'), export ... from '...'
-    const reqRe = /\brequire\s*\(\s*["']([^"']+)["']\s*\)/g;
+    const reqRe = /\brequire\s*\(\s*["'`]+([^"'`\r\n$]+)["'`]+\s*\)/g;
     const impRe = /\bimport\s+(?:[^"']*?\s+from\s+)?["']([^"']+)["']/g;
-    const dynRe = /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g;
+    const dynRe = /\bimport\s*\(\s*["'`]([^"'`\r\n$]+)["'`]\s*\)/g;
     const expRe = /\bexport\s+(?:type\s+)?(?:\*(?:\s+as\s+[A-Za-z0-9_$]+)?|\{[^}]*\}|[A-Za-z0-9_$]+(?:\s*,\s*\{[^}]*\})?)\s+from\s+["']([^"']+)["']/g;
     let m;
     while ((m = reqRe.exec(clean)) !== null) {
-      const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet);
+      const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet, aliases);
       if (target && target !== fileInfo.rel) deps.push({ to: target, label: "require" });
     }
     while ((m = impRe.exec(clean)) !== null) {
-      const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet);
+      const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet, aliases);
       if (target && target !== fileInfo.rel) deps.push({ to: target, label: "import" });
     }
     while ((m = dynRe.exec(clean)) !== null) {
-      const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet);
+      const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet, aliases);
       if (target && target !== fileInfo.rel) deps.push({ to: target, label: "import" });
     }
     while ((m = expRe.exec(clean)) !== null) {
-      const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet);
+      const target = resolveLocalTarget(fileInfo.rel, m[1], fileSet, aliases);
       if (target && target !== fileInfo.rel) deps.push({ to: target, label: "export" });
     }
 
@@ -405,10 +505,12 @@ function scanCodebase(rootDir, opts) {
   const apiProviders = new Map(); // route -> relPath
   const apiConsumers = [];        // { fromRel, route }
 
+  const aliases = loadPathAliases(absRoot);
+
   for (const f of files) {
     let content = "";
     try { content = fs.readFileSync(f.full, "utf8"); } catch (e) { continue; }
-    const info = extractDependencies(f, content, fileSet);
+    const info = extractDependencies(f, content, fileSet, aliases);
     for (const d of info.deps) rawDeps.push({ fromRel: f.rel, toRel: d.to, label: d.label });
     for (const r of info.apiDefs) {
       if (!apiProviders.has(r)) apiProviders.set(r, f.rel);
