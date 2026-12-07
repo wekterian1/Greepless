@@ -113,6 +113,18 @@ flowchart LR
 ### 6. Local UI Language Toggle (`EN` / `TR`)
 - Switch the main local interface chrome (top bar, sidebars, Grid Hub, primary buttons, and placeholders) between **English** and **Türkçe** (`localStorage` persisted). The codebase and documentation remain in **English**.
 
+### 7. Mobile & Touch Studio (`ui/mobile-layout.css`)
+- **Responsive Flex-Column Shell (`100dvh`):** Single-row compact mobile header, scrollable single-line canvas toolbar (`pan-x`), and zero-overlap bottom tabs (`Canvas / Queue / Inspector`).
+- **Native Touch Gestures & CRUD:** 1-finger pan & node drag, jitter-free 2-finger midpoint-anchored pinch-zoom, 450ms long-press context menu, **Multi-Select** (tap or 1-finger marquee box + group drag), and a floating **Node & Wire CRUD bar** (`Edit`, `Connect/Disconnect`, `Dup`, `Status`, `Del`).
+- **Draggable 4-Corner Quick Actions & Windows Bubble:** Always-on floating bubble with edge-snap, 4-corner smart popover flipping, open-window switcher, and a **`+ Add` Shortcut Customizer** (`localStorage` persisted) with Material Symbols icons.
+- **Mobile Freeplan & In-App Folder Browser:** Single-row Freeplan top/bottom bars, touch **Connect** mode & **Node CRUD bar** (`Edit`, `Dup`, `Color`, `Del`), plus a localhost-only **Web Folder Browser** (`GET /api/fs/dirs`) for opening projects and Obsidian vaults directly from Android/Linux without desktop dialogs.
+
+<p align="center">
+  <img src="assets/mobile-canvas.jpg" alt="Greepless Mobile Architecture Canvas" width="260" />
+  <img src="assets/mobile-bubble.jpg" alt="Greepless Mobile Quick Actions and Shortcuts Bubble" width="260" />
+  <img src="assets/mobile-freeplan.jpg" alt="Greepless Mobile Freeplan Studio" width="260" />
+</p>
+
 ---
 
 ## Current Scope & Limitations
@@ -188,7 +200,7 @@ Single-key shortcuts pause automatically while you are typing in any input, text
 
 ## Running Tests
 
-Run the full deterministic suite (syntax checks across all JS files, 12 unit/E2E suites, and 2 engine self-tests) in one command — also verified automatically in GitHub Actions CI across Ubuntu and Windows:
+Run the full deterministic suite (syntax checks across all JS files, 13 unit/E2E/mobile suites, and 2 engine self-tests — 16 checks total) in one command — also verified automatically in GitHub Actions CI across Ubuntu and Windows:
 
 ```bash
 node tests/run-all.js
