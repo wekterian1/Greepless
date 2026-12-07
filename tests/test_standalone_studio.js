@@ -61,6 +61,7 @@ async function run() {
   ctx.window = ctx; ctx.globalThis = ctx;
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, "config.js"), "utf8"), ctx);
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, "engine", "mermaid_parser.js"), "utf8"), ctx);
+  vm.runInNewContext(fs.readFileSync(path.join(ROOT, "engine", "blueprint_compiler.js"), "utf8"), ctx);
   vm.runInNewContext(fs.readFileSync(path.join(ROOT, "engine", "blueprint_engine.js"), "utf8"), ctx);
 
   const md = ctx.BP_UML_STUDIO.generateCompiledMarkdown();
