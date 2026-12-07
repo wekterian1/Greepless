@@ -1309,7 +1309,7 @@
       }
 
       canvasElForWheel.addEventListener("touchstart", function (ev) {
-        if (ev.target.closest(".bp-tree-overlay") || ev.target.closest(".gh-ctx-menu") || ev.target.closest(".bp-zoom-controls")) return;
+        if (ev.target.closest(".bp-tree-overlay, .gh-ctx-menu, .bp-zoom-controls, .bp-canvas-hud, .st-canvas-topbar, .st-area-panel, button, input, select, textarea, a")) return;
         clearTouchLongPress();
 
         if (ev.touches.length === 2) {
@@ -1382,7 +1382,7 @@
           var mdy = t.clientY - touchStartY;
           if (Math.hypot(mdx, mdy) > 10) clearTouchLongPress();
 
-          if (touchMode === "pan") {
+          if (touchMode === "pan" && Math.hypot(mdx, mdy) > 4) {
             ev.preventDefault();
             panX = Math.round(touchOriginPanX + mdx);
             panY = Math.round(touchOriginPanY + mdy);

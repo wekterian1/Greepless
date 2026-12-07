@@ -71,6 +71,15 @@ test("Main Canvas", "CANVAS-TOUCH", "hides .bp-sidebar and .bp-inspector on mobi
   }
 });
 
+test("Main Canvas", "CANVAS-TOUCH", "does not hijack touch events on .st-canvas-topbar / .st-area-panel and enables pan-x toolbar scroll", () => {
+  if (!/\.st-canvas-topbar/.test(bpEngineJs) || !/\.st-area-panel/.test(bpEngineJs)) {
+    throw new Error("engine/blueprint-engine.js touchstart must exclude .st-canvas-topbar and .st-area-panel so buttons and horizontal scroll work on touchscreens");
+  }
+  if (!/\.st-canvas-pill-group\s*\{[\s\S]*?touch-action:\s*pan-x\s*!important;/i.test(mobileCss)) {
+    throw new Error("ui/mobile-layout.css must set touch-action: pan-x !important on .st-canvas-pill-group");
+  }
+});
+
 // 3. Page: Grid Hub & Floating Windows (ui/grid-hub.js + CSS)
 test("Grid Hub", "MOBILE-SHEETS", "floating windows adapt to full-screen sheet on <=768px", () => {
   if (!/@media\s*\(max-width:\s*768px\)[\s\S]*?\.st-page-win[\s\S]*?100vw/i.test(allMobileCss)) {
