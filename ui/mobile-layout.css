@@ -1,0 +1,265 @@
+/* Greepless — Single Source of Truth Mobile Layout Layer (Loaded Last in index.html)
+ * Fixes all 4 shared layout primitives:
+ *   S1 (SHELL-FLEX)       : Strict flex-column 100dvh shell (zero header overlap)
+ *   S2 (OVERLAY-ALL)      : Full-screen scrollable sheets for all 9 .bp-tree-overlay modules
+ *   S3 (FULLSCREEN-VIEWS) : Grid Hub, Obsidian Freeplan, Global Search, Floating Windows
+ *   S4 (CANVAS-HUD)       : Compact mobile header & single-line scrollable canvas toolbar
+ */
+
+@media (max-width: 1024px) {
+  /* === S1: SHELL-FLEX (Zero Header Overlap Guaranteed) === */
+  html,
+  body {
+    height: 100dvh !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  .st-header {
+    position: relative !important;
+    top: auto !important;
+    height: auto !important;
+    min-height: 46px !important;
+    flex: 0 0 auto !important;
+    flex-wrap: wrap !important;
+    padding: 6px 10px !important;
+    gap: 6px !important;
+    overflow: hidden !important;
+    z-index: 1080 !important;
+  }
+
+  .bp-layout {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+    display: block !important;
+    position: relative !important;
+    grid-template-columns: 1fr !important;
+    overflow: hidden !important;
+  }
+
+  .bp-sidebar,
+  .bp-inspector {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    display: none !important;
+    z-index: 40 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px !important;
+    padding-bottom: 24px !important;
+  }
+
+  .bp-canvas-wrap {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    display: block !important;
+    z-index: 10 !important;
+  }
+
+  body[data-mobile-tab="sidebar"] .bp-sidebar {
+    display: flex !important;
+  }
+
+  body[data-mobile-tab="inspector"] .bp-inspector {
+    display: flex !important;
+  }
+
+  .bp-mobile-nav {
+    flex: 0 0 auto !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    z-index: 60 !important;
+  }
+
+  /* === S2: OVERLAY-ALL (Fixes all 9 .bp-tree-overlay modules at once) === */
+  .bp-tree-overlay {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    border-radius: 0 !important;
+    border: none !important;
+    padding: 12px !important;
+    padding-bottom: 24px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    z-index: 80 !important;
+  }
+
+  .bp-tree-overlay .tree-grid,
+  .bp-tree-overlay .bp-modal-grid,
+  .bp-tree-overlay .bp-two-col,
+  .tree-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .bp-tree-overlay pre,
+  .bp-tree-overlay code {
+    max-width: 100% !important;
+    overflow-x: auto !important;
+  }
+
+  /* === S3: FULLSCREEN-VIEWS (Grid Hub, Freeplan, Search, Floating Windows) === */
+  body.hub-open .bp-mobile-nav {
+    display: none !important;
+  }
+
+  #gridHubOverlay {
+    position: relative !important;
+    inset: auto !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px !important;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .gh-workspace {
+    flex-direction: column !important;
+  }
+
+  .gh-side-panel {
+    width: 100% !important;
+  }
+
+  #obsidianFreeplanWrap,
+  .obs-wrap {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    z-index: 2000 !important;
+  }
+
+  #unifiedCrudDrawer,
+  .ucd-drawer {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    z-index: 9200 !important;
+  }
+
+  .st-page-win {
+    position: fixed !important;
+    inset: 0 !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100vw !important;
+    height: 100dvh !important;
+    min-width: 100vw !important;
+    max-width: 100vw !important;
+    max-height: 100dvh !important;
+    border-radius: 0 !important;
+    resize: none !important;
+    z-index: 9500 !important;
+  }
+
+  .st-win-resizer {
+    display: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  /* === S4: CANVAS-HUD & COMPACT MOBILE HEADER === */
+  .st-dockbar,
+  .st-shortcuts-pill,
+  .st-bottom-win-strip,
+  .st-brand-sub,
+  .st-header .lbl-full {
+    display: none !important;
+  }
+
+  .st-header .lbl-short {
+    display: inline !important;
+  }
+
+  .st-header-left,
+  .st-header-right {
+    width: 100% !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .st-header-left > *,
+  .st-header-right > * {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .st-primary-btn,
+  .st-nav-btn,
+  .st-status-pill {
+    white-space: nowrap !important;
+    padding: 6px 10px !important;
+    min-height: 36px !important;
+    font-size: 12px !important;
+  }
+
+  /* Single-line horizontally scrollable Canvas Action Toolbar */
+  .st-canvas-topbar {
+    top: 8px !important;
+    left: 8px !important;
+    right: 8px !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px !important;
+  }
+
+  .st-canvas-pill-group {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100% !important;
+    gap: 6px !important;
+    padding: 4px 6px !important;
+  }
+
+  .st-tool-primary,
+  .st-tool-btn {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    min-height: 36px !important;
+    padding: 5px 10px !important;
+    font-size: 12px !important;
+  }
+
+  .gh-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  .bp-mobile-nav button,
+  .st-win-btn,
+  .bp-btn {
+    min-height: 44px;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}

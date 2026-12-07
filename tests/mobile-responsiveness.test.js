@@ -22,12 +22,13 @@ const html = read("index.html");
 const studioCss = read("ui/blueprint-studio.css");
 const stitchCss = read("ui/greepless-stitch-theme.css");
 const freeplanCss = read("ui/obsidian-freeplan.css");
+const mobileCss = read("ui/mobile-layout.css");
 const bpEngineJs = read("engine/blueprint-engine.js");
 const gridHubJs = read("ui/grid-hub.js");
 const searchJs = read("ui/unified-map-search-crud.js");
 const freeplanJs = read("ui/obsidian-freeplan.js");
 
-const allMobileCss = studioCss + "\n" + stitchCss + "\n" + freeplanCss;
+const allMobileCss = studioCss + "\n" + stitchCss + "\n" + freeplanCss + "\n" + mobileCss;
 
 // 1. Page: Shell & Chrome (index.html + CSS)
 test("Shell/Chrome", "MOBILE-CHROME", "viewport meta includes viewport-fit=cover", () => {
@@ -59,11 +60,14 @@ test("Main Canvas", "CANVAS-TOUCH", "supports long-press context menu on touchsc
 });
 
 test("Main Canvas", "CANVAS-TOUCH", "hides .bp-sidebar and .bp-inspector on mobile so Canvas is visible by default", () => {
-  if (!/@media\s*\(max-width:\s*1024px\)[\s\S]*?\.bp-sidebar,\s*\.bp-inspector\s*\{\s*display:\s*none\s*!important;/i.test(stitchCss)) {
-    throw new Error("ui/greepless-stitch-theme.css must override .bp-sidebar { display: flex !important } on mobile so Canvas is visible");
+  if (!/@media\s*\(max-width:\s*1024px\)[\s\S]*?\.bp-sidebar,\s*\.bp-inspector\s*\{[\s\S]*?display:\s*none\s*!important;/i.test(mobileCss)) {
+    throw new Error("ui/mobile-layout.css must override .bp-sidebar { display: flex !important } on mobile so Canvas is visible");
   }
-  if (!/body\[data-mobile-tab="sidebar"\]\s*\.bp-sidebar\s*\{\s*display:\s*flex\s*!important;/i.test(stitchCss)) {
+  if (!/body\[data-mobile-tab="sidebar"\]\s*\.bp-sidebar\s*\{\s*display:\s*flex\s*!important;/i.test(mobileCss)) {
     throw new Error("Missing body[data-mobile-tab=\"sidebar\"] .bp-sidebar { display: flex !important } rule");
+  }
+  if (!/\.st-header\s*\{[\s\S]*?height:\s*auto\s*!important;/i.test(mobileCss)) {
+    throw new Error("ui/mobile-layout.css must set .st-header { height: auto !important } to prevent 2-row header overlap");
   }
 });
 
