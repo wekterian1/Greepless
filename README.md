@@ -23,7 +23,7 @@
   <a href="#security--privacy"><strong>Security</strong></a>
 </p>
 
-- **Scan real code in 1 click:** Extracts JS/TS, HTML, Python, C/C++, Kotlin/Java imports & `/api/` routes directly from disk and flags **code-to-diagram drift**.
+- **Scan real code in 1 click:** Extracts JS/TS (including `@/` & `tsconfig` aliases), HTML, Python, C/C++, Kotlin/Java, Go, Rust imports & `/api/` routes directly from disk and flags **code-to-diagram drift**.
 - **Protected AI context:** Mark stable modules as `Working (🟢)` to inject `DO NOT MODIFY` guardrails and prioritized `P0–P3` tasks into a single `compiled_blueprint.md` prompt pack.
 - **Zero lock-in, zero build step:** Standalone Node.js HTTP server (`127.0.0.1` default) with two-way **Mermaid** & **Obsidian `.canvas`** sync and local **Ollama** support.
 
@@ -119,7 +119,7 @@ flowchart LR
 
 To be completely clear about what Greepless does (and does not do) today:
 
-- **Lightweight static scanning (not a full compiler/LSP):** Clicking **Scan Codebase** (`GET /api/scan-codebase`) scans real JS/TS `require`/`import`, HTML `<script>`, Python `import`, C/C++ `#include`, Kotlin/Java `import`, and `/api/` route links and reports code-to-diagram drift (`POST /api/drift`) while preserving your protected (`🟢 Working`) statuses. Dynamic runtime imports, path aliases (`@/`), or Go/Rust are not parsed yet.
+- **Lightweight static scanning (not a full compiler/LSP):** Clicking **Scan Codebase** (`GET /api/scan-codebase`) scans real JS/TS `require`/`import`/dynamic `import()` (with `@/`, `~/`, and `tsconfig.json` `paths` aliases), HTML `<script>`, Python `import`, C/C++ `#include`, Kotlin/Java `import`, Go `import`, Rust `mod`/`use`, and `/api/` route links, reporting code-to-diagram drift (`POST /api/drift`) while preserving your protected (`🟢 Working`) statuses. Computed runtime import expressions are not resolved statically.
 - **GitHub Pages preview is read-only:** The online demo lets you explore the UI safely in your browser. Saving changes to disk, syncing with your Obsidian vault, and calling local Ollama models require running `node server.js` locally.
 - **Platform support:** Verified in GitHub Actions CI on Ubuntu and Windows (Node.js 20 & 22); uses standard POSIX/Node APIs for macOS as well.
 
@@ -204,8 +204,9 @@ Greepless/
 ├── index.html                   # Single-page IDE shell
 ├── config.js                    # Layers, priority tiers, and starter UML templates
 ├── assets/                      # Brand SVG logo and demo GIFs
-├── engine/                      # Parsers, code scanner, vault store, canvas codec & local AI
-├── ui/                          # Dark theme, Grid Hub, Freeplan, Search/CRUD & i18n
+├── engine/                      # Pure backend stores, parsers, compiler, code scanner & local AI
+├── ui/                          # Dark theme, Grid Hub, Freeplan, Folder Explorer, *_ui.js & i18n
+├── examples/                    # Reference architecture demo (secure order/event-bus pipeline)
 ├── skills/                      # Editable per-model AI skill prompts (.md)
 ├── saves/                       # Starter blueprint state (local caches gitignored)
 └── tests/                       # Single-command runner + deterministic unit & E2E suites

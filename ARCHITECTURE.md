@@ -46,8 +46,9 @@ flowchart LR
 | Path | Responsibility |
 | :--- | :--- |
 | `server.js` | Standalone HTTP server, static asset serving (`nosniff`, `realpathSync`), loopback guards, and per-project state persistence (`project_state_<hash8>.json`). |
-| `engine/code_graph_scanner.js` | Zero-dependency static scanner (`JS/TS/HTML/Python/C/C++/Kotlin/Java` + `/api/` routes), regex-safe comment stripper, non-destructive merge, and drift calculator. |
-| `engine/blueprint_engine.js` | Interactive canvas renderer, cursor-anchored zoom/pan, multi-select + group drag, keyboard CRUD, live Mermaid generator, and `compiled_blueprint.md` compiler. |
+| `engine/code_graph_scanner.js` | Zero-dependency static scanner (`JS/TS/HTML/Python/C/C++/Kotlin/Java/Go/Rust`, `@/` & `tsconfig` aliases, `/api/` routes), regex-safe comment stripper, non-destructive merge, and drift calculator. |
+| `engine/blueprint_compiler.js` & `architecture_guard.js` | Pure priority sorter, bilingual search matcher, `compiled_blueprint.md` compiler, and architecture boundary validator. |
+| `engine/blueprint_engine.js` & `ui/blueprint-folder-explorer.js` | Interactive canvas renderer, cursor-anchored zoom/pan, multi-select + group drag, keyboard CRUD, and modular project folder explorer. |
 | `engine/obsidian-vault-store.js` | Safe vault file access (`realpathSync` ancestor checks, `.obsidian/` block), atomic writes (`tmp` + `rename`), and `mtime` + `sha256` optimistic concurrency (`409`). |
 | `engine/obsidian-canvas-codec.js` | Lossless **JSON Canvas 1.0** parser/serializer preserving all custom Obsidian fields (`_rawExtras`). |
 | `engine/obsidian-api.js` | REST endpoints for Obsidian vault config, `.canvas`/`.md` CRUD, binary asset upload, vision cache, and AI chat routing. |
@@ -83,8 +84,8 @@ flowchart LR
 
 ### ADR-02: State-Machine Regex Scanner vs. Full AST / LSP
 - **Decision:** Use a string- and regex-literal-aware comment stripper + static import/route extractor in `engine/code_graph_scanner.js`.
-- **Why:** Keeps scanning instant (`<50ms`), zero-dependency, and multi-language (`JS/TS/HTML/Python/C/C++/Kotlin/Java`) without bundling multi-hundred-MB compiler toolchains.
-- **Trade-off:** Does not resolve runtime dynamic imports, custom path aliases (`@/`), or Go/Rust packages yet. Capped at `150` files per scan with an explicit `truncated` warning in the UI.
+- **Why:** Keeps scanning instant (`<50ms`), zero-dependency, and multi-language (`JS/TS/HTML/Python/C/C++/Kotlin/Java/Go/Rust` + `@/`/`tsconfig` aliases) without bundling multi-hundred-MB compiler toolchains.
+- **Trade-off:** Does not evaluate computed runtime import expressions (e.g. `import(varName)`). Capped at `150` files per scan with an explicit `truncated` warning in the UI.
 
 ### ADR-03: Per-Project Hashed JSON State vs. SQLite
 - **Decision:** Store each opened project's canvas state in `saves/blueprint/project_state_<sha256_8>.json` with atomic `tmp + rename` writes.
