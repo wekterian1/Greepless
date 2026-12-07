@@ -341,14 +341,23 @@
     return normLatin(haystack).indexOf(normLatin(rawQuery).trim()) !== -1;
   }
 
-  function applyWorldTransform() {
+  function applyWorldTransform(animate) {
     var world = document.getElementById("bpWorld");
     var lbl = document.getElementById("zoomLabel");
-    if (world) world.style.transform = "translate(" + Math.round(panX) + "px, " + Math.round(panY) + "px) scale(" + zoom + ")";
+    if (world) {
+      if (animate) {
+        world.style.transition = "transform 160ms cubic-bezier(0.22, 1, 0.36, 1)";
+        clearTimeout(world._animT);
+        world._animT = setTimeout(function () { world.style.transition = ""; }, 180);
+      } else {
+        world.style.transition = "";
+      }
+      world.style.transform = "translate(" + panX.toFixed(1) + "px, " + panY.toFixed(1) + "px) scale(" + zoom.toFixed(4) + ")";
+    }
     if (lbl) lbl.textContent = Math.round(zoom * 100) + "%";
   }
 
-  function fitAllNodes() {
+  function fitAllNodes(animate) {
     var wrap = document.getElementById("bpCanvasWrap");
     if (!wrap || !state.nodes.length) return;
     var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
@@ -361,12 +370,20 @@
     });
     if (!isFinite(minX)) return;
     var rect = wrap.getBoundingClientRect();
-    var w = Math.max(200, maxX - minX + 60);
-    var h = Math.max(200, maxY - minY + 80);
-    zoom = Math.max(0.35, Math.min(1.05, Math.min((rect.width - 40) / w, (rect.height - 60) / h)));
-    panX = Math.round(24 - minX * zoom);
-    panY = Math.round(24 - minY * zoom);
-    applyWorldTransform();
+    var isMobile = rect.width <= 768;
+    var padTop = isMobile ? 108 : 74;
+    var padBottom = isMobile ? 76 : 64;
+    var padX = isMobile ? 16 : 32;
+    var availW = Math.max(120, rect.width - padX * 2);
+    var availH = Math.max(120, rect.height - padTop - padBottom);
+    var contentW = Math.max(160, maxX - minX);
+    var contentH = Math.max(120, maxY - minY);
+    zoom = Math.max(0.15, Math.min(1.15, Math.min(availW / contentW, availH / contentH)));
+    var scaledW = contentW * zoom;
+    var scaledH = contentH * zoom;
+    panX = padX + (availW - scaledW) / 2 - minX * zoom;
+    panY = padTop + (availH - scaledH) / 2 - minY * zoom;
+    applyWorldTransform(Boolean(animate));
   }
 
   function setMobileTab(tab) {
@@ -1271,17 +1288,17 @@
       showToast("💾 compiled_blueprint.md downloaded!");
     };
 
-    function zoomAtPoint(nextZoom, clientX, clientY) {
+    function zoomAtPoint(nextZoom, clientX, clientY, animate) {
       var wrapEl = document.getElementById("bpCanvasWrap");
       var rect = wrapEl ? wrapEl.getBoundingClientRect() : { left: 0, top: 0, width: 800, height: 600 };
       var cx = (typeof clientX === "number" ? clientX : (rect.left + rect.width / 2)) - rect.left;
       var cy = (typeof clientY === "number" ? clientY : (rect.top + rect.height / 2)) - rect.top;
-      var clamped = Math.max(0.25, Math.min(2.4, nextZoom));
+      var clamped = Math.max(0.15, Math.min(2.5, nextZoom));
       var ratio = clamped / (zoom || 1);
-      panX = Math.round(cx - (cx - panX) * ratio);
-      panY = Math.round(cy - (cy - panY) * ratio);
+      panX = cx - (cx - panX) * ratio;
+      panY = cy - (cy - panY) * ratio;
       zoom = clamped;
-      applyWorldTransform();
+      applyWorldTransform(Boolean(animate));
     }
 
     var canvasElForWheel = document.getElementById("bpCanvasWrap");
@@ -1378,7 +1395,7 @@
           var dx = ev.touches[0].clientX - ev.touches[1].clientX;
           var dy = ev.touches[0].clientY - ev.touches[1].clientY;
           var dist = Math.hypot(dx, dy) || 1;
-          var nextZoom = Math.max(0.25, Math.min(2.4, pinchStartZoom * (dist / pinchStartDist)));
+          var nextZoom = Math.max(0.15, Math.min(2.5, pinchStartZoom * (dist / pinchStartDist)));
           var ratio = nextZoom / pinchStartZoom;
           var curMidX = (ev.touches[0].clientX + ev.touches[1].clientX) / 2 - rect.left;
           var curMidY = (ev.touches[0].clientY + ev.touches[1].clientY) / 2 - rect.top;
@@ -1434,10 +1451,21 @@
     }
 
     document.getElementById("bpSidebarSearch").addEventListener("input", function (e) { renderSidebarSearch(e.target.value); });
-    document.getElementById("btnZoomIn").onclick = function () { zoomAtPoint(zoom * 1.18); };
-    document.getElementById("btnZoomOut").onclick = function () { zoomAtPoint(zoom / 1.18); };
-    document.getElementById("btnFitAll").onclick = fitAllNodes;
-    document.getElementById("btnResetView").onclick = function () { zoom = 0.9; panX = 20; panY = 20; applyWorldTransform(); };
+    document.getElementById("btnZoomIn").onclick = function () { zoomAtPoint(zoom * 1.25, null, null, true); };
+    document.getElementById("btnZoomOut").onclick = function () { zoomAtPoint(zoom / 1.25, null, null, true); };
+    document.getElementById("btnFitAll").onclick = function () { fitAllNodes(true); };
+    document.getElementById("btnResetView").onclick = function () {
+      var wrap = document.getElementById("bpCanvasWrap");
+      var rect = wrap ? wrap.getBoundingClientRect() : { width: 800, height: 600 };
+      if (rect.width <= 768) {
+        fitAllNodes(true);
+      } else {
+        zoom = 0.9;
+        panX = 32;
+        panY = 80;
+        applyWorldTransform(true);
+      }
+    };
   }
 
   function boot() {
