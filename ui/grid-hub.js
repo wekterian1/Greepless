@@ -522,12 +522,14 @@
     const pinnedIds = loadMobileShortcuts();
     let html = '';
 
-    // Always-available quick return to Main Canvas bar
+    // Always-available quick return to Main Canvas + Undo / Redo + Close All bar
     html += '<div class="st-win-pop-row" style="margin-bottom:4px;">' +
       '<button type="button" class="st-win-pop-focus is-top" data-pop-main-canvas>' +
         '<span class="material-symbols-outlined" aria-hidden="true">account_tree</span>' +
-        '<span>Main Canvas</span>' +
+        '<span>Canvas</span>' +
       '</button>' +
+      '<button type="button" class="st-win-pop-ico-btn" data-pop-undo title="Undo"><span class="material-symbols-outlined">undo</span></button>' +
+      '<button type="button" class="st-win-pop-ico-btn" data-pop-redo title="Redo"><span class="material-symbols-outlined">redo</span></button>' +
       (totalOpen > 0 ? '<button type="button" class="st-win-pop-ico-btn danger" data-pop-closeall title="Close All Open Panels & Windows"><span class="material-symbols-outlined">delete_sweep</span></button>' : '') +
     '</div>';
 
@@ -697,6 +699,31 @@
       mainCanvasBtn.addEventListener('click', function () {
         pop.hidden = true;
         returnToMainCanvas();
+      });
+    }
+    const undoBtn = pop.querySelector('[data-pop-undo]');
+    if (undoBtn) {
+      undoBtn.addEventListener('click', function () {
+        const fpEl = document.getElementById('obsidianFreeplanWrap');
+        const fpVisible = fpEl && !fpEl.hidden && fpEl.offsetParent !== null;
+        if (fpVisible) {
+          const obsUndo = document.getElementById('obsUndoBtn');
+          if (obsUndo) obsUndo.click();
+        } else if (window.BP_UML_STUDIO && typeof window.BP_UML_STUDIO.undo === 'function') {
+          window.BP_UML_STUDIO.undo();
+        }
+      });
+    }
+    const redoBtn = pop.querySelector('[data-pop-redo]');
+    if (redoBtn) {
+      redoBtn.addEventListener('click', function () {
+        const fpEl = document.getElementById('obsidianFreeplanWrap');
+        const fpVisible = fpEl && !fpEl.hidden && fpEl.offsetParent !== null;
+        if (fpVisible && window.ObsidianFreeplan && typeof window.ObsidianFreeplan.redo === 'function') {
+          window.ObsidianFreeplan.redo();
+        } else if (window.BP_UML_STUDIO && typeof window.BP_UML_STUDIO.redo === 'function') {
+          window.BP_UML_STUDIO.redo();
+        }
       });
     }
     pop.querySelectorAll('[data-pop-ov-close]').forEach(function (b) {

@@ -53,6 +53,56 @@
   var drawRegionMode = false;
   var multiSelectMode = false;
   var canvasConnectMode = false;
+  var undoStack = [];
+  var redoStack = [];
+  var isApplyingHistory = false;
+
+  function snapshotStateForHistory() {
+    if (isApplyingHistory) return;
+    try {
+      var snap = JSON.stringify(state);
+      if (undoStack.length && undoStack[undoStack.length - 1] === snap) return;
+      undoStack.push(snap);
+      if (undoStack.length > 50) undoStack.shift();
+      redoStack = [];
+    } catch (e) {}
+  }
+
+  function undoState() {
+    if (undoStack.length < 2) { showToast("Nothing to undo"); return false; }
+    var current = undoStack.pop();
+    redoStack.push(current);
+    try {
+      isApplyingHistory = true;
+      state = JSON.parse(undoStack[undoStack.length - 1]);
+      renderAll();
+      persistState(false);
+      showToast("Undo applied");
+      return true;
+    } catch (e) {
+      return false;
+    } finally {
+      isApplyingHistory = false;
+    }
+  }
+
+  function redoState() {
+    if (!redoStack.length) { showToast("Nothing to redo"); return false; }
+    var nextSnap = redoStack.pop();
+    undoStack.push(nextSnap);
+    try {
+      isApplyingHistory = true;
+      state = JSON.parse(nextSnap);
+      renderAll();
+      persistState(false);
+      showToast("Redo applied");
+      return true;
+    } catch (e) {
+      return false;
+    } finally {
+      isApplyingHistory = false;
+    }
+  }
 
   function syncMultiSelectBar() {
     var bar = document.getElementById("stMultiActionBar");
@@ -354,6 +404,7 @@
   }
 
   function persistState(showMsg) {
+    snapshotStateForHistory();
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     var compiled = generateCompiledMarkdown();
     refreshCompilerOutputs();
@@ -1696,6 +1747,7 @@
         global.BP_DOC_READER.init({ apiBase: apiBase });
       }
       renderAll();
+      snapshotStateForHistory();
       fitAllNodes();
       refreshDriftBadge();
       var scanBtn = document.getElementById("stBtnScanCode");
@@ -1707,6 +1759,7 @@
       bindCanvasKeyboardCrud();
     }).catch(function () {
       renderAll();
+      snapshotStateForHistory();
       fitAllNodes();
       bindOpenProjectBar();
       bindCanvasKeyboardCrud();
@@ -2030,6 +2083,10 @@
 
   global.BP_UML_STUDIO = {
     getState: function () { return state; },
+    undo: undoState,
+    redo: redoState,
+    canUndo: function () { return undoStack.length >= 2; },
+    canRedo: function () { return redoStack.length > 0; },
     setState: function (s) { state = s; renderAll(); persistState(false); },
     getSelectedIds: getActiveSelectedNodeIds,
     setSelectedIds: function (ids) {
